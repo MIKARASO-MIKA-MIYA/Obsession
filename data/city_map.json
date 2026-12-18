@@ -1,0 +1,7 @@
+{
+  "locations": [
+    {"id": "office", "name": "Офис", "position": [0.20, 0.34], "available": false},
+    {"id": "downtown", "name": "Центр", "position": [0.56, 0.25], "available": false},
+    {"id": "apartment", "name": "Дом", "position": [0.54, 0.77], "available": true, "scene": "res://scenes/locations/apartment.tscn"}
+  ]
+}

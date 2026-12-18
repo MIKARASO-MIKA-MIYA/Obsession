@@ -1,0 +1,54 @@
+; Godot Engine project settings.
+config_version=5
+
+[application]
+config/name="Zcash Build Weekend"
+config/description="Сюжетное 2D-приключение — техническая версия 0.0.1"
+config/version="0.0.1"
+run/main_scene="res://scenes/menu/main_menu.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="ZcashBuildWeekend"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[autoload]
+GameState="*res://scripts/core/game_state.gd"
+WalletAdapter="*res://scripts/wallet/wallet_adapter.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.078, 0.086, 0.09, 1)
+
+[input]
+move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":65)]
+}
+move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":68)]
+}
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+phone={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":80)]
+}
+city_map={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":77)]
+}
+pause_game={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194305)]
+}

@@ -1,0 +1,56 @@
+{
+  "temporary": true,
+  "conversations": {
+    "bed": {
+      "start": "first",
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Нужно было хотя бы немного поспать.", "next": "second"},
+        "second": {"speaker": "Герой", "kind": "thought", "text": "Матрас снова скрипит. Пора вставать."}
+      }
+    },
+    "fridge": {
+      "start": "check",
+      "nodes": {
+        "check": {"speaker": "Герой", "kind": "thought", "text": "Пусто. Даже на завтрак ничего нет.", "events": [{"type": "set_flag", "key": "refrigerator_checked"}], "next": "last"},
+        "last": {"speaker": "Герой", "kind": "thought", "text": "Придётся найти решение."}
+      }
+    },
+    "rent": {
+      "start": "notice",
+      "nodes": {
+        "notice": {"speaker": "Уведомление", "kind": "speech", "text": "Напоминание об оплате аренды. Срок оплаты подходит к концу.", "events": [{"type": "set_flag", "key": "rent_notice_read"}], "next": "reaction"},
+        "reaction": {"speaker": "Герой", "kind": "thought", "text": "Опять. Где взять деньги?", "choices": [
+          {"text": "Нужно разобраться с этим.", "next": "resolve", "events": [{"type": "set_flag", "key": "rent_resolve_choice"}]},
+          {"text": "Отложить уведомление.", "next": "delay"}
+        ]},
+        "resolve": {"speaker": "Герой", "kind": "thought", "text": "Сначала нужно понять, что делать дальше."},
+        "delay": {"speaker": "Герой", "kind": "thought", "text": "Положу обратно. Я уже прочитал его."}
+      }
+    },
+    "desk": {
+      "start": "first",
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Старые бумаги и несколько неоплаченных счетов.", "next": "second"},
+        "second": {"speaker": "Герой", "kind": "thought", "text": "Телефон всегда со мной."}
+      }
+    },
+    "door_locked": {
+      "start": "first",
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Перед выходом стоит осмотреть квартиру."},
+        "unused": {"speaker": "Герой", "kind": "thought", "text": "Пора идти.", "conditions": {"apartment_exit_unlocked": true}}
+      }
+    },
+    "door_ready": {
+      "start": "first",
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Я проверил всё необходимое. Можно выходить.", "conditions": {"apartment_exit_unlocked": true}, "fallback": "locked", "choices": [
+          {"text": "Выйти из квартиры", "events": [{"type": "set_flag", "key": "episode_completed"}]},
+          {"text": "Остаться пока", "next": "stay"}
+        ]},
+        "locked": {"speaker": "Герой", "kind": "thought", "text": "Ещё есть что осмотреть."},
+        "stay": {"speaker": "Герой", "kind": "thought", "text": "Ещё пару минут."}
+      }
+    }
+  }
+}

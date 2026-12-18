@@ -1,0 +1,10 @@
+{
+  "temporary": true,
+  "items": [
+    {"id": "bed", "name": "Кровать", "texture": "res://assets/art/apartment/bed.svg", "position": [192, 488], "size": [334, 242], "interaction_x": 205, "range": 100, "dialogue": "bed"},
+    {"id": "fridge", "name": "Холодильник", "texture": "res://assets/art/apartment/fridge.svg", "position": [416, 460], "size": [170, 286], "interaction_x": 410, "range": 92, "dialogue": "fridge", "complete_flag": "refrigerator_checked"},
+    {"id": "desk", "name": "Рабочий стол", "texture": "res://assets/art/apartment/desk.svg", "position": [813, 489], "size": [270, 238], "interaction_x": 815, "range": 100, "dialogue": "desk"},
+    {"id": "rent", "name": "Уведомление об аренде", "texture": "res://assets/art/apartment/rent.svg", "position": [982, 369], "size": [104, 132], "interaction_x": 981, "range": 81, "dialogue": "rent", "complete_flag": "rent_notice_read"},
+    {"id": "door", "name": "Входная дверь", "texture": "res://assets/art/apartment/door.svg", "position": [1132, 417], "size": [184, 376], "interaction_x": 1126, "range": 94, "dialogue": "door_ready", "conditions": {"apartment_exit_unlocked": true}, "locked_dialogue": "door_locked"}
+  ]
+}
