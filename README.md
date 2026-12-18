@@ -1,4 +1,7 @@
-# Zcash Build Weekend — версия 0.0.1
+# Obsession
+Obsession is a psychological 2D narrative adventure about ambition, greed, and moral downfall, featuring Zcash Testnet integration. Built with Godot 4 for Zcash Build Weekend.
+
+## Zcash Build Weekend — версия 0.0.1
 
 Рабочий первый эпизод одиночного сюжетного 2D-приключения. Название игры, монолог, диалоги и графика предварительные. Герой осматривает бедную квартиру, обнаруживает финансовые трудности и получает возможность выйти. На этом эпизод заканчивается.
 
