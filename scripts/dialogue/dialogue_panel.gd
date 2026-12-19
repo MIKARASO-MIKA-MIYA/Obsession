@@ -2,10 +2,13 @@ extends Control
 
 signal finished
 
+const HERO_PORTRAIT := preload("res://assets/art/player/hero_portrait.png")
+
 var conversations: Dictionary
 var nodes: Dictionary
 var current: Dictionary
 var speaker: Label
+var portrait: TextureRect
 var line_label: Label
 var actions: VBoxContainer
 var advance_button: Button
@@ -25,8 +28,19 @@ func _ready() -> void:
 	panel.offset_right = -145
 	panel.offset_top = -280
 	panel.offset_bottom = -30
+	var row := UiStyle.hbox(20)
+	panel.add_child(UiStyle.margin(row, 8))
+	portrait = TextureRect.new()
+	portrait.name = "HeroPortrait"
+	portrait.texture = HERO_PORTRAIT
+	portrait.custom_minimum_size = Vector2(176, 0)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(portrait)
 	var content := UiStyle.vbox(8)
-	panel.add_child(UiStyle.margin(content, 8))
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(content)
 	speaker = UiStyle.label("", 18, UiStyle.TEAL)
 	content.add_child(speaker)
 	line_label = UiStyle.wrapped_label("", 24)
@@ -63,6 +77,7 @@ func _show_node(id: String) -> void:
 func _render() -> void:
 	GameState.apply_events(current.get("events", []))
 	speaker.text = str(current.get("speaker", ""))
+	portrait.visible = speaker.text == "Герой"
 	if current.get("kind", "speech") == "thought":
 		speaker.text += "  ·  Мысли"
 		speaker.add_theme_color_override("font_color", UiStyle.AMBER)

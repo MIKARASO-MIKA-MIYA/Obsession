@@ -5,11 +5,13 @@ signal settings_changed
 
 const SAVE_FORMAT := 1
 const APARTMENT := "apartment"
+const INITIAL_ROOM := "bedroom"
 const INITIAL_X := 220.0
 const SAVE_NAME := "progress.json"
 const SETTINGS_NAME := "settings.cfg"
 
 var location := "intro"
+var apartment_room := INITIAL_ROOM
 var flags: Dictionary = {}
 var player_x := INITIAL_X
 var game_cash := 0
@@ -28,6 +30,7 @@ func _ready() -> void:
 
 func begin_new_game() -> void:
 	location = "intro"
+	apartment_room = INITIAL_ROOM
 	flags.clear()
 	player_x = INITIAL_X
 	game_cash = 0
@@ -120,6 +123,7 @@ func save_game() -> bool:
 	file.store_string(JSON.stringify({
 		"version": SAVE_FORMAT,
 		"location": location,
+		"apartment_room": apartment_room,
 		"flags": flags,
 		"player_x": player_x,
 		"progress": progress(),
@@ -135,8 +139,11 @@ func load_game() -> bool:
 	if saved.is_empty():
 		return false
 	location = str(saved.location)
+	apartment_room = str(saved.get("apartment_room", INITIAL_ROOM))
 	flags = saved.flags.duplicate()
 	player_x = clampf(float(saved.player_x), 85.0, 1190.0)
+	if location == APARTMENT and not saved.has("apartment_room"):
+		player_x = INITIAL_X
 	game_cash = int(saved.get("game_cash", 0))
 	flags["apartment_exit_unlocked"] = has_flag("rent_notice_read") and has_flag("refrigerator_checked")
 	state_changed.emit()

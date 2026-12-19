@@ -11,8 +11,8 @@
     "fridge": {
       "start": "check",
       "nodes": {
-        "check": {"speaker": "Герой", "kind": "thought", "text": "Пусто. Даже на завтрак ничего нет.", "events": [{"type": "set_flag", "key": "refrigerator_checked"}], "next": "last"},
-        "last": {"speaker": "Герой", "kind": "thought", "text": "Придётся найти решение."}
+        "check": {"speaker": "Герой", "kind": "thought", "text": "Йогурт ещё есть. Молоко закончилось.", "events": [{"type": "set_flag", "key": "refrigerator_checked"}], "next": "last"},
+        "last": {"speaker": "Герой", "kind": "thought", "text": "Куплю по дороге домой."}
       }
     },
     "rent": {

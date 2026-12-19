@@ -10,10 +10,13 @@ const EpisodePanel = preload("res://scripts/ui/episode_panel.gd")
 @onready var player = $Characters/Player
 @onready var objects: Node2D = $Objects
 @onready var canvas: CanvasLayer = $UI
+@onready var room_art: Sprite2D = $Background/RoomArt
+var rooms: Dictionary
 var items: Array[ApartmentItem] = []
 var nearest: ApartmentItem
 var overlay := ""
 var hud: Control
+var room_label: Label
 var task_label: Label
 var prompt: Label
 var dialogue: Control
@@ -25,14 +28,11 @@ var episode: Control
 
 
 func _ready() -> void:
-	GameState.location = "apartment"
-	player.position = Vector2(GameState.player_x, 646)
-	for config in StoryContent.read_dictionary("res://data/apartment.json").get("items", []):
-		var item := ApartmentItem.new()
-		item.configure(config)
-		objects.add_child(item)
-		items.append(item)
+	GameState.location = GameState.APARTMENT
+	rooms = StoryContent.read_dictionary("res://data/apartment.json").get("rooms", {})
 	_build_hud()
+	if not _load_room(GameState.apartment_room, GameState.player_x):
+		_load_room(GameState.INITIAL_ROOM, GameState.INITIAL_X)
 	dialogue = DialoguePanel.new()
 	dialogue.name = "Dialogue"
 	canvas.add_child(dialogue)
@@ -82,7 +82,8 @@ func _build_hud() -> void:
 	var box := UiStyle.vbox(4)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(box)
-	box.add_child(UiStyle.label("Квартира", 26))
+	room_label = UiStyle.label("", 26)
+	box.add_child(room_label)
 	task_label = UiStyle.label("", 18, UiStyle.AMBER)
 	box.add_child(task_label)
 	var controls := UiStyle.panel()
@@ -122,6 +123,32 @@ func _update_task() -> void:
 		task_label.text = "Можно выйти из квартиры"
 
 
+func _load_room(id: String, spawn_x: float) -> bool:
+	if not rooms.has(id):
+		return false
+	var room: Dictionary = rooms[id]
+	var texture := load(str(room.background)) as Texture2D
+	if texture == null:
+		return false
+	room_art.texture = texture
+	room_label.text = str(room.name)
+	nearest = null
+	prompt.text = ""
+	for item in items:
+		objects.remove_child(item)
+		item.queue_free()
+	items.clear()
+	for config in room.items:
+		var item := ApartmentItem.new()
+		item.configure(config)
+		objects.add_child(item)
+		items.append(item)
+	GameState.apartment_room = id
+	GameState.player_x = spawn_x
+	player.position.x = spawn_x
+	return true
+
+
 func _process(_delta: float) -> void:
 	if overlay != "":
 		return
@@ -154,6 +181,11 @@ func _set_overlay(value: String) -> void:
 
 func _interact() -> void:
 	if overlay != "" or not is_instance_valid(nearest):
+		return
+	var target_room := str(nearest.config.get("target_room", ""))
+	if not target_room.is_empty():
+		if _load_room(target_room, float(nearest.config.arrival_x)):
+			GameState.save_game()
 		return
 	var id := nearest.dialogue_id()
 	if id.is_empty():

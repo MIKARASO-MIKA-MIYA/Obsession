@@ -2,19 +2,20 @@ class_name ApartmentItem
 extends Node2D
 
 var config: Dictionary
-var art: Sprite2D
 
 
 func configure(value: Dictionary) -> void:
 	config = value
 	name = str(config.id).capitalize()
-	position = Vector2(float(config.position[0]), float(config.position[1]))
-	art = Sprite2D.new()
-	art.texture = load(str(config.texture))
-	if art.texture:
-		var requested := Vector2(float(config.size[0]), float(config.size[1]))
-		art.scale = requested / art.texture.get_size()
-	add_child(art)
+	var marker_position: Array = config.marker_position
+	position = Vector2(marker_position[0], marker_position[1])
+	hide()
+
+
+func _draw() -> void:
+	draw_circle(Vector2.ZERO, 7.0, UiStyle.INK, true, -1.0, true)
+	draw_arc(Vector2.ZERO, 6.0, 0.0, TAU, 24, UiStyle.AMBER, 1.5, true)
+	draw_circle(Vector2.ZERO, 2.0, UiStyle.AMBER, true, -1.0, true)
 
 
 func distance_to(x: float) -> float:
@@ -26,7 +27,7 @@ func in_range(x: float) -> bool:
 
 
 func set_highlight(selected: bool) -> void:
-	art.modulate = Color(1.18, 1.15, 1.05) if selected else Color.WHITE
+	visible = selected
 
 
 func dialogue_id() -> String:

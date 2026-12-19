@@ -46,4 +46,11 @@ func _run() -> void:
 	room.close_overlay()
 	room._show_map()
 	await _capture("map")
+	room.close_overlay()
+	for entry in [["hallway", 245.0], ["kitchen", 512.0], ["workroom", 815.0]]:
+		if not room._load_room(entry[0], entry[1]):
+			printerr("Could not open room: ", entry[0])
+			quit(1)
+			return
+		await _capture(entry[0])
 	quit()
