@@ -41,6 +41,16 @@ func go_to_x(room: Node, x: float) -> void:
 	await frames()
 
 
+func go_to_item(room: Node, id: String) -> float:
+	for item in room.items:
+		if item.config.id == id:
+			var x := float(item.config.interaction_x)
+			await go_to_x(room, x)
+			return x
+	check(false, "missing item: " + id)
+	return 0.0
+
+
 func _run() -> void:
 	state = root.get_node("GameState")
 	wallet = root.get_node("WalletAdapter")
@@ -125,15 +135,29 @@ func _run() -> void:
 	await key("interact")
 	await go_to_x(room, 1126)
 	await key("interact")
-	check(state.apartment_room == "hallway" and is_equal_approx(room.player.position.x, 245), "bedroom door leads to hallway")
+	check(state.apartment_room == "hallway" and room.nearest.config.id == "bedroom_door", "bedroom door leads to hallway")
+	await go_to_x(room, 1190)
+	Input.action_press("move_right")
+	await create_timer(0.2).timeout
+	Input.action_release("move_right")
+	await frames()
+	check(room.player.position.x > 1190 and room.camera.get_screen_center_position().x > 640, "hallway scrolls beyond one screen")
+	await go_to_x(room, room.player.right_limit)
+	Input.action_press("move_right")
+	await create_timer(0.1).timeout
+	Input.action_release("move_right")
+	check(is_equal_approx(room.player.position.x, room.player.right_limit), "hallway stops at the far edge")
+	check(is_equal_approx(room.camera.get_screen_center_position().x, room.camera.limit_right - 640.0), "camera stays inside the hallway")
+	await go_to_item(room, "bedroom_door")
 	await key("interact")
 	check(state.apartment_room == "bedroom" and is_equal_approx(room.player.position.x, 1126), "hallway door returns to bedroom")
+	check(is_equal_approx(room.camera.get_screen_center_position().x, 640.0), "bedroom camera stays fixed after scrolling")
 	await key("interact")
-	await go_to_x(room, 1126)
+	await go_to_item(room, "door")
 	await key("interact")
 	check(room.dialogue.current.text.contains("осмотреть") and not state.has_flag("apartment_exit_unlocked"), "front door locked")
 	await key("interact")
-	await go_to_x(room, 768)
+	await go_to_item(room, "workroom_door")
 	await key("interact")
 	check(state.apartment_room == "workroom", "hallway door leads to workroom")
 	await go_to_x(room, 815)
@@ -143,7 +167,7 @@ func _run() -> void:
 	await go_to_x(room, 1126)
 	await key("interact")
 	check(state.apartment_room == "hallway", "workroom door returns to hallway")
-	await go_to_x(room, 500)
+	await go_to_item(room, "kitchen_door")
 	await key("interact")
 	check(state.apartment_room == "kitchen", "hallway door leads to kitchen")
 	await go_to_x(room, 512)
@@ -154,7 +178,7 @@ func _run() -> void:
 	await go_to_x(room, 165)
 	await key("interact")
 	check(state.apartment_room == "hallway", "kitchen door returns to hallway")
-	await go_to_x(room, 981)
+	var saved_x := await go_to_item(room, "rent")
 	await key("interact")
 	check(state.has_flag("rent_notice_read") and state.has_flag("apartment_exit_unlocked"), "rent and exit unlock")
 	await key("interact")
@@ -201,8 +225,8 @@ func _run() -> void:
 	await frames()
 	room = current_scene
 	check(room.name == "Apartment" and state.has_flag("rent_notice_read") and state.has_flag("refrigerator_checked"), "continue restores scene and flags")
-	check(state.apartment_room == "hallway" and is_equal_approx(room.player.position.x, 981), "continue restores room and position")
-	await go_to_x(room, 1126)
+	check(state.apartment_room == "hallway" and is_equal_approx(room.player.position.x, saved_x), "continue restores room and position")
+	await go_to_item(room, "door")
 	await key("interact")
 	check(room.dialogue.actions.get_child_count() == 2, "unlocked door choices")
 	room.dialogue.actions.get_child(0).pressed.emit()

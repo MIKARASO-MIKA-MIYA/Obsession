@@ -5,14 +5,14 @@
       "background": "res://assets/art/apartment/bedroom.png",
       "items": [
         {"id": "bed", "name": "Кровать", "marker_position": [310, 459], "interaction_x": 280, "range": 160, "dialogue": "bed"},
-        {"id": "hall_door", "name": "В прихожую", "marker_position": [1230, 366], "interaction_x": 1126, "range": 94, "target_room": "hallway", "arrival_x": 245}
+        {"id": "hall_door", "name": "В прихожую", "marker_position": [1230, 366], "interaction_x": 1126, "range": 94, "target_room": "hallway", "arrival_x": 301}
       ]
     },
     "kitchen": {
       "name": "Кухня",
       "background": "res://assets/art/apartment/kitchen_room.png",
       "items": [
-        {"id": "hall_door", "name": "В прихожую", "marker_position": [212, 388], "interaction_x": 165, "range": 94, "target_room": "hallway", "arrival_x": 500},
+        {"id": "hall_door", "name": "В прихожую", "marker_position": [212, 388], "interaction_x": 165, "range": 94, "target_room": "hallway", "arrival_x": 787},
         {"id": "fridge", "name": "Холодильник", "marker_position": [442, 378], "interaction_x": 512, "range": 92, "dialogue": "fridge", "complete_flag": "refrigerator_checked"}
       ]
     },
@@ -21,18 +21,18 @@
       "background": "res://assets/art/apartment/workroom.png",
       "items": [
         {"id": "desk", "name": "Рабочий стол", "marker_position": [894, 410], "interaction_x": 815, "range": 100, "dialogue": "desk"},
-        {"id": "hall_door", "name": "В прихожую", "marker_position": [1207, 357], "interaction_x": 1126, "range": 94, "target_room": "hallway", "arrival_x": 768}
+        {"id": "hall_door", "name": "В прихожую", "marker_position": [1207, 357], "interaction_x": 1126, "range": 94, "target_room": "hallway", "arrival_x": 1318}
       ]
     },
     "hallway": {
       "name": "Прихожая",
-      "background": "res://assets/art/apartment/hallway.png",
+      "background": "res://assets/art/apartment/hallway_panorama.png",
       "items": [
-        {"id": "bedroom_door", "name": "В спальню", "marker_position": [308, 380], "interaction_x": 245, "range": 94, "target_room": "bedroom", "arrival_x": 1126},
-        {"id": "kitchen_door", "name": "На кухню", "marker_position": [574, 380], "interaction_x": 500, "range": 94, "target_room": "kitchen", "arrival_x": 165},
-        {"id": "workroom_door", "name": "В рабочую комнату", "marker_position": [840, 380], "interaction_x": 768, "range": 94, "target_room": "workroom", "arrival_x": 1126},
-        {"id": "rent", "name": "Уведомление об аренде", "marker_position": [944, 323], "interaction_x": 981, "range": 81, "dialogue": "rent", "complete_flag": "rent_notice_read"},
-        {"id": "door", "name": "Входная дверь", "marker_position": [1203, 383], "interaction_x": 1126, "range": 94, "dialogue": "door_ready", "conditions": {"apartment_exit_unlocked": true}, "locked_dialogue": "door_locked"}
+        {"id": "bedroom_door", "name": "В спальню", "marker_position": [365, 364], "interaction_x": 301, "range": 100, "target_room": "bedroom", "arrival_x": 1126},
+        {"id": "kitchen_door", "name": "На кухню", "marker_position": [852, 364], "interaction_x": 787, "range": 100, "target_room": "kitchen", "arrival_x": 165},
+        {"id": "workroom_door", "name": "В рабочую комнату", "marker_position": [1381, 364], "interaction_x": 1318, "range": 100, "target_room": "workroom", "arrival_x": 1126},
+        {"id": "rent", "name": "Уведомление об аренде", "marker_position": [1731, 307], "interaction_x": 1731, "range": 81, "dialogue": "rent", "complete_flag": "rent_notice_read"},
+        {"id": "door", "name": "Входная дверь", "marker_position": [2014, 365], "interaction_x": 1933, "range": 106, "dialogue": "door_ready", "conditions": {"apartment_exit_unlocked": true}, "locked_dialogue": "door_locked"}
       ]
     }
   }

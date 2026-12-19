@@ -8,6 +8,7 @@ const SettingsPanel = preload("res://scripts/ui/settings_panel.gd")
 const EpisodePanel = preload("res://scripts/ui/episode_panel.gd")
 
 @onready var player = $Characters/Player
+@onready var camera: Camera2D = $Characters/Player/RoomCamera
 @onready var objects: Node2D = $Objects
 @onready var canvas: CanvasLayer = $UI
 @onready var room_art: Sprite2D = $Background/RoomArt
@@ -61,6 +62,7 @@ func _ready() -> void:
 	canvas.add_child(episode)
 	episode.menu_requested.connect(_return_to_menu)
 	GameState.state_changed.connect(_update_task)
+	GameState.settings_changed.connect(_update_camera_motion)
 	_update_task()
 	if GameState.has_flag("episode_completed"):
 		_show_episode()
@@ -131,6 +133,7 @@ func _load_room(id: String, spawn_x: float) -> bool:
 	if texture == null:
 		return false
 	room_art.texture = texture
+	room_art.scale = Vector2.ONE * (float(camera.limit_bottom) / texture.get_height())
 	room_label.text = str(room.name)
 	nearest = null
 	prompt.text = ""
@@ -144,9 +147,18 @@ func _load_room(id: String, spawn_x: float) -> bool:
 		objects.add_child(item)
 		items.append(item)
 	GameState.apartment_room = id
-	GameState.player_x = spawn_x
-	player.position.x = spawn_x
+	camera.limit_right = roundi(texture.get_width() * room_art.scale.x)
+	player.right_limit = camera.limit_right - player.RIGHT_MARGIN
+	player.position.x = clampf(spawn_x, player.LEFT_MARGIN, player.right_limit)
+	GameState.player_x = player.position.x
+	_update_camera_motion()
 	return true
+
+
+func _update_camera_motion() -> void:
+	camera.position_smoothing_enabled = not GameState.settings.reduced_motion
+	camera.reset_smoothing()
+	camera.force_update_scroll()
 
 
 func _process(_delta: float) -> void:

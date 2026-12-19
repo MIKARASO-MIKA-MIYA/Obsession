@@ -53,4 +53,7 @@ func _run() -> void:
 			quit(1)
 			return
 		await _capture(entry[0])
+		if entry[0] == "hallway":
+			room.player.position.x = room.player.right_limit
+			await _capture("hallway_right")
 	quit()

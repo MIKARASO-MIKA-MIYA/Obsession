@@ -1,6 +1,8 @@
 extends Node2D
 
 const SPEED := 235.0
+const LEFT_MARGIN := 85.0
+const RIGHT_MARGIN := 90.0
 const ART_SCALE := 1.04
 const BREATH_PERIOD := 3.2
 const BREATH_SCALE := Vector2(0.004, 0.007)
@@ -14,6 +16,7 @@ const WALK_DISTANCE_PER_FRAME := 28.0
 const WALK_START_DISTANCE := 2 * WALK_DISTANCE_PER_FRAME
 
 var controls_enabled := true
+var right_limit := 1190.0
 var facing := 1
 var animation_state := "Idle"
 var idle_sprite: Sprite2D
@@ -52,7 +55,7 @@ func _process(delta: float) -> void:
 	var previous := position.x
 	if not is_zero_approx(direction):
 		facing = 1 if direction > 0 else -1
-		position.x = clampf(position.x + direction * SPEED * delta, 85.0, 1190.0)
+		position.x = clampf(position.x + direction * SPEED * delta, LEFT_MARGIN, right_limit)
 	var distance := absf(position.x - previous)
 	var walking := not is_zero_approx(distance)
 	animation_state = "Walk" if walking else "Idle"

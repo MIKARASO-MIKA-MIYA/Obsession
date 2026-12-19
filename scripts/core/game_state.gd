@@ -3,7 +3,7 @@ extends Node
 signal state_changed
 signal settings_changed
 
-const SAVE_FORMAT := 1
+const SAVE_FORMAT := 2
 const APARTMENT := "apartment"
 const INITIAL_ROOM := "bedroom"
 const INITIAL_X := 220.0
@@ -97,7 +97,7 @@ func _read_save() -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not parsed is Dictionary or int(parsed.get("version", -1)) != SAVE_FORMAT:
+	if not parsed is Dictionary or int(parsed.get("version", -1)) not in [1, SAVE_FORMAT]:
 		return {}
 	if not parsed.get("flags") is Dictionary:
 		return {}
@@ -141,8 +141,8 @@ func load_game() -> bool:
 	location = str(saved.location)
 	apartment_room = str(saved.get("apartment_room", INITIAL_ROOM))
 	flags = saved.flags.duplicate()
-	player_x = clampf(float(saved.player_x), 85.0, 1190.0)
-	if location == APARTMENT and not saved.has("apartment_room"):
+	player_x = float(saved.player_x)
+	if location == APARTMENT and (not saved.has("apartment_room") or (int(saved.version) == 1 and apartment_room == "hallway")):
 		player_x = INITIAL_X
 	game_cash = int(saved.get("game_cash", 0))
 	flags["apartment_exit_unlocked"] = has_flag("rent_notice_read") and has_flag("refrigerator_checked")
