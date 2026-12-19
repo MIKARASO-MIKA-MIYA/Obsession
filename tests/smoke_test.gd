@@ -203,10 +203,11 @@ func _run() -> void:
 	await key("tasks")
 	await key("phone")
 	check(room.phone.visible and not room.player.controls_enabled, "phone opens and blocks movement")
-	check(room.phone.section == "messages" and room.phone.body.get_child_count() == 2, "fictional message")
+	var message_labels: Array[Node] = room.phone.body.find_children("*", "Label", true, false)
+	check(room.phone.section == "messages" and message_labels.any(func(label: Label): return label.text.contains("Напоминание об аренде")), "fictional message")
 	for section in ["contacts", "calls", "finance", "zcash"]:
 		room.phone.show_section(section)
-		check(room.phone.section == section and room.phone.body.get_child_count() >= 2, "phone " + section)
+		check(room.phone.section == section and room.phone.body.get_child_count() > 0 and room.phone.tabs[section].disabled, "phone " + section)
 	check(wallet.status == "unconfigured" and room.phone.balance_label.text == "Недоступен", "unconfigured wallet and honest balance")
 	await key("phone")
 	await key("city_map")

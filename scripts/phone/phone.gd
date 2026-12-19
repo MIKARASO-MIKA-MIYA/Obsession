@@ -3,6 +3,7 @@ extends Control
 signal close_requested
 var phone_data: Dictionary
 var body: VBoxContainer
+var scroll: ScrollContainer
 var section := "messages"
 var balance_label: Label
 var status_label: Label
@@ -13,39 +14,61 @@ var tabs: Dictionary = {}
 func _ready() -> void:
 	UiStyle.full_rect(self)
 	phone_data = StoryContent.read_dictionary("res://data/phone.json")
-	var dimmer := UiStyle.screen_dimmer()
+	var dimmer := UiStyle.screen_dimmer(0.34)
 	add_child(dimmer)
 	UiStyle.full_rect(dimmer)
 	var center := CenterContainer.new()
 	add_child(center)
 	UiStyle.full_rect(center)
-	var panel := UiStyle.panel()
-	panel.custom_minimum_size = Vector2(740, 600)
+	var panel := UiStyle.quiet_panel(0.91)
+	panel.custom_minimum_size = Vector2(550, 360)
 	center.add_child(panel)
-	var content := UiStyle.vbox(16)
-	panel.add_child(UiStyle.margin(content, 14))
-	var header := UiStyle.hbox()
+	var content := UiStyle.vbox(10)
+	panel.add_child(UiStyle.margin(content, 10))
+	var header := UiStyle.hbox(12)
 	content.add_child(header)
-	var title := UiStyle.label("Телефон", 32)
+	var title := MenuStyle.label("Телефон", 27, MenuStyle.PAPER, true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	var close := UiStyle.button("Закрыть  [P]")
+	var close := UiStyle.quiet_button("Закрыть  P", 14)
+	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func(): close_requested.emit())
 	header.add_child(close)
-	var navigation := UiStyle.hbox(6)
+	var navigation := UiStyle.hbox(3)
 	content.add_child(navigation)
 	for entry in [["contacts", "Контакты"], ["calls", "Звонки"], ["messages", "Сообщения"], ["finance", "Финансы"], ["zcash", "Zcash"]]:
-		var button := UiStyle.button(entry[1])
+		var button := UiStyle.quiet_button(entry[1], 14)
 		button.name = "Tab_" + entry[0]
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var selected_style := button.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+		selected_style.bg_color = Color(0.88, 0.84, 0.74, 0.08)
+		selected_style.border_color = Color(0.81, 0.73, 0.59, 0.60)
+		selected_style.set_border_width_all(0)
+		selected_style.border_width_bottom = 1
+		button.add_theme_stylebox_override("disabled", selected_style)
+		button.add_theme_color_override("font_disabled_color", UiStyle.PAPER)
 		button.pressed.connect(show_section.bind(entry[0]))
 		navigation.add_child(button)
 		tabs[entry[0]] = button
-	var scroll := ScrollContainer.new()
+	content.add_child(MenuStyle.rule())
+	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scrollbar := scroll.get_v_scroll_bar()
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color.TRANSPARENT
+	track.content_margin_left = 3
+	track.content_margin_right = 3
+	scrollbar.add_theme_stylebox_override("scroll", track)
+	var thumb := track.duplicate() as StyleBoxFlat
+	thumb.bg_color = Color(0.83, 0.81, 0.74, 0.38)
+	thumb.set_corner_radius_all(3)
+	scrollbar.add_theme_stylebox_override("grabber", thumb)
+	scrollbar.add_theme_stylebox_override("grabber_highlight", thumb)
+	scrollbar.add_theme_stylebox_override("grabber_pressed", thumb)
 	content.add_child(scroll)
-	body = UiStyle.vbox(12)
+	body = UiStyle.vbox(8)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
 	WalletAdapter.state_changed.connect(_update_wallet)
@@ -59,6 +82,7 @@ func open_phone() -> void:
 
 func show_section(id: String) -> void:
 	section = id
+	scroll.scroll_vertical = 0
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
@@ -69,54 +93,50 @@ func show_section(id: String) -> void:
 		tabs[key].disabled = key == section
 	match id:
 		"contacts":
-			body.add_child(UiStyle.label("Контакты", 25))
 			for contact in phone_data.get("contacts", []):
 				_card(str(contact.name), str(contact.description))
 		"calls":
-			body.add_child(UiStyle.label("История звонков", 25))
 			if phone_data.get("calls", []).is_empty():
 				_card("Нет звонков", "История появится по мере прохождения сюжета.")
 			else:
 				for call in phone_data.calls:
 					_card(str(call.get("name", "")), str(call.get("description", "")))
 		"messages":
-			body.add_child(UiStyle.label("Сообщения", 25))
 			for message in phone_data.get("messages", []):
 				_card(str(message.sender) + "  ·  " + str(message.time), str(message.text))
 		"finance":
-			body.add_child(UiStyle.label("Финансы", 25))
 			_card("Игровые средства", str(GameState.game_cash) + " условных единиц")
 			_wallet_card("Тестовый кошелёк")
 		"zcash":
-			body.add_child(UiStyle.label("Zcash Testnet", 25))
-			_wallet_card("Баланс zecd")
-			body.add_child(UiStyle.wrapped_label("TAZ — тестовые средства без реальной денежной стоимости. В версии 0.0.1 доступны чтение статуса и баланса. Платежи появятся после отдельного согласования.", 18, UiStyle.MUTED))
+			_wallet_card("Баланс zecd · Zcash Testnet")
+			body.add_child(UiStyle.wrapped_label("TAZ — тестовые средства без денежной стоимости. Здесь доступны статус и баланс кошелька.", 14, UiStyle.MUTED))
 	if id in ["finance", "zcash"]:
 		WalletAdapter.refresh()
 
 
 func _card(title: String, description: String) -> void:
-	var card := UiStyle.panel()
+	var card := UiStyle.quiet_panel(0.35)
 	body.add_child(card)
 	var stack := UiStyle.vbox(5)
-	card.add_child(stack)
-	stack.add_child(UiStyle.label(title, 20, UiStyle.TEAL))
-	stack.add_child(UiStyle.wrapped_label(description, 19))
+	card.add_child(UiStyle.margin(stack, 4))
+	stack.add_child(UiStyle.label(title, 15, UiStyle.TEAL))
+	stack.add_child(UiStyle.wrapped_label(description, 15))
 
 
 func _wallet_card(title: String) -> void:
-	var card := UiStyle.panel()
+	var card := UiStyle.quiet_panel(0.35)
 	body.add_child(card)
-	var stack := UiStyle.vbox(8)
-	card.add_child(stack)
-	stack.add_child(UiStyle.label(title, 20, UiStyle.TEAL))
-	balance_label = UiStyle.label("", 30)
+	var stack := UiStyle.vbox(5)
+	card.add_child(UiStyle.margin(stack, 4))
+	stack.add_child(UiStyle.label(title, 15, UiStyle.TEAL))
+	balance_label = UiStyle.label("", 22)
 	balance_label.name = "WalletBalance"
 	stack.add_child(balance_label)
-	status_label = UiStyle.wrapped_label("", 17, UiStyle.MUTED)
+	status_label = UiStyle.wrapped_label("", 14, UiStyle.MUTED)
 	status_label.name = "WalletStatus"
 	stack.add_child(status_label)
-	refresh_button = UiStyle.button("Обновить")
+	refresh_button = UiStyle.quiet_button("Обновить", 14)
+	refresh_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	refresh_button.pressed.connect(WalletAdapter.refresh)
 	stack.add_child(refresh_button)
 	_update_wallet()
