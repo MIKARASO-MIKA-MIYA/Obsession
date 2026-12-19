@@ -1,0 +1,7 @@
+2026-12-20T01:40:31+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.hWrGcEpokQ ZBW_SCREENSHOT_DIR='' timeout 45 godot --headless --log-file /tmp/tmp.hWrGcEpokQ/engine.log -s tests/wallet_offline_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET_STATUS=unconfigured
+BALANCE=Недоступен
+exit=0

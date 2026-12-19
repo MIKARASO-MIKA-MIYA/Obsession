@@ -1,0 +1,29 @@
+2026-12-20T01:38:08+05:00
+command: python3 /tmp/obs-stage03-rpc.py 600
+2026-12-20T01:38:08+05:00 chain test ready True tip 4763572 confirmations 0 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:38:18+05:00 chain test ready False tip 4763573 confirmations 1 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:38:28+05:00 chain test ready True tip 4763574 confirmations 2 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:38:38+05:00 chain test ready True tip 4763576 confirmations 4 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:38:48+05:00 chain test ready True tip 4763576 confirmations 4 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:38:58+05:00 chain test ready False tip 4763576 confirmations 4 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:39:08+05:00 chain test ready True tip 4763577 confirmations 5 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:39:18+05:00 chain test ready True tip 4763577 confirmations 5 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:39:28+05:00 chain test ready True tip 4763577 confirmations 5 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:39:38+05:00 chain test ready True tip 4763578 confirmations 6 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:39:48+05:00 chain test ready True tip 4763578 confirmations 6 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:39:58+05:00 chain test ready True tip 4763578 confirmations 6 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:40:08+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:40:18+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:40:28+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:40:38+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:40:48+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:40:58+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:41:09+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:41:19+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:41:29+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:41:39+05:00 chain test ready True tip 4763579 confirmations 7 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:41:49+05:00 chain test ready True tip 4763580 confirmations 8 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:41:59+05:00 chain test ready True tip 4763580 confirmations 8 pool ironwood amount_zat 2000000 recipient_match=true
+2026-12-20T01:42:09+05:00 chain test ready True tip 4763582 confirmations 10 pool ironwood amount_zat 2000000 recipient_match=true
+blockhash 0000139c1ae4b2f5ebb4e73925d340a2dac41820f0fb07701680442153c63df5 available 0.02000000
+exit=0

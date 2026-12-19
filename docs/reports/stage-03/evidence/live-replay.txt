@@ -1,0 +1,18 @@
+2026-12-20T01:42:15+05:00
+command: ZBW_TEST_WORK_PHASE=replay timeout 45 godot --audio-driver Dummy --log-file <temporary> -s tests/work_story_live_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+pci id for fd 13: 10de:28e1, driver (null)
+pci id for fd 14: 10de:28e1, driver (null)
+pci id for fd 15: 10de:28e1, driver (null)
+glx: failed to create dri3 screen
+failed to load driver: nvidia-drm
+OpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 660M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-48-generic)
+
+PASS Continue restores confirmed reward exactly once
+PASS capture 08-wallet-confirmed
+PASS employer response opens once and choice stays finalized
+PASS capture 09-event-opened
+PASS privacy choice changes response without crediting again
+PASS capture 10-digital-exposure
+PHASE=replay FAILURES=0
+exit=0

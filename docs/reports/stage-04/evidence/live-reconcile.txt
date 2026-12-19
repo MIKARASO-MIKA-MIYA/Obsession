@@ -1,0 +1,4 @@
+2026-12-20T02:07:29+05:00
+python3 tools/artist_testnet_payout.py reconcile /tmp/obs-stage04-profile.qQgXmyPG/artist_public.json --journal /tmp/obs-stage04-reconcile.eivN2QX2 --sender /tmp/obs-stage01/wallet --receiver /tmp/obs-stage04-wallet
+existing 3c89394561540093829bc9d134957a0ef68a8a6b196beee341edac93751a6a3c confirmations=7 amount_zat=100000
+exit=0

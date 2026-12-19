@@ -46,10 +46,15 @@ func _run() -> void:
 	print("SYNCING_BLOCKS_BALANCE=", "PASS" if syncing else "FAIL")
 	adapter.calls.clear()
 	adapter.synthetic_chain = {"chain": "test", "blocks": 100, "headers": 100}
+	adapter.refresh()
+	var unknown_sync: bool = adapter.status == "error" and adapter.calls == ["getblockchaininfo"]
+	print("UNKNOWN_SYNC_BLOCKS_BALANCE=", "PASS" if unknown_sync else "FAIL")
+	adapter.synthetic_chain.merge({"initialblockdownload": false, "bestblockhash": "a".repeat(64),
+		"time": int(Time.get_unix_time_from_system())})
 	adapter.synthetic_balance = "invalid"
 	adapter.refresh()
 	var invalid: bool = adapter.status == "error" and adapter.balance_zat == -1 and adapter.balance_text() == "Недоступен"
 	print("INVALID_BALANCE_BLOCKED=", "PASS" if invalid else "FAIL")
 	adapter.queue_free()
 	await process_frame
-	quit(0 if wrong_network and syncing and invalid else 1)
+	quit(0 if wrong_network and syncing and unknown_sync and invalid else 1)

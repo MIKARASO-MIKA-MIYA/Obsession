@@ -1,0 +1,70 @@
+2026-12-20T02:06:12+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.tYGwpRJvon ZBW_ARTIST_PHASE=functional ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/stage-04/evidence/functional timeout 125 godot --resolution 1920x1080 --audio-driver Dummy --log-file /tmp/tmp.tYGwpRJvon/godot.log -s tests/artist_flow_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+PASS capture 01-apartment
+PASS walk to hall_door
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+DISPLAY=1920x1080 REQUESTED=1920x1080
+PASS window size
+PASS fullscreen layout has design dimensions
+PASS capture 04-orders
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS timer waits for first brush
+PASS capture 05-drawing-urgent
+FAIL finished work displayed on easel and player walks
+PASS capture 07-finished-room-city
+FAIL walk to artist_computer
+PASS capture 02-workspace
+FAIL hero sits and desktop locks movement
+PASS capture 03-desktop
+FAIL button unavailable BrowseOrders
+PASS capture 04-orders
+FAIL button unavailable Order_emotion
+FAIL button unavailable AcceptOrder
+FAIL accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+FAIL button unavailable Paint_emotion
+FAIL starts drawing at easel
+SCRIPT ERROR: Cannot call method 'get_global_transform_with_canvas' on a null value.
+          at: pointer (res://tests/artist_flow_test.gd:128)
+          GDScript backtrace (most recent call first):
+              [0] pointer (res://tests/artist_flow_test.gd:128)
+              [1] functional (res://tests/artist_flow_test.gd:225)
+              [2] open_easel (res://tests/artist_flow_test.gd:124)
+              [3] action (res://tests/artist_flow_test.gd:46)
+              [4] frames (res://tests/artist_flow_test.gd:19)
+SCRIPT ERROR: Cannot call method 'get_global_transform_with_canvas' on a null value.
+          at: pointer (res://tests/artist_flow_test.gd:128)
+          GDScript backtrace (most recent call first):
+              [0] pointer (res://tests/artist_flow_test.gd:128)
+              [1] functional (res://tests/artist_flow_test.gd:226)
+              [2] open_easel (res://tests/artist_flow_test.gd:124)
+              [3] action (res://tests/artist_flow_test.gd:46)
+              [4] frames (res://tests/artist_flow_test.gd:19)
+SCRIPT ERROR: Invalid access to property or key 'started' on a base object of type 'Nil'.
+          at: functional (res://tests/artist_flow_test.gd:227)
+          GDScript backtrace (most recent call first):
+              [0] functional (res://tests/artist_flow_test.gd:227)
+              [1] open_easel (res://tests/artist_flow_test.gd:124)
+              [2] action (res://tests/artist_flow_test.gd:46)
+              [3] frames (res://tests/artist_flow_test.gd:19)
+PHASE=functional FAILURES=9
+exit=1

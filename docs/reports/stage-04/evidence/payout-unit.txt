@@ -1,0 +1,18 @@
+2026-12-20T02:06:40+05:00
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/test_artist_payout.py -v
+test_crash_after_send_recovers_without_resend (__main__.PayoutTests.test_crash_after_send_recovers_without_resend) ... Testnet · request=art-mountains-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa · amount_zat=100000 · fee_reserve_zat=100000
+ok
+test_duplicate_after_success (__main__.PayoutTests.test_duplicate_after_success) ... existing aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa confirmations=10 amount_zat=100000
+Testnet · request=art-mountains-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa · amount_zat=100000 · fee_reserve_zat=100000
+ok
+test_insufficient_funds (__main__.PayoutTests.test_insufficient_funds) ... ok
+test_mainnet_rejected (__main__.PayoutTests.test_mainnet_rejected) ... ok
+test_no_confirmation_no_attempt (__main__.PayoutTests.test_no_confirmation_no_attempt) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.075s
+
+OK
+sent TXID=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa amount_zat=100000
+fee_zat=10000
+exit=0

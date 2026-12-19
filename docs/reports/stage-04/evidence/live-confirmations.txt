@@ -1,0 +1,21 @@
+2026-12-20T02:05:33+05:00
+python3 /tmp/obs-stage04-poll/watch.py
+2026-12-20T02:05:33+05:00 test 4763649 ready True confirmations 1 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:05:43+05:00 test 4763649 ready True confirmations 1 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:05:53+05:00 test 4763651 ready True confirmations 3 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:06:03+05:00 test 4763651 ready True confirmations 3 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:06:13+05:00 test 4763651 ready True confirmations 3 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:06:23+05:00 test 4763651 ready True confirmations 3 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:06:33+05:00 test 4763651 ready True confirmations 3 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:06:43+05:00 test 4763651 ready True confirmations 3 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:06:53+05:00 test 4763652 ready True confirmations 4 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:07:03+05:00 test 4763653 ready True confirmations 5 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:07:13+05:00 test 4763655 ready False confirmations 7 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:07:23+05:00 test 4763655 ready True confirmations 7 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:07:33+05:00 test 4763655 ready True confirmations 7 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:07:43+05:00 test 4763656 ready True confirmations 8 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:07:53+05:00 test 4763657 ready False confirmations 9 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:08:04+05:00 test 4763657 ready True confirmations 9 amount_zat 100000 recipient_match=true pool ironwood
+2026-12-20T02:08:14+05:00 test 4763658 ready True confirmations 10 amount_zat 100000 recipient_match=true pool ironwood
+TXID 3c89394561540093829bc9d134957a0ef68a8a6b196beee341edac93751a6a3c blockhash 00000c58d38a760dbc770463447f68e5eb17e58a21614044c00f7fd848390d43 available 0.00100000
+exit=0

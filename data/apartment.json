@@ -20,6 +20,8 @@
       "name": "Рабочая комната",
       "background": "res://assets/art/apartment/workroom.png",
       "items": [
+        {"id": "artist_easel", "name": "Мольберт · начать работу", "marker_position": [425, 456], "interaction_x": 425, "range": 78, "easel": true},
+        {"id": "artist_computer", "name": "Компьютер художника", "marker_position": [750, 307], "interaction_x": 740, "range": 64, "computer": true},
         {"id": "desk", "name": "Рабочий стол", "marker_position": [894, 410], "interaction_x": 815, "range": 100, "dialogue": "desk"},
         {"id": "hall_door", "name": "В прихожую", "marker_position": [1207, 357], "interaction_x": 1126, "range": 94, "target_room": "hallway", "arrival_x": 1318}
       ]

@@ -1,0 +1,10 @@
+2026-12-20T01:42:18+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.rPZq73XMOT ZCASH_RPC_PORT=18233 timeout 30 godot --headless -s tests/wallet_history_live_test.gd
+attempt=1
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET_STATUS=ready HEIGHT=4763582 BALANCE=0.02000000 TAZ
+HISTORY=available MATCH=true RECEIPT=confirmed CONFIRMATIONS=10 MATCHED_ZAT=2000000
+UNKNOWN={ "status": "pending", "reason": "unknown_txid" }
+FRESH_ADDRESS=true UNRELATED_RECEIPT=wrong_recipient
+exit=0

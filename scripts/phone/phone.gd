@@ -1,6 +1,8 @@
 extends Control
 
 signal close_requested
+const WorkApps = preload("res://scripts/phone/phone_work_apps.gd")
+var apps: RefCounted
 var phone_data: Dictionary
 var body: VBoxContainer
 var scroll: ScrollContainer
@@ -13,6 +15,7 @@ var tabs: Dictionary = {}
 
 func _ready() -> void:
 	UiStyle.full_rect(self)
+	apps = WorkApps.new(self)
 	phone_data = StoryContent.read_dictionary("res://data/phone.json")
 	var dimmer := UiStyle.screen_dimmer(0.34)
 	add_child(dimmer)
@@ -21,7 +24,7 @@ func _ready() -> void:
 	add_child(center)
 	UiStyle.full_rect(center)
 	var panel := UiStyle.quiet_panel(0.91)
-	panel.custom_minimum_size = Vector2(550, 360)
+	panel.custom_minimum_size = Vector2(730, 540)
 	center.add_child(panel)
 	var content := UiStyle.vbox(10)
 	panel.add_child(UiStyle.margin(content, 10))
@@ -36,7 +39,7 @@ func _ready() -> void:
 	header.add_child(close)
 	var navigation := UiStyle.hbox(3)
 	content.add_child(navigation)
-	for entry in [["contacts", "Контакты"], ["calls", "Звонки"], ["messages", "Сообщения"], ["finance", "Финансы"], ["zcash", "Zcash"]]:
+	for entry in [["contacts", "Контакты"], ["calls", "Звонки"], ["messages", "Сообщения"], ["finance", "Финансы"], ["zcash", "Zcash"], ["work", "Работа"], ["privacy", "Приватность"]]:
 		var button := UiStyle.quiet_button(entry[1], 14)
 		button.name = "Tab_" + entry[0]
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -72,6 +75,8 @@ func _ready() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
 	WalletAdapter.state_changed.connect(_update_wallet)
+	GameState.state_changed.connect(_update_work_badge)
+	_update_work_badge()
 	hide()
 
 
@@ -80,7 +85,7 @@ func open_phone() -> void:
 	show_section(section)
 
 
-func show_section(id: String) -> void:
+func show_section(id: String, refresh_balance: bool = true) -> void:
 	section = id
 	scroll.scroll_vertical = 0
 	for child in body.get_children():
@@ -108,9 +113,13 @@ func show_section(id: String) -> void:
 			_card("Игровые средства", str(GameState.game_cash) + " условных единиц")
 			_wallet_card("Тестовый кошелёк")
 		"zcash":
-			_wallet_card("Баланс zecd · Zcash Testnet")
-			body.add_child(UiStyle.wrapped_label("TAZ — тестовые средства без денежной стоимости. Здесь доступны статус и баланс кошелька.", 14, UiStyle.MUTED))
-	if id in ["finance", "zcash"]:
+			_wallet_card("Доступный баланс · Zcash Testnet")
+			apps.render_wallet()
+		"work":
+			apps.render_work()
+		"privacy":
+			apps.render_privacy()
+	if refresh_balance and id in ["finance", "zcash"]:
 		WalletAdapter.refresh()
 
 
@@ -152,3 +161,11 @@ func _update_wallet() -> void:
 	if not WalletAdapter.last_verified.is_empty():
 		status_label.text += "\nПроверено: " + WalletAdapter.last_verified.replace("T", " ")
 	refresh_button.disabled = WalletAdapter.busy
+
+
+func _update_work_badge() -> void:
+	var paid := 0
+	for order in GameState.artist_orders.values():
+		if order.status == "PAID":
+			paid += 1
+	tabs.work.text = "Работа · %d" % paid if paid > 0 else "Работа"

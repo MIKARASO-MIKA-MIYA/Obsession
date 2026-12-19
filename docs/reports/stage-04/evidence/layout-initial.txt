@@ -1,0 +1,22 @@
+2026-12-20T02:07:25+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.FeKl87uw8g ZBW_ARTIST_PHASE=layout ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/stage-04/evidence/layout timeout 125 godot --resolution 1280x720 --audio-driver Dummy --log-file /tmp/tmp.FeKl87uw8g/godot.log -s tests/artist_flow_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+PASS capture 01-apartment
+PASS walk to hall_door
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+DISPLAY=1280x720 REQUESTED=1280x720
+PASS window size
+PASS fullscreen layout has design dimensions
+PASS capture layout-orders
+PHASE=layout FAILURES=0
+exit=0

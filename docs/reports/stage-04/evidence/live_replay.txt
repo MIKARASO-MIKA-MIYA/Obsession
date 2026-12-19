@@ -1,0 +1,20 @@
+2026-12-20T02:08:17+05:00
+ZBW_TEST_DATA_DIR=/tmp/obs-stage04-profile.qQgXmyPG ZBW_ARTIST_PHASE=live_replay ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/stage-04/evidence timeout 125 godot --resolution 1280x720 --audio-driver Dummy --log-file /tmp/obs-stage04-profile.qQgXmyPG/godot.log -s tests/artist_flow_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+PASS paid order survives fresh process
+ORDER=PAID RECEIPT=confirmed TXID=3c89394561540093829bc9d134957a0ef68a8a6b196beee341edac93751a6a3c UI=
+PASS Continue recovers payment and cannot accept same order again
+PASS reject reaccept
+PASS real wallet history contains payout
+PASS capture 12-paid-wallet
+PASS phone shows paid notification count
+PASS capture 13-phone-notification
+PASS capture 14-privacy
+PHASE=live_replay FAILURES=0
+exit=0

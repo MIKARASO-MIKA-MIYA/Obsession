@@ -1,0 +1,4 @@
+2026-12-20T02:07:29+05:00
+python3 tools/artist_testnet_payout.py send /tmp/obs-stage04-profile.qQgXmyPG/artist_public.json --journal /tmp/obs-stage04-payout --sender /tmp/obs-stage01/wallet --receiver /tmp/obs-stage04-wallet --confirm art-mountains-06b716301e95e8beee3c3427760d17a2
+Payment already recorded or uncertain. Use reconcile; no retry
+exit=1 (expected 1)

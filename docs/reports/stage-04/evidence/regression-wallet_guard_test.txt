@@ -1,0 +1,9 @@
+2026-12-20T02:07:58+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.Xs82N0dAkC ZBW_SCREENSHOT_DIR='' timeout 45 godot --headless --log-file /tmp/tmp.Xs82N0dAkC/engine.log -s tests/wallet_guard_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WRONG_NETWORK_BLOCKS_BALANCE=PASS
+SYNCING_BLOCKS_BALANCE=PASS
+UNKNOWN_SYNC_BLOCKS_BALANCE=PASS
+INVALID_BALANCE_BLOCKED=PASS
+exit=0

@@ -31,7 +31,7 @@
       "start": "first",
       "nodes": {
         "first": {"speaker": "Герой", "kind": "thought", "text": "Старые бумаги и несколько неоплаченных счетов.", "next": "second"},
-        "second": {"speaker": "Герой", "kind": "thought", "text": "Телефон всегда со мной."}
+        "second": {"speaker": "Герой", "kind": "thought", "text": "Телефон всегда со мной.", "events": [{"type": "review_work_at_desk"}]}
       }
     },
     "door_locked": {

@@ -1,5 +1,7 @@
 extends Node2D
 
+const ArtistDesktop = preload("res://scripts/artist/desktop.gd")
+const ArtistWorkbench = preload("res://scripts/artist/workbench.gd")
 const DialoguePanel = preload("res://scripts/dialogue/dialogue_panel.gd")
 const PhonePanel = preload("res://scripts/phone/phone.gd")
 const CityMap = preload("res://scripts/map/city_map.gd")
@@ -31,12 +33,17 @@ var pause: Control
 var settings: Control
 var episode: Control
 var tasks: Control
+var desktop: Control
+var workbench: Node2D
+var artist_dialogues: Array[String] = []
 
 
 func _ready() -> void:
 	GameState.location = GameState.APARTMENT
 	rooms = StoryContent.read_dictionary("res://data/apartment.json").get("rooms", {})
 	_build_hud()
+	workbench = ArtistWorkbench.new()
+	$Background.add_child(workbench)
 	if not _load_room(GameState.apartment_room, GameState.player_x):
 		_load_room(GameState.INITIAL_ROOM, GameState.INITIAL_X)
 	dialogue = DialoguePanel.new()
@@ -47,6 +54,9 @@ func _ready() -> void:
 	phone.name = "Phone"
 	canvas.add_child(phone)
 	phone.close_requested.connect(close_overlay)
+	desktop = ArtistDesktop.new()
+	canvas.add_child(desktop)
+	desktop.closed.connect(_close_artist_screen)
 	city_map = CityMap.new()
 	city_map.name = "Map"
 	canvas.add_child(city_map)
@@ -71,6 +81,8 @@ func _ready() -> void:
 	canvas.add_child(episode)
 	episode.menu_requested.connect(_return_to_menu)
 	GameState.state_changed.connect(_update_task)
+	GameState.artist_dialogue_requested.connect(_consume_artist_dialogues)
+	_consume_artist_dialogues()
 	GameState.settings_changed.connect(_update_camera_motion)
 	_update_task()
 	if GameState.has_flag("episode_completed"):
@@ -166,6 +178,9 @@ func _load_room(id: String, spawn_x: float) -> bool:
 	if texture == null:
 		return false
 	room_art.texture = texture
+	workbench.visible = id == "workroom"
+	if workbench.visible:
+		workbench.refresh_picture()
 	room_art.scale = Vector2.ONE * (float(camera.limit_bottom) / texture.get_height())
 	room_label.text = str(room.name)
 	nearest = null
@@ -231,6 +246,13 @@ func _interact() -> void:
 	if not target_room.is_empty():
 		if _load_room(target_room, float(nearest.config.arrival_x)):
 			GameState.save_game()
+		return
+	if nearest.config.get("computer", false) or nearest.config.get("easel", false):
+		var easel: bool = nearest.config.get("easel", false)
+		_set_overlay("easel" if easel else "computer")
+		workbench.set_seated(not easel)
+		player.visible = easel
+		desktop.open_desktop(easel)
 		return
 	var id := nearest.dialogue_id()
 	if id.is_empty():
@@ -300,6 +322,35 @@ func close_overlay() -> void:
 	pause.hide()
 	settings.hide()
 	_set_overlay("")
+	_show_artist_dialogue.call_deferred()
+
+
+func _close_artist_screen() -> void:
+	var was_computer := overlay == "computer"
+	player.show()
+	workbench.set_seated(false)
+	workbench.refresh_picture()
+	close_overlay()
+	if was_computer:
+		_queue_artist_dialogue("computer_closed")
+
+
+func _consume_artist_dialogues() -> void:
+	for id in GameState.take_artist_dialogues():
+		_queue_artist_dialogue(id)
+
+
+func _queue_artist_dialogue(id: String) -> void:
+	if dialogue.conversations.has(id):
+		artist_dialogues.append(id)
+		_show_artist_dialogue.call_deferred()
+
+
+func _show_artist_dialogue() -> void:
+	if overlay.is_empty() and not artist_dialogues.is_empty():
+		_set_overlay("dialogue")
+		if not dialogue.start_dialogue(artist_dialogues.pop_front()):
+			close_overlay()
 
 
 func _travel(id: String, path: String) -> void:
@@ -324,6 +375,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		match overlay:
 			"": _show_pause()
 			"settings": _settings_back()
+			"computer", "easel": desktop.close_desktop()
 			"dialogue": dialogue.close_dialogue()
 			"episode": pass
 			_: close_overlay()

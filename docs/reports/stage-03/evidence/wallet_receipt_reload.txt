@@ -1,0 +1,6 @@
+2026-12-20T01:40:32+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.fw0Ur3nczM ZBW_SCREENSHOT_DIR='' timeout 45 godot --headless --log-file /tmp/tmp.fw0Ur3nczM/reload-engine.log -s tests/wallet_receipt_test.gd -- --reload 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS fresh Godot process cannot replay
+exit=0

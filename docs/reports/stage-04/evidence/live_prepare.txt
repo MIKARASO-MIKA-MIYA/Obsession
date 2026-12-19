@@ -1,0 +1,45 @@
+2026-12-20T02:03:25+05:00
+ZBW_TEST_DATA_DIR=/tmp/obs-stage04-profile.qQgXmyPG ZBW_ARTIST_PHASE=live_prepare ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/stage-04/evidence timeout 125 godot --resolution 1280x720 --audio-driver Dummy --log-file /tmp/obs-stage04-profile.qQgXmyPG/godot.log -s tests/artist_flow_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+pci id for fd 13: 10de:28e1, driver (null)
+pci id for fd 14: 10de:28e1, driver (null)
+pci id for fd 15: 10de:28e1, driver (null)
+glx: failed to create dri3 screen
+failed to load driver: nvidia-drm
+OpenGL API 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: AMD - AMD Radeon 660M (radeonsi, rembrandt, ACO, DRM 3.64, 7.0.0-48-generic)
+
+PASS capture 01-apartment
+PASS walk to hall_door
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+DISPLAY=1280x699 REQUESTED=1280x720
+FAIL window size
+PASS fullscreen layout has design dimensions
+PASS capture 04-orders
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS capture 05-drawing-normal
+PASS untimed landscape
+PASS inaccurate sweep cannot skip anchors
+PASS capture 06-partial-mountains
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-mountains
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+PASS capture 08-finished-preview
+PASS artist explicitly submits
+PASS capture 09-submitted
+PASS client approval read
+PASS real request issued after approval
+PASS capture 10-payment-pending
+PHASE=live_prepare FAILURES=1
+exit=1

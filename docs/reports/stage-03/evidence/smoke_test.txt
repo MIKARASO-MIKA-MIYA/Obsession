@@ -1,0 +1,79 @@
+2026-12-20T01:40:26+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.fCas9quSQc ZBW_SCREENSHOT_DIR='' timeout 45 godot --headless --log-file /tmp/tmp.fCas9quSQc/engine.log -s tests/smoke_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS main menu opens
+PASS Continue disabled without save
+PASS menu selects New Game by default
+PASS keyboard skips unavailable Continue
+PASS keyboard returns to New Game
+PASS hover selects button
+PASS selection marker follows menu focus
+PASS settings opens
+PASS settings receives keyboard focus
+PASS fullscreen switch updates settings
+PASS animation switch updates settings
+PASS settings persist locally
+PASS settings returns menu focus
+PASS new game starts intro
+PASS intro advances
+PASS intro skip starts in bedroom
+PASS prologue shows controls once
+PASS Q opens current tasks
+PASS Q closes tasks and restores movement
+PASS HUD goal opens tasks
+PASS Esc closes tasks without pausing
+PASS movement right
+PASS movement left and idle
+PASS right boundary
+PASS left boundary
+PASS bed and inner monologue
+PASS task hotkey leaves dialogue open
+PASS dialogue blocks movement
+PASS sequential dialogue
+PASS bedroom door leads to hallway
+PASS hallway scrolls beyond one screen
+PASS hallway stops at the far edge
+PASS camera stays inside the hallway
+PASS hallway door returns to bedroom
+PASS bedroom camera stays fixed after scrolling
+PASS front door locked
+PASS hallway door leads to workroom
+PASS desk interaction
+PASS workroom door returns to hallway
+PASS hallway door leads to kitchen
+PASS fridge and flag
+PASS kitchen door returns to hallway
+PASS rent and exit unlock
+PASS dialogue choices
+PASS choice branches and events
+PASS tasks show completed objectives and the exit
+PASS phone opens and blocks movement
+PASS fictional message
+PASS phone contacts
+PASS phone calls
+PASS phone finance
+PASS phone zcash
+PASS unconfigured wallet and honest balance
+PASS map opens and blocks movement
+PASS locked map locations
+PASS current map location
+PASS future map unlock
+PASS pause
+PASS settings from pause
+PASS resume gameplay
+PASS save succeeds
+PASS Continue enabled
+PASS New Game requires confirmation with existing save
+PASS cancel returns menu focus
+PASS cancel preserves existing progress
+PASS continue restores scene and flags
+PASS continue skips the first-arrival controls
+PASS continue restores room and position
+PASS unlocked door choices
+PASS episode completion
+PASS completed state persisted
+PASS confirm starts a new game
+PASS confirmed new game replaces previous progress
+SMOKE failures=0
+exit=0

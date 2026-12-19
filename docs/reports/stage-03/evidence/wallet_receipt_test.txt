@@ -1,0 +1,21 @@
+2026-12-20T01:40:31+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.fw0Ur3nczM ZBW_SCREENSHOT_DIR='' timeout 45 godot --headless --log-file /tmp/tmp.fw0Ur3nczM/engine.log -s tests/wallet_receipt_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS ready balance in zatoshi
+PASS stale tip invalidates balance
+PASS persist fresh address
+PASS unknown TXID waits
+PASS wrong amount cannot credit
+PASS wrong recipient cannot credit
+PASS duplicate output fails closed
+PASS unconfirmed receipt persisted without reward
+PASS memo bytes and text
+PASS positive confirmation needs a block hash
+PASS nine confirmations insufficient
+PASS credit at ten confirmations
+PASS same request cannot replay
+PASS TXID cannot credit a second request
+PASS disconnection hides cached balance
+PASS cookie and memo absent from journal
+exit=0

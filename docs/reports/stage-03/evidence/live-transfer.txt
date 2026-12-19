@@ -1,0 +1,8 @@
+2026-12-20T01:37:33+05:00
+command: python3 /tmp/obs-stage03-transfer.py
+network test; synced; port 18232 height 4763571
+network test; synced; port 18233 height 4763570
+recipient ismine=true; funded source; exact amount=0.02 TAZ
+TXID 0e3ff54ce67cdebc7e5879545bfec3840942fd2473ba8e61ba471752237ec67b
+wallet fee -0.00010000
+exit=0
