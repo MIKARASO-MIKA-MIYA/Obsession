@@ -56,6 +56,8 @@ func _run() -> void:
 	while wallet.busy:
 		await wallet.state_changed
 	await _capture("finance")
+	room.phone.show_section("zcash")
+	await _capture("zcash")
 	room.close_overlay()
 	room._show_map()
 	await _capture("map")

@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" viewBox="0 0 880 470">
- <rect width="880" height="470" rx="14" fill="#b0b2a1"/>
- <g fill="#918f7f" opacity=".8" stroke="#b8b9a8" stroke-width="3">
+ <rect width="880" height="470" rx="6" fill="#454943"/>
+ <g fill="#373d38" opacity=".8" stroke="#575c50" stroke-width="2">
   <path d="M0 0h220l33 85-35 73L0 130zM275 0h218l-12 91-167 35zM543 0h337v105l-139 37-183-59zM0 179l210 11 51 80-89 80L0 337zM323 175l150-30 69 96-25 61-225 3-17-47zM589 145l160 26 131-23v128l-230 36-103-61zM0 387l179 4 88-47 65 126H0zM370 359l154-8 70 119H369zM660 358l220-41v153H715z"/>
  </g>
- <path d="M770-15q-90 118-71 176t-49 125q-65 44-28 184" fill="none" stroke="#708b8d" stroke-width="42" opacity=".83"/>
- <path d="M770-15q-90 118-71 176t-49 125q-65 44-28 184" fill="none" stroke="#a6babc" stroke-width="2" opacity=".8"/>
- <g fill="none" stroke="#d5d3bc" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M770-15q-90 118-71 176t-49 125q-65 44-28 184" fill="none" stroke="#4f6764" stroke-width="42" opacity=".92"/>
+ <path d="M770-15q-90 118-71 176t-49 125q-65 44-28 184" fill="none" stroke="#829994" stroke-width="1.5" opacity=".65"/>
+ <g fill="none" stroke="#92917e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
   <path d="M18 160l205 8 88-35L510 95 680 130 861 114"/>
   <path d="M19 365l172 4 94-51 246 13 97 5 235-45"/>
   <path d="M248 8l18 78-4 81 17 104 7 47 58 137"/>
   <path d="M529 8l-13 86-12 75 51 83-24 79 63 124"/>
   <path d="M12 238l209 21 60 17 259-18 109 25 216-24"/>
  </g>
- <g fill="#747d71" opacity=".64">
+ <g fill="#596052" opacity=".74">
   <path d="M26 25h67v33H26zM105 27h76v31h-76zM42 72h151v34H42zM311 29h62v34h-62zM387 33h60v39h-60zM573 27h78v37h-78zM799 22h57v53h-57z"/>
   <path d="M36 197h66v35H36zM117 196h68v34h-68zM61 283h108v40H61zM338 199h98v38h-98zM355 277h142v24H355zM586 174h69v47h-69zM756 181h75v54h-75z"/>
   <path d="M32 403h79v43H32zM137 402h59v44h-59zM402 383h110v36H402zM734 379h98v42h-98z"/>
  </g>
- <path d="M104 430h65m-33-29v53" stroke="#5f796f" stroke-width="2" opacity=".5"/>
- <path d="M840 42v44m-20-22 20-22 20 22" stroke="#4e6158" stroke-width="2.5" fill="none"/>
- <text x="831" y="35" font-size="14" fill="#4e6158" font-family="sans-serif">N</text>
+ <path d="M104 430h65m-33-29v53" stroke="#77877b" stroke-width="1.5" opacity=".5"/>
+ <path d="M840 42v44m-20-22 20-22 20 22" stroke="#9b9f91" stroke-width="2" fill="none"/>
+ <text x="831" y="35" font-size="14" fill="#9b9f91" font-family="sans-serif">N</text>
 </svg>
