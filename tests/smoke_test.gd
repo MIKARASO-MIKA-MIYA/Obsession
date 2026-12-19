@@ -57,15 +57,37 @@ func _run() -> void:
 		quit(1)
 		return
 	check(menu.find_child("ContinueButton", true, false).disabled, "Continue disabled without save")
+	check(menu.new_game_button.has_focus() and menu.selected_button == menu.new_game_button, "menu selects New Game by default")
+	await key("ui_down")
+	check(menu.settings_button.has_focus() and menu.selected_button == menu.settings_button, "keyboard skips unavailable Continue")
+	await key("ui_up")
+	check(menu.new_game_button.has_focus(), "keyboard returns to New Game")
+	menu.exit_button.mouse_entered.emit()
+	check(menu.exit_button.has_focus() and menu.selected_button == menu.exit_button, "hover selects button")
+	check(is_equal_approx(menu.selection_marker.position.y, menu.exit_button.position.y + (menu.exit_button.size.y - menu.selection_marker.size.y) * 0.5), "selection marker follows menu focus")
 	menu.find_child("SettingsButton", true, false).pressed.emit()
 	check(menu.settings_panel.visible, "settings opens")
+	check(menu.settings_panel.fullscreen.has_focus(), "settings receives keyboard focus")
+	menu.settings_panel.fullscreen.button_pressed = true
+	check(state.settings.fullscreen, "fullscreen switch updates settings")
+	menu.settings_panel.fullscreen.button_pressed = false
+	menu.settings_panel.reduced_motion.button_pressed = false
+	check(not state.settings.reduced_motion, "animation switch updates settings")
+	menu.settings_panel.reduced_motion.button_pressed = true
+	state.load_settings()
+	check(state.settings.reduced_motion and not state.settings.fullscreen, "settings persist locally")
 	menu.settings_panel.close_requested.emit()
+	check(menu.settings_button.has_focus(), "settings returns menu focus")
 	menu.find_child("NewGameButton", true, false).pressed.emit()
 	await frames()
 	check(current_scene.name == "Intro", "new game starts intro")
 	current_scene.advance()
+	await create_timer(0.65).timeout
 	check(current_scene.line_index == 1, "intro advances")
-	current_scene.find_child("SkipButton", true, false).pressed.emit()
+	var skip := InputEventKey.new()
+	skip.keycode = KEY_ESCAPE
+	skip.pressed = true
+	Input.parse_input_event(skip)
 	await frames()
 	var room := current_scene
 	check(room.name == "Apartment" and state.has_flag("intro_completed"), "intro skip and apartment")
@@ -151,6 +173,11 @@ func _run() -> void:
 	await frames()
 	menu = current_scene
 	check(not menu.find_child("ContinueButton", true, false).disabled, "Continue enabled")
+	menu.new_game_button.pressed.emit()
+	check(menu.confirmation_panel.visible and menu.confirmation_panel.cancel_button.has_focus(), "New Game requires confirmation with existing save")
+	menu.confirmation_panel.cancel_button.pressed.emit()
+	check(not menu.confirmation_panel.visible and menu.new_game_button.has_focus(), "cancel returns menu focus")
+	check(state.has_save() and state.has_flag("rent_notice_read"), "cancel preserves existing progress")
 	state.flags.clear()
 	menu.find_child("ContinueButton", true, false).pressed.emit()
 	await frames()
@@ -163,5 +190,13 @@ func _run() -> void:
 	room.dialogue.actions.get_child(0).pressed.emit()
 	check(state.has_flag("episode_completed") and room.episode.visible, "episode completion")
 	check(state.load_game() and state.has_flag("episode_completed"), "completed state persisted")
+	room._return_to_menu()
+	await frames()
+	menu = current_scene
+	menu.new_game_button.pressed.emit()
+	menu.confirmation_panel.find_child("ConfirmButton", true, false).pressed.emit()
+	await frames()
+	check(current_scene.name == "Intro" and state.location == "intro", "confirm starts a new game")
+	check(state.load_game() and not state.has_flag("episode_completed"), "confirmed new game replaces previous progress")
 	print("SMOKE failures=", failures)
 	quit(1 if failures else 0)
