@@ -27,7 +27,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.scenario == "timeout":
             time.sleep(9)
             return
-        if self.server.scenario == "malformed":
+        if self.server.scenario == "wrong-network":
+            payload = json.dumps({"error": None,
+                                  "result": {"chain": "main"}, "id": request["id"]}).encode()
+        elif self.server.scenario == "malformed":
             payload = b'{"broken":'
         else:
             payload = json.dumps({"error": None, "result": {}, "id": "wrong-id"}).encode()
@@ -60,7 +63,8 @@ def run_case(port, status, label):
 
 
 def main():
-    for scenario, expected in (("malformed", "error"), ("wrong-id", "error"), ("timeout", "offline")):
+    for scenario, expected in (("malformed", "error"), ("wrong-id", "error"),
+                               ("wrong-network", "wrong_network"), ("timeout", "offline")):
         with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
             server.scenario = scenario
             thread = threading.Thread(target=server.serve_forever, daemon=True)

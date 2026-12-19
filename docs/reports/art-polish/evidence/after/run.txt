@@ -1,0 +1,54 @@
+2026-12-20T03:00:23+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.9HnQkhqqvl ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/art-polish/evidence/after timeout 90 godot --audio-driver Dummy --max-fps 60 --resolution 1280x720 -s tests/art_visual_probe.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+PASS capture 01-character-and-apartment
+PASS capture walk-00
+WALK_SAMPLE index=0 x=266.1 frame_rect=[P: (1008.0, 0.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-01
+WALK_SAMPLE index=1 x=313.2 frame_rect=[P: (0.0, 424.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-02
+WALK_SAMPLE index=2 x=361.6 frame_rect=[P: (336.0, 424.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-03
+WALK_SAMPLE index=3 x=407.3 frame_rect=[P: (672.0, 424.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-04
+WALK_SAMPLE index=4 x=454.1 frame_rect=[P: (1008.0, 424.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-05
+WALK_SAMPLE index=5 x=502.6 frame_rect=[P: (0.0, 0.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-06
+WALK_SAMPLE index=6 x=548.1 frame_rect=[P: (336.0, 0.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-07
+WALK_SAMPLE index=7 x=596.6 frame_rect=[P: (672.0, 0.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-08
+WALK_SAMPLE index=8 x=642.1 frame_rect=[P: (1008.0, 0.0), S: (336.0, 424.0)] state=Walk
+PASS capture walk-09
+WALK_SAMPLE index=9 x=689.1 frame_rect=[P: (0.0, 424.0), S: (336.0, 424.0)] state=Walk
+PASS capture 02-stop
+PASS walk to hall_door
+PASS capture 03-hallway
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 04-workspace
+PASS capture seating before the computer covers it
+PASS capture 05-desktop
+PASS capture 06-orders
+PASS walk to artist_easel
+PASS capture 07-easel
+PASS capture 08-drawing
+PASS capture 06-partial-mountains
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-mountains
+PASS capture 09-finished
+PASS walk to artist_computer
+PASS painted work submitted and approved
+PASS offline payment request never advances the order
+PASS standing transition returns movement and world visibility
+PASS capture 10-phone
+PASS capture 11-privacy
+VISUAL_FAILURES=0
+exit=0

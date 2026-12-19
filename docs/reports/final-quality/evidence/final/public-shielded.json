@@ -1,0 +1,75 @@
+{
+  "data": {
+    "txid": "74142bd6d32698e1df13a76f2b32d3a805106134471942976a410831b4d9d39e",
+    "blockHeight": "4763726",
+    "blockHash": "00001813abfec61d1000ec0d383734a7fe54b9b119f91c41bc139cd6eeb4a62b",
+    "blockTime": "1797716301",
+    "confirmations": 3,
+    "isCanonical": true,
+    "status": "confirmed",
+    "confirmationWait": null,
+    "size": 9166,
+    "version": 6,
+    "locktime": "0",
+    "expiryHeight": 4763844,
+    "valueBalance": 0.0001,
+    "valueBalanceZat": "10000",
+    "valueBalanceSapling": 0,
+    "valueBalanceSaplingZat": "0",
+    "valueBalanceOrchard": 0,
+    "valueBalanceOrchardZat": "0",
+    "valueBalanceIronwood": 0.0001,
+    "valueBalanceIronwoodZat": "10000",
+    "valueBalanceSprout": 0,
+    "valueBalanceSproutZat": "0",
+    "fee": 0.0001,
+    "feeZat": "10000",
+    "zip233AmountZat": null,
+    "totalInput": 0,
+    "totalInputZat": "0",
+    "totalOutput": 0,
+    "totalOutputZat": "0",
+    "isCoinbase": false,
+    "hasSapling": false,
+    "hasOrchard": false,
+    "hasIronwood": true,
+    "hasSprout": false,
+    "orchardActions": 0,
+    "ironwoodActions": 2,
+    "saplingSpendCount": 0,
+    "saplingOutputCount": 0,
+    "inputs": [],
+    "outputs": [],
+    "inputCount": 0,
+    "outputCount": 0,
+    "coinbaseHex": null,
+    "coinbaseText": null,
+    "bridge": null,
+    "zip318": null,
+    "stakingAction": null
+  },
+  "meta": {
+    "requestId": "c3d70ebd-e6e2-476c-9bdd-9ef54b3a79fa",
+    "network": "testnet",
+    "generatedAt": "2026-12-19T21:39:47.347Z",
+    "indexedHeight": 4763728,
+    "source": {
+      "indexedHeight": null,
+      "observedAt": null
+    },
+    "cache": {
+      "status": "unknown",
+      "ageSeconds": null
+    },
+    "freshness": {
+      "status": "unknown",
+      "ageSeconds": null
+    },
+    "units": {
+      "authoritativeMonetary": "zatoshi",
+      "authoritativeEncoding": "decimal-string",
+      "zatoshiPerZec": "100000000",
+      "legacyFormattedFields": "field-defined"
+    }
+  }
+}

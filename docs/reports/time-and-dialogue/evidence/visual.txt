@@ -1,0 +1,107 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+AUDIO_DRIVER=Dummy PID=167357
+RESOLUTION=(1280, 720)
+PASS audio bus Master
+PASS audio bus Music
+PASS audio bus Ambience
+PASS audio bus SFX
+PASS audio bus UI
+PASS capture 00-menu
+PASS HUD shows fictional apartment time
+PASS capture 01-character-and-apartment
+PASS walk to bed
+PASS dialogue starts revealing characters
+PASS Enter reveals a line immediately
+PASS capture 01b-dialogue
+PASS E advances to the next authored line
+PASS previous line is shown above the live dialogue
+PASS inner dialogue shows the hero portrait
+PASS clock stays visible during dialogue
+PASS clock continues during dialogue
+PASS capture 01c-dialogue-history
+PASS history can be collapsed
+PASS history can be expanded again
+PASS Esc closes dialogue and returns movement
+PASS capture walk-00
+WALK_SAMPLE index=0 x=306.3 frame_rect=[P: (887.0, 0.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-01
+WALK_SAMPLE index=1 x=352.2 frame_rect=[P: (443.0, 443.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-02
+WALK_SAMPLE index=2 x=399.2 frame_rect=[P: (0.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-03
+WALK_SAMPLE index=3 x=448.0 frame_rect=[P: (1330.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-04
+WALK_SAMPLE index=4 x=494.0 frame_rect=[P: (443.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-05
+WALK_SAMPLE index=5 x=540.2 frame_rect=[P: (887.0, 0.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-06
+WALK_SAMPLE index=6 x=587.2 frame_rect=[P: (0.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-07
+WALK_SAMPLE index=7 x=634.4 frame_rect=[P: (887.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-08
+WALK_SAMPLE index=8 x=682.6 frame_rect=[P: (443.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-09
+WALK_SAMPLE index=9 x=728.2 frame_rect=[P: (887.0, 0.0), S: (443.0, 443.0)] state=Walk
+PASS real arrow input cycles distinct walk poses
+PASS arrow release stops the character
+PASS capture 02-stop
+PASS walk to hall_door
+PASS capture 03-hallway
+PASS walk to kitchen_door
+PASS walk to fridge
+PASS enters the kitchen
+PASS capture 03b-kitchen
+PASS walk to hall_door
+PASS walk to rent
+PASS rent scene shows both authored answers
+PASS capture 03c-dialogue-choices
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS day period Утро
+PASS capture 04-morning
+PASS day period День
+PASS capture 04-day
+PASS day period Вечер
+PASS capture 04-evening
+PASS day period Ночь
+PASS capture 04-night
+PASS clock wraps at midnight
+PASS capture 04-workspace
+PASS capture sit
+PASS capture sit
+PASS capture sit
+PASS capture sit
+PASS capture sit
+PASS capture 05-desktop
+PASS capture 06-orders
+PASS walk to artist_easel
+PASS capture 07-easel
+PASS F opens the portfolio from the easel with the room behind it
+PASS capture 07b-portfolio
+PASS clock stays visible beside the drawing area
+PASS easel shows the last authored thought and an unclipped portrait
+PASS clock sits outside the interactive canvas
+PASS capture 08-drawing
+PASS canvas owns most of the viewport width
+PASS capture 06-partial-mountains
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-mountains
+PASS capture 09-finished
+PASS walk to artist_computer
+PASS painted work submitted and approved
+PASS offline payment request never advances the order
+PASS standing transition returns movement and world visibility
+PASS capture 10-phone
+PASS capture 11-privacy
+PASS opens pause from the apartment
+PASS pause freezes apartment time
+PASS fictional time survives saving and loading
+PASS zero game volume mutes the master bus
+PASS restoring game volume unmutes the master bus
+VISUAL_FAILURES=0

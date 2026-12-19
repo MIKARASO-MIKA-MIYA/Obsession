@@ -1,0 +1,11 @@
+2026-12-20T02:48:05+05:00
+env -u ZCASH_RPC_COOKIE_FILE -u ZCASH_RPC_PORT ./Obsession.x86_64 --resolution 1280x720 --audio-driver Dummy --max-fps 60 --quit-after 420
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+Captured menu and scene after Return and Escape in packaged executable
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+exit=0

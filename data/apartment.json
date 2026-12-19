@@ -2,7 +2,8 @@
   "rooms": {
     "bedroom": {
       "name": "Спальня",
-      "background": "res://assets/art/apartment/bedroom.png",
+      "background": "res://assets/art/evening/bedroom.png",
+      "art_width": 1280,
       "items": [
         {"id": "bed", "name": "Кровать", "marker_position": [310, 459], "interaction_x": 280, "range": 160, "dialogue": "bed"},
         {"id": "hall_door", "name": "В прихожую", "marker_position": [1230, 366], "interaction_x": 1126, "range": 94, "target_room": "hallway", "arrival_x": 301}
@@ -10,7 +11,8 @@
     },
     "kitchen": {
       "name": "Кухня",
-      "background": "res://assets/art/apartment/kitchen_room.png",
+      "background": "res://assets/art/evening/kitchen.png",
+      "art_width": 1280,
       "items": [
         {"id": "hall_door", "name": "В прихожую", "marker_position": [212, 388], "interaction_x": 165, "range": 94, "target_room": "hallway", "arrival_x": 787},
         {"id": "fridge", "name": "Холодильник", "marker_position": [442, 378], "interaction_x": 512, "range": 92, "dialogue": "fridge", "complete_flag": "refrigerator_checked"}
@@ -18,7 +20,7 @@
     },
     "workroom": {
       "name": "Рабочая комната",
-      "background": "res://assets/art/apartment/workroom.png",
+      "background": "res://assets/art/redesign/workroom.png",
       "items": [
         {"id": "artist_easel", "name": "Мольберт · начать работу", "marker_position": [425, 456], "interaction_x": 425, "range": 78, "easel": true},
         {"id": "artist_computer", "name": "Компьютер художника", "marker_position": [750, 307], "interaction_x": 740, "range": 64, "computer": true},
@@ -28,7 +30,9 @@
     },
     "hallway": {
       "name": "Прихожая",
-      "background": "res://assets/art/apartment/hallway_panorama.png",
+      "background": "res://assets/art/evening/hallway.png",
+      "art_crop": [0, 66, 2172, 616],
+      "art_width": 2160,
       "items": [
         {"id": "bedroom_door", "name": "В спальню", "marker_position": [365, 364], "interaction_x": 301, "range": 100, "target_room": "bedroom", "arrival_x": 1126},
         {"id": "kitchen_door", "name": "На кухню", "marker_position": [852, 364], "interaction_x": 787, "range": 100, "target_room": "kitchen", "arrival_x": 165},

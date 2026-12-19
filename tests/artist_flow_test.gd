@@ -75,7 +75,7 @@ func approach(id: String) -> void:
 func start_chapter() -> void:
 	change_scene_to_file("res://scenes/menu/main_menu.tscn")
 	await frames()
-	if phase in ["live_prepare", "functional", "layout"]:
+	if phase in ["live_prepare", "functional", "layout", "final_prepare"]:
 		current_scene.new_game_button.pressed.emit()
 		await frames()
 		var skip := InputEventKey.new()
@@ -295,6 +295,94 @@ func payment() -> void:
 			await snapshot("14-privacy")
 
 
+func final_prepare() -> void:
+	for id in Catalog.ORDERS:
+		await open_pc()
+		await accept_at_pc(id)
+		await open_easel(id)
+		await finish_art(id, id == "mountains")
+		if state.artist_order(id).status != "COMPLETED":
+			return
+		await open_pc()
+		await press("Orders")
+		await press("Order_" + id)
+		await press("SubmitOrder")
+		await press("ReadApproval")
+		await press("IssueArtistPayment")
+		while wallet.busy or room.desktop.busy:
+			await process_frame
+		var order: Dictionary = state.artist_order(id)
+		var request: Dictionary = wallet.receipt_request(order.request_id)
+		check(order.status == "PAYMENT_PENDING" and request.has("address")
+			and request.amount_zat == int(Catalog.ORDERS[id].amount), "fresh request " + id)
+		if not request.has("address"):
+			return
+		var file := FileAccess.open(OS.get_environment("ZBW_TEST_DATA_DIR").path_join("pay-" + id + ".json"), FileAccess.WRITE)
+		file.store_string(JSON.stringify({"request_id": order.request_id, "address": request.address,
+			"amount_zat": request.amount_zat}))
+		file.close()
+		await action("pause_game")
+
+
+func final_paid() -> void:
+	await action("phone")
+	await press("Tab_zcash")
+	while wallet.busy:
+		await process_frame
+	for id in Catalog.ORDERS:
+		var before: Dictionary = state.artist_order(id)
+		if phase == "final_replay":
+			check(before.status == "PAID", "paid persisted " + id)
+		else:
+			check(before.status in ["PAYMENT_PENDING", "PAID"], "wallet request persisted " + id)
+		var selection := room.phone.find_child("SelectArtist_" + id, true, false) as Button
+		if selection and not selection.disabled:
+			await press("SelectArtist_" + id)
+		if phase == "final_paid" and before.status == "PAYMENT_PENDING":
+			for attempt in 8:
+				await press("CheckArtist_" + id)
+				while wallet.busy or room.phone.apps.busy:
+					await process_frame
+				if state.artist_order(id).status == "PAID":
+					break
+				print("READ-ONLY RETRY ", id, " ", attempt, " ", wallet.status, " ", room.phone.apps.wallet_note)
+				await create_timer(3.0).timeout
+		var order: Dictionary = state.artist_order(id)
+		var receipt: Dictionary = wallet.receipt_request(order.request_id)
+		check(order.status == "PAID" and receipt.status == "confirmed" and order.get("txid") == receipt.get("txid"),
+			"paid " + id + " " + str(order.get("txid", "")))
+		check(not state.artist_transition(id, "ACCEPTED"), "cannot retry paid order " + id)
+	await press("RefreshHistory")
+	while wallet.busy or room.phone.apps.busy:
+		await process_frame
+	var entries: Array = room.phone.apps.history.get("receipts", [])
+	for id in Catalog.ORDERS:
+		var order: Dictionary = state.artist_order(id)
+		check(entries.any(func(entry): return entry.txid == order.get("txid") and entry.confirmations >= 10),
+			"confirmed history " + id)
+	await snapshot("wallet-three-paid")
+	await press("Tab_work")
+	check(room.phone.tabs.work.text.contains("3"), "phone notifies three payouts")
+	await snapshot("work-three-paid")
+	await press("Tab_privacy")
+	await press("PrivacyRole2")
+	await press("PrivacyLive_mountains")
+	while wallet.busy or room.phone.apps.busy:
+		await process_frame
+	check(room.phone.apps.privacy_receipt.get("status") == "confirmed",
+		"live facts and public-only description remain separate")
+	await snapshot("privacy-live-facts")
+	await press("TogglePublicEvidence")
+	var transparent: Dictionary = room.phone.apps.public_examples.transparent
+	var shielded: Dictionary = room.phone.apps.public_examples.shielded
+	check(not transparent.inputs.is_empty() and not transparent.outputs.is_empty()
+		and shielded.inputs.is_empty() and shielded.outputs.is_empty() and shielded.hasIronwood,
+		"public snapshots distinguish transparent fields from absent shielded fields")
+	check(room.phone.find_child("PublicSource_transparent", true, false) != null
+		and room.phone.find_child("PublicSource_shielded", true, false) != null, "public source links visible")
+	await snapshot("privacy-public-snapshot")
+
+
 func _run() -> void:
 	phase = OS.get_environment("ZBW_ARTIST_PHASE")
 	screenshots = OS.get_environment("ZBW_SCREENSHOT_DIR")
@@ -305,7 +393,23 @@ func _run() -> void:
 	state.settings.reduced_motion = true
 	wallet = root.get_node("WalletAdapter")
 	await start_chapter()
-	if phase == "live_prepare":
+	if phase == "final_prepare":
+		await final_prepare()
+	elif phase in ["final_paid", "final_replay"]:
+		await final_paid()
+	elif phase == "public_privacy":
+		await action("phone")
+		await press("Tab_privacy")
+		await press("PrivacyRole2")
+		await snapshot("privacy-comparison")
+		await press("TogglePublicEvidence")
+		await snapshot("privacy-public-transparent")
+		var source := room.phone.find_child("PublicSource_shielded", true, false) as Control
+		check(source != null, "public shielded transaction shown without connecting wallet")
+		if source:
+			room.phone.scroll.ensure_control_visible(source)
+			await snapshot("privacy-public-shielded")
+	elif phase == "live_prepare":
 		await prepare()
 	elif phase == "functional":
 		await functional()

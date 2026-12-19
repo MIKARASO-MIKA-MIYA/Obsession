@@ -1,0 +1,40 @@
+2026-12-20T03:25:55+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.Gfj7BQbMY6 ZBW_SCREENSHOT_DIR=/tmp/tmp.As6aE2dIs4 timeout 45 godot --audio-driver Dummy --log-file /tmp/tmp.Gfj7BQbMY6/engine.log -s tests/visual_check.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+menu: 0
+menu_settings: 0
+apartment: 0
+tasks: 0
+pause: 0
+settings: 0
+dialogue: 0
+phone: 0
+finance: 0
+zcash: 0
+map: 0
+hallway: 0
+hallway_right: 0
+kitchen: 0
+workroom: 0
+exit=0
+apartment.png
+dialogue.png
+finance.png
+hallway.png
+hallway_right.png
+kitchen.png
+map.png
+menu.png
+menu_settings.png
+pause.png
+phone.png
+settings.png
+tasks.png
+workroom.png
+zcash.png

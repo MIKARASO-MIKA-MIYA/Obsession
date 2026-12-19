@@ -1,0 +1,80 @@
+2026-12-20T03:27:51+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.eU6zqTFpMQ ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/art-redesign/evidence/after timeout 150 godot --audio-driver "${OBS_AUDIO_DRIVER:-Dummy}" --max-fps 60 --resolution "${2}" -s tests/art_redesign_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+AUDIO_DRIVER=PulseAudio PID=161571
+RESOLUTION=(1280, 720)
+PASS audio bus Master
+PASS audio bus Music
+PASS audio bus Ambience
+PASS audio bus SFX
+PASS audio bus UI
+PASS HUD shows fictional apartment time
+PASS capture 01-character-and-apartment
+PASS walk to bed
+PASS dialogue starts revealing characters
+PASS Enter reveals a line immediately
+PASS capture 01b-dialogue
+PASS E advances to the next authored line
+PASS history lists both authored lines
+PASS capture 01c-dialogue-history
+PASS Esc closes dialogue and returns movement
+PASS capture walk-00
+WALK_SAMPLE index=0 x=306.7 frame_rect=[P: (887.0, 0.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-01
+WALK_SAMPLE index=1 x=353.7 frame_rect=[P: (443.0, 443.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-02
+WALK_SAMPLE index=2 x=402.4 frame_rect=[P: (0.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-03
+WALK_SAMPLE index=3 x=447.7 frame_rect=[P: (1330.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-04
+WALK_SAMPLE index=4 x=494.7 frame_rect=[P: (443.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-05
+WALK_SAMPLE index=5 x=542.9 frame_rect=[P: (887.0, 0.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-06
+WALK_SAMPLE index=6 x=588.7 frame_rect=[P: (0.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-07
+WALK_SAMPLE index=7 x=635.7 frame_rect=[P: (887.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-08
+WALK_SAMPLE index=8 x=682.7 frame_rect=[P: (443.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-09
+WALK_SAMPLE index=9 x=729.7 frame_rect=[P: (887.0, 0.0), S: (443.0, 443.0)] state=Walk
+PASS real arrow input cycles distinct walk poses
+PASS arrow release stops the character
+PASS capture 02-stop
+PASS walk to hall_door
+PASS capture 03-hallway
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 04-workspace
+PASS capture sit
+PASS capture sit
+PASS capture sit
+PASS capture sit
+PASS capture sit
+PASS capture 05-desktop
+PASS capture 06-orders
+PASS walk to artist_easel
+PASS capture 07-easel
+PASS capture 08-drawing
+PASS canvas owns most of the viewport width
+PASS capture 06-partial-mountains
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-mountains
+PASS capture 09-finished
+PASS walk to artist_computer
+PASS painted work submitted and approved
+PASS offline payment request never advances the order
+PASS standing transition returns movement and world visibility
+PASS capture 10-phone
+PASS capture 11-privacy
+PASS fictional time survives saving and loading
+PASS zero game volume mutes the master bus
+PASS restoring game volume unmutes the master bus
+VISUAL_FAILURES=0
+exit=0

@@ -1,0 +1,11 @@
+2026-12-20T02:48:47+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.yVbSU3upAO ZCASH_RPC_PORT=18233 timeout 25 godot --headless -s tests/wallet_live_test.gd
+attempt=1
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET_STATUS=ready
+DETAIL=Подключено к Zcash Testnet. Баланс получен из zecd.
+HEIGHT=4763745
+BALANCE=0.02000000 TAZ
+FINANCE_UI=PASS
+exit=0

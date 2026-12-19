@@ -1,7 +1,7 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu/main_menu.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/art/menu/background.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/art/redesign/workroom.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/art/menu/obsession_logo.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/art/menu/selection_marker.png" id="4"]
 [ext_resource type="FontFile" path="res://assets/fonts/oswald/Oswald.ttf" id="5"]
@@ -17,12 +17,23 @@ spacing_glyph = 2
 
 [sub_resource type="Gradient" id="Gradient_selection"]
 offsets = PackedFloat32Array(0, 0.6, 1)
-colors = PackedColorArray(0.12, 0.23, 0.24, 0.68, 0.12, 0.20, 0.2, 0.28, 0.1, 0.16, 0.17, 0)
+colors = PackedColorArray(0.18, 0.35, 0.37, 0.85, 0.15, 0.28, 0.31, 0.56, 0.12, 0.20, 0.23, 0)
 
 [sub_resource type="GradientTexture2D" id="Texture_selection"]
 gradient = SubResource("Gradient_selection")
 width = 314
 height = 54
+fill_from = Vector2(0, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_curtain"]
+offsets = PackedFloat32Array(0, 0.37, 0.72, 1)
+colors = PackedColorArray(0.035, 0.065, 0.09, 0.99, 0.055, 0.09, 0.115, 0.96, 0.09, 0.105, 0.13, 0.24, 0.14, 0.11, 0.14, 0.17)
+
+[sub_resource type="GradientTexture2D" id="Texture_curtain"]
+gradient = SubResource("Gradient_curtain")
+width = 1024
+height = 16
 fill_from = Vector2(0, 0.5)
 fill_to = Vector2(1, 0.5)
 
@@ -64,6 +75,15 @@ mouse_filter = 2
 texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Curtain" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("Texture_curtain")
+expand_mode = 1
 
 [node name="Composition" type="Control" parent="."]
 layout_mode = 0

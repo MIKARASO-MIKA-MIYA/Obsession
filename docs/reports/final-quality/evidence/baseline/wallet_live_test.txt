@@ -1,0 +1,10 @@
+2026-12-20T02:32:20+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.EmfIShVdVI ZCASH_RPC_PORT=18234 timeout 30 godot --headless -s tests/wallet_live_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET_STATUS=syncing
+DETAIL=Кошелёк синхронизируется. Баланс пока недоступен.
+HEIGHT=4763716
+BALANCE=Недоступен
+FINANCE_UI=FAIL
+exit=1

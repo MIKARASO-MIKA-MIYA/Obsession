@@ -68,6 +68,11 @@ class PayoutTests(unittest.TestCase):
             self.invoke()
         self.assertEqual(self.sent, 0)
 
+    def test_operator_never_follows_rpc_redirects(self):
+        handler = payout.LocalRPCOnly()
+        self.assertIsNone(handler.redirect_request(None, None, 302, "", {}, "https://example.com/"))
+        self.assertIsNone(handler.redirect_request(None, None, 307, "", {}, "http://127.0.0.1:9/"))
+
     def test_insufficient_funds(self):
         self.amount = Decimal("0.001")
         with self.assertRaisesRegex(payout.PayoutError, "Insufficient"):

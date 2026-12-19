@@ -12,7 +12,11 @@ var wallet_note := ""
 var work_note := ""
 var history: Dictionary = {}
 var audience := 0
-var shielded := true
+var selected_artist := ""
+var privacy_artist := ""
+var show_public_snapshot := false
+var public_examples := StoryContent.read_dictionary("res://data/privacy_testnet.json")
+var privacy_receipt: Dictionary = {}
 
 
 func _init(owner: Control) -> void:
@@ -98,6 +102,17 @@ func _issue() -> void:
 
 
 func render_wallet() -> void:
+	var actions := UiStyle.hbox(8)
+	phone.body.add_child(actions)
+	var history_button := UiStyle.quiet_button("Обновить историю", 14)
+	history_button.name = "RefreshHistory"
+	history_button.disabled = busy
+	history_button.pressed.connect(_load_history)
+	actions.add_child(history_button)
+	if not history.is_empty():
+		var clear := UiStyle.quiet_button("Скрыть историю", 14)
+		clear.pressed.connect(func(): history.clear(); _redraw("zcash"))
+		actions.add_child(clear)
 	if not wallet_note.is_empty():
 		_card("Проверка поступления", wallet_note)
 	_render_artist_orders(true)
@@ -121,7 +136,6 @@ func render_wallet() -> void:
 			input.max_length = 64
 			phone.body.add_child(input)
 			_button("VerifyReceipt", "Проверить поступление", func(): _verify(id, input.text.strip_edges()))
-	_button("RefreshHistory", "Обновить историю", _load_history)
 	if history.get("status") == "available":
 		if history.receipts.is_empty():
 			_card("История LIVE TESTNET", "Входящих операций пока нет.")
@@ -174,36 +188,135 @@ func _description(result: Dictionary) -> String:
 
 
 func render_privacy() -> void:
-	_card("Privacy Monitor · учебная модель",
-		"Два примера видимости. Суммы и адреса ниже вымышлены. Выберите сторону наблюдения.")
-	_button("ToggleTransactionType", "Тип · " + ("полностью shielded" if shielded else "полностью прозрачная"),
-		func(): shielded = not shielded; _redraw("privacy"))
-	_button("ToggleObserver", "Вид · " + AUDIENCES[audience],
-		func(): audience = (audience + 1) % AUDIENCES.size(); _redraw("privacy"))
-	var sender := "Тестовый адрес A"
-	var recipient := "Тестовый адрес B"
-	var amount := "2 000 000 zatoshi"
-	if shielded:
-		sender = "Свой кошелёк (в этой модели)" if audience == 0 else "Личность отправителя из цепи неизвестна"
-		recipient = "Получатель, указанный отправителем" if audience == 0 else "Свой кошелёк"
-		if audience == 2:
-			recipient = "Скрыт публичной цепью"
-			amount = "Скрыта публичной цепью"
-	_card(AUDIENCES[audience], "Отправитель · %s\nПолучатель · %s\nСумма · %s\nTXID · публичный идентификатор\nСтатус · пример с включением в блок" % [sender, recipient, amount])
-	_card("Границы видимости", "Время и активность в блоках могут быть заметны. Прозрачные входы и выходы видны. IP, переписка и выписки могут раскрыть связь с человеком. Доступ к кошельку или его данным меняет видимость.")
+	if audience == 2 and show_public_snapshot:
+		_card("Privacy Monitor · публичный Testnet", "Две подтверждённые операции из открытого обозревателя.")
+	else:
+		_card("Privacy Monitor · учебное сравнение", "Условные адреса и суммы. Выберите, кто смотрит на платёж.")
+	var roles := UiStyle.hbox(8)
+	phone.body.add_child(roles)
+	for index in AUDIENCES.size():
+		var role := UiStyle.quiet_button(AUDIENCES[index], 15)
+		role.name = "PrivacyRole" + str(index)
+		role.disabled = index == audience
+		role.pressed.connect(_set_audience.bind(index))
+		roles.add_child(role)
+	# Keep the original keyboard/test affordance as a separate next-role control.
+	var next := UiStyle.quiet_button("Следующая роль", 14)
+	next.name = "ToggleObserver"
+	next.pressed.connect(func(): _set_audience((audience + 1) % AUDIENCES.size()))
+	roles.add_child(next)
+	if audience == 2 and not public_examples.is_empty():
+		_button("TogglePublicEvidence", "Учебная модель" if show_public_snapshot else "Публичные данные Testnet",
+			func(): show_public_snapshot = not show_public_snapshot; _redraw("privacy"))
+	if audience == 2 and show_public_snapshot and not public_examples.is_empty():
+		_render_public_evidence()
+	else:
+		_render_privacy_model()
+	_card("Что может раскрыть связь", "IP, выписка или переписка. В смешанном переводе видны прозрачные входы и выходы. Публичный TXID позволяет отследить включение в блок.")
+	_render_privacy_wallet()
+
+
+func _render_privacy_model() -> void:
+	var columns := UiStyle.hbox(10)
+	phone.body.add_child(columns)
+	_privacy_column(columns, "Полностью прозрачная",
+		["Публичный адрес A", "Публичный адрес B", "0,001 TAZ"])
+	var shown := ["Свой адрес", "Адрес из поручения", "0,001 TAZ"] if audience == 0 else \
+		["Личность из цепи неизвестна", "Свой адрес", "0,001 TAZ"] if audience == 1 else \
+		["Скрыт", "Скрыт", "Скрыта"]
+	_privacy_column(columns, "Полностью shielded", shown)
+
+
+
+func _render_public_evidence() -> void:
+	_card("Публичный снимок · Zcash Testnet", "Источник ZecBlock REST. Только открытые данные, без viewing key и доступа к кошельку.")
+	for kind in ["transparent", "shielded"]:
+		var entry: Dictionary = public_examples[kind]
+		var observed := str(entry.observed_at)
+		var text := "Блок %d · %d подтверждений на %s UTC\nTXID · %s" % [
+			int(entry.blockHeight), int(entry.confirmations), observed.substr(0, 16).replace("T", " "), entry.txid]
+		if kind == "transparent":
+			text += "\nВход · %s · %s zatoshi\nВыход · %s · %s zatoshi" % [
+				entry.inputs[0].address, entry.inputs[0].value, entry.outputs[0].address, entry.outputs[0].value]
+		else:
+			text += "\nIronwood. Публичных входов и выходов нет. Получатель, сумма платежа и memo не раскрыты."
+		_card("Testnet · прозрачный перевод" if kind == "transparent" else "Testnet · shielded-перевод", text)
+		_button("PublicSource_" + kind, "Открыть источник", func(): OS.shell_open(entry.source))
+
+
+func _render_privacy_wallet() -> void:
 	for id in ArtistCatalog.ORDERS:
-		if GameState.artist_order(id).status == "PAID":
-			_card("LIVE TESTNET · " + ArtistCatalog.ORDERS[id].title,
-				"Художник видит адрес получателя и сумму в своём кошельке. Shielded-выход не публикует эти поля. При пересылке квитанции клиенту состав раскрываемых данных выбирает художник.")
+		var order := GameState.artist_order(id)
+		if order.status != "PAID":
+			continue
+		_button("PrivacyLive_" + id, "LIVE TESTNET · " + ArtistCatalog.ORDERS[id].title, _load_privacy_receipt.bind(id))
+		if privacy_artist != id:
+			continue
+		if privacy_receipt.get("status") == "confirmed":
+			var details := "TXID · %s\nПодтверждений · %d" % [privacy_receipt.txid, privacy_receipt.confirmations]
+			if audience == 2:
+				details += "\nАдрес и сумма shielded-выхода публично не раскрыты. TXID и глубина здесь взяты из проверки кошелька; независимый наблюдатель не опрашивался."
+			else:
+				var receipt := WalletAdapter.receipt_request(order.request_id)
+				details += "\nПолучатель · %s\nСумма · %s" % [receipt.get("address", ""), ArtistCatalog.amount_text(id)]
+			_card("Факты о выплате", details)
+		else:
+			_card("Живая проверка недоступна", "Проверьте локальный RPC. Учебная модель остаётся доступной.")
 	if GameState.work.get("rewarded", false):
-		_card("LIVE TESTNET · поступление задания", "Кошелёк подтвердил shielded-выход на адрес героя. Полный вид других входов и выходов из этой записи неизвестен.")
 		_button("ReturnToWork", "Вернуться к ответу диспетчера", func(): phone.show_section("work"))
 
 
+func _set_audience(index: int) -> void:
+	audience = index
+	_redraw("privacy")
+
+
+func _privacy_column(row: HBoxContainer, title: String, values: Array) -> void:
+	var pane := UiStyle.quiet_panel(0.55)
+	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pane.custom_minimum_size.x = 290
+	row.add_child(pane)
+	var stack := UiStyle.vbox(5)
+	pane.add_child(UiStyle.margin(stack, 8))
+	stack.add_child(UiStyle.label(title, 16, UiStyle.TEAL))
+	stack.add_child(UiStyle.wrapped_label("Отправитель · %s\nПолучатель · %s\nСумма · %s\nTXID · публичный\nСтатус · включена в блок" % values, 14))
+
+
+func _load_privacy_receipt(id: String) -> void:
+	if busy:
+		return
+	busy = true
+	var order := GameState.artist_order(id)
+	privacy_receipt = await WalletAdapter.incoming_transaction(order.txid, GameState.ARTIST_CONFIRMATIONS)
+	privacy_artist = id
+	busy = false
+	_redraw("privacy")
+
+
 func _render_artist_orders(wallet_view: bool) -> void:
+	if wallet_view:
+		var eligible: Array[String] = []
+		for id in ArtistCatalog.ORDERS:
+			if GameState.artist_order(id).status in ["PAYMENT_PENDING", "PAID"]:
+				eligible.append(id)
+		if not eligible.is_empty():
+			if selected_artist not in eligible:
+				selected_artist = eligible[0]
+				for id in eligible:
+					if GameState.artist_order(id).status == "PAYMENT_PENDING":
+						selected_artist = id
+						break
+			var options := UiStyle.hbox(5)
+			phone.body.add_child(options)
+			for id in eligible:
+				var button := UiStyle.quiet_button(ArtistCatalog.ORDERS[id].title, 14)
+				button.name = "SelectArtist_" + id
+				button.disabled = id == selected_artist or busy
+				button.pressed.connect(_select_artist.bind(id))
+				options.add_child(button)
 	for id in ArtistCatalog.ORDERS:
 		var order := GameState.artist_order(id)
-		if order.status == "AVAILABLE" or (wallet_view and order.status not in ["PAYMENT_PENDING", "PAID"]):
+		if order.status == "AVAILABLE" or (wallet_view and (id != selected_artist or order.status not in ["PAYMENT_PENDING", "PAID"])):
 			continue
 		var title: String = ArtistCatalog.ORDERS[id].title
 		var receipt := WalletAdapter.receipt_request(order.request_id)
@@ -246,4 +359,10 @@ func _check_artist(id: String, txid: String) -> void:
 		wallet_note = "Сумма не совпадает. Ожидается " + ArtistCatalog.amount_text(id)
 	else:
 		wallet_note = _description(result)
+	_redraw("zcash")
+
+
+func _select_artist(id: String) -> void:
+	selected_artist = id
+	wallet_note = ""
 	_redraw("zcash")

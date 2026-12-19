@@ -1,0 +1,16 @@
+2026-12-20T02:36:41+05:00
+ZBW_TEST_DATA_DIR=/tmp/obs-final-profile.70nuGVIr ZBW_ARTIST_PHASE=final_prepare ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/final-quality/evidence/final timeout 125 godot --resolution 1280x720 --audio-driver Dummy --log-file /tmp/obs-final-profile.70nuGVIr/godot.log -s tests/artist_flow_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+SCRIPT ERROR: Parse Error: Function "button()" not found in base self.
+          at: GDScript::reload (res://tests/artist_flow_test.gd:338)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "order" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/artist_flow_test.gd:355)
+ERROR: Failed to load script "res://tests/artist_flow_test.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+exit=1

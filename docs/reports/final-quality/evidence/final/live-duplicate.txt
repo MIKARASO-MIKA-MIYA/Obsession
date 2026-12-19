@@ -1,0 +1,10 @@
+2026-12-20T02:45:52+05:00
+python3 tools/artist_testnet_payout.py send /tmp/obs-final-profile.70nuGVIr/pay-mountains.json --journal /tmp/obs-final-payer --sender /tmp/obs-stage01/wallet --receiver /tmp/obs-stage04-wallet --confirm art-mountains-2e3d4e1c1be0b3722ac2b1b6a77e7e7e
+Payment already recorded or uncertain. Use reconcile; no retry
+mountains exit=1 (expected 1)
+python3 tools/artist_testnet_payout.py send /tmp/obs-final-profile.70nuGVIr/pay-city.json --journal /tmp/obs-final-payer --sender /tmp/obs-stage01/wallet --receiver /tmp/obs-stage04-wallet --confirm art-city-15446401c271250d2d421a1e8b1fc2db
+Payment already recorded or uncertain. Use reconcile; no retry
+city exit=1 (expected 1)
+python3 tools/artist_testnet_payout.py send /tmp/obs-final-profile.70nuGVIr/pay-emotion.json --journal /tmp/obs-final-payer --sender /tmp/obs-stage01/wallet --receiver /tmp/obs-stage04-wallet --confirm art-emotion-fb1957ec8cd6ecc7fd1fbdeb0ca0bbc2
+Payment already recorded or uncertain. Use reconcile; no retry
+emotion exit=1 (expected 1)

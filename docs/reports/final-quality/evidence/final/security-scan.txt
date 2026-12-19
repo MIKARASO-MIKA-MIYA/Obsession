@@ -1,0 +1,6 @@
+2026-12-20T02:44:26+05:00
+git grep --all-revisions secret-pattern scan (file names only); worktree + evidence + export manifest
+history_revisions=10, no matching known secret patterns
+Final evidence contains no active test RPC cookie, Basic encoding or age private identity bytes
+Export manifest includes public chain example JSON and excludes docs/test/operator/secret paths
+exit=0

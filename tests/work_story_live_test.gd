@@ -124,9 +124,7 @@ func scenario(phase: String, profile: String) -> void:
 		await snap("04-wallet-pending")
 		await press(button("Tab_privacy"))
 		await snap("05-privacy-shielded")
-		await press(button("ToggleTransactionType"))
-		await press(button("ToggleObserver"))
-		await press(button("ToggleObserver"))
+		await press(button("PrivacyRole2"))
 		await snap("06-privacy-transparent")
 		return
 

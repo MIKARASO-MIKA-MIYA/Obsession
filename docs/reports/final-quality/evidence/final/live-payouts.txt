@@ -1,0 +1,71 @@
+2026-12-20T02:38:02+05:00
+PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python3 /tmp/obs-final/send-three.py
+2026-12-20T02:38:03+05:00 /usr/bin/python3 tools/artist_testnet_payout.py send /tmp/obs-final-profile.70nuGVIr/pay-mountains.json --journal /tmp/obs-final-payer --sender /tmp/obs-stage01/wallet --receiver /tmp/obs-stage04-wallet --confirm art-mountains-2e3d4e1c1be0b3722ac2b1b6a77e7e7e
+Testnet · request=art-mountains-2e3d4e1c1be0b3722ac2b1b6a77e7e7e · amount_zat=100000 · fee_reserve_zat=100000
+sent TXID=74142bd6d32698e1df13a76f2b32d3a805106134471942976a410831b4d9d39e amount_zat=100000
+fee_zat=10000
+mountains exit 0
+2026-12-20T02:38:04+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:09+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:14+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:19+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:24+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:29+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:34+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:39+05:00 city waiting Wallet is not synchronized
+2026-12-20T02:38:44+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:49+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:54+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:38:59+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:04+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:09+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:14+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:19+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:24+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:29+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:34+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:39+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:44+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:49+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:54+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:39:59+05:00 city waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:04+05:00 /usr/bin/python3 tools/artist_testnet_payout.py send /tmp/obs-final-profile.70nuGVIr/pay-city.json --journal /tmp/obs-final-payer --sender /tmp/obs-stage01/wallet --receiver /tmp/obs-stage04-wallet --confirm art-city-15446401c271250d2d421a1e8b1fc2db
+Testnet · request=art-city-15446401c271250d2d421a1e8b1fc2db · amount_zat=200000 · fee_reserve_zat=100000
+sent TXID=c0e2418b16cf54b76925d66c8838d9b0399ac7344d2d2ff951c24d2e926d707a amount_zat=200000
+fee_zat=10000
+city exit 0
+2026-12-20T02:40:05+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:10+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:15+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:20+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:25+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:30+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:35+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:40+05:00 emotion waiting Wallet is not synchronized
+2026-12-20T02:40:45+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:50+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:40:55+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:00+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:05+05:00 emotion waiting Wallet is not synchronized
+2026-12-20T02:41:10+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:15+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:20+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:25+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:31+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:36+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:41+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:46+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:51+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:41:56+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:42:01+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:42:06+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:42:11+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:42:16+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:42:21+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:42:26+05:00 emotion waiting Insufficient spendable TAZ for payment and fee reserve
+2026-12-20T02:42:31+05:00 /usr/bin/python3 tools/artist_testnet_payout.py send /tmp/obs-final-profile.70nuGVIr/pay-emotion.json --journal /tmp/obs-final-payer --sender /tmp/obs-stage01/wallet --receiver /tmp/obs-stage04-wallet --confirm art-emotion-fb1957ec8cd6ecc7fd1fbdeb0ca0bbc2
+Testnet · request=art-emotion-fb1957ec8cd6ecc7fd1fbdeb0ca0bbc2 · amount_zat=300000 · fee_reserve_zat=100000
+sent TXID=801335dfb0b7210adede5c33f74e02f9a124dd1c42ebbeeca5939b2ec791631c amount_zat=300000
+fee_zat=10000
+emotion exit 0
+exit=0

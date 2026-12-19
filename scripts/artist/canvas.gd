@@ -2,7 +2,9 @@ extends Control
 
 signal checkpoint(group: int, point: int, seconds: float, started: bool)
 signal clock_changed(seconds: float, started: bool)
+signal brush_feedback(off_route: bool)
 
+const Foley = preload("res://scripts/art/room_foley.gd")
 const Catalog = preload("res://scripts/artist/catalog.gd")
 const PAPER := Vector2(800, 440)
 const HIT := 24.0
@@ -23,6 +25,7 @@ var preview := false
 var dragging := false
 var focused := true
 var off_track := false
+var _brush_sound: AudioStreamPlayer
 var last := Vector2.ZERO
 var cursor := Vector2(-1000, -1000)
 var last_saved_second := -1
@@ -38,6 +41,12 @@ func configure(order_id: String, order: Dictionary, preview_only: bool) -> void:
 	seconds = float(order.get("seconds", Catalog.ORDERS[id].seconds))
 	started = order.get("started", false)
 	mouse_filter = MOUSE_FILTER_IGNORE if preview else MOUSE_FILTER_STOP
+	if not preview and not is_instance_valid(_brush_sound):
+		_brush_sound = AudioStreamPlayer.new()
+		_brush_sound.stream = Foley.make("brush")
+		_brush_sound.volume_db = -21
+		_brush_sound.bus = &"SFX"
+		add_child(_brush_sound)
 	set_process(not preview and timed)
 	queue_redraw()
 
@@ -98,7 +107,7 @@ func _gui_input(event: InputEvent) -> void:
 			var path: Array = paths[group]
 			# At resume start at the previous committed anchor, then trace the next.
 			var anchor := _vector(path[maxi(point - 1, 0)])
-			off_track = cursor.distance_to(anchor) > HIT
+			_set_off_track(cursor.distance_to(anchor) > HIT)
 			if not off_track:
 				dragging = true
 				last = cursor
@@ -116,7 +125,7 @@ func _gui_input(event: InputEvent) -> void:
 		var length := cursor.distance_to(last)
 		# Commit at most one anchor per mouse event. Reject off-route sweeps.
 		var near_anchor := last.distance_to(Geometry2D.get_closest_point_to_segment(last, anchor, target)) <= HIT * 2
-		off_track = not near_anchor
+		_set_off_track(not near_anchor)
 		if not started and length >= 2.0 and near_anchor \
 				and cursor.distance_to(Geometry2D.get_closest_point_to_segment(cursor, anchor, target)) <= HIT:
 			started = true
@@ -124,6 +133,8 @@ func _gui_input(event: InputEvent) -> void:
 		if length >= 2.0 and near_anchor \
 				and target.distance_to(Geometry2D.get_closest_point_to_segment(target, last, cursor)) <= HIT:
 			point += 1
+			_brush_sound.pitch_scale = 0.94 + float(point % 4) * 0.04
+			_brush_sound.play()
 			if point == path.size():
 				group += 1
 				point = 0
@@ -132,8 +143,33 @@ func _gui_input(event: InputEvent) -> void:
 		last = cursor
 
 
+func _set_off_track(value: bool) -> void:
+	if off_track != value:
+		off_track = value
+		brush_feedback.emit(value)
+
+
+func _stroke(from: Vector2, to: Vector2, pigment: Color) -> void:
+	draw_line(from, to, pigment.darkened(0.17), 11, true)
+	draw_line(from, to, pigment, 7, true)
+	draw_line(from + Vector2.UP, to + Vector2.UP, Color(pigment.lightened(0.38), 0.48), 2, true)
+	draw_circle(to, 3.6, pigment, true, -1, true)
+
+
 func _vector(pair: Array) -> Vector2:
 	return Vector2(pair[0], pair[1])
+
+
+func _wash_paper(base: Color) -> void:
+	var dark := Color(base.darkened(0.35), 0.21)
+	var light := Color(base.lightened(0.42), 0.14)
+	for i in 8:
+		var y := float(i * 49)
+		var variation := sin(i * 2.2) * 20.0
+		draw_colored_polygon(PackedVector2Array([Vector2(0, y + 25), Vector2(270, y),
+			Vector2(550, y + 19 + variation), Vector2(800, y + 1),
+			Vector2(800, y + 30), Vector2(480, y + 51),
+			Vector2(220, y + 24), Vector2(0, y + 55)]), light if i % 2 == 0 else dark)
 
 
 func _draw() -> void:
@@ -141,7 +177,9 @@ func _draw() -> void:
 		return
 	draw_set_transform(_paper_origin(), 0, Vector2.ONE * _paper_scale())
 	var base := Color("d4b594") if id == "mountains" else Color("1d2538") if id == "city" else Color("c9ad91")
+	draw_rect(Rect2(Vector2(-8, -8), PAPER + Vector2(16, 16)), Color("141b22"))
 	draw_rect(Rect2(Vector2.ZERO, PAPER), base)
+	_wash_paper(base)
 	for y in range(3, 440, 4):
 		draw_line(Vector2(0, y), Vector2(800, y), Color(1, 0.94, 0.82, 0.025), 1)
 	for x in range(2, 800, 5):
@@ -172,14 +210,18 @@ func _draw() -> void:
 		elif index == group:
 			draw_polyline(points, Color("d7cdb8") if id == "city" else Color("877368"), 2, true)
 			if point >= 2:
-				draw_polyline(points.slice(0, point), tint, 8, true)
+				for mark in range(1, point):
+					_stroke(points[mark - 1], points[mark], tint)
 			for mark in range(point, points.size()):
 				draw_circle(points[mark], 4, Color("d7cdb8"))
 			draw_arc(points[point], HIT * 0.67, 0, TAU, 32, Color("eaa58c") if off_track else Color("f7e0a8"), 3, true)
 			draw_circle(points[point], 4, Color("f7e0a8"))
+			if dragging and not off_track and point > 0:
+				var anchor := points[point - 1]
+				var tip := Geometry2D.get_closest_point_to_segment(cursor, anchor, points[point])
+				if anchor.distance_squared_to(tip) > 1.0:
+					draw_line(anchor, tip, tint, 8, true)
+					draw_circle(tip, 4, tint)
 			if Rect2(Vector2.ZERO, PAPER).has_point(cursor):
 				draw_circle(cursor, 7 if dragging else 4, tint.lightened(0.35))
-			if off_track:
-				draw_string(ThemeDB.fallback_font, Vector2(15, 425),
-					"Вернитесь к последней точке контура", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f5dcc2"))
 	draw_rect(Rect2(Vector2.ONE, PAPER - Vector2(2, 2)), Color("e3c99e"), false, 2)

@@ -18,3 +18,7 @@ tests/.runtime/
 *.pem
 *.key
 wallets/
+
+# Evidence is excluded from Godot import through docs/.gdignore.
+docs/**/*.png.import
+__pycache__/

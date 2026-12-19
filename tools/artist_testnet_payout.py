@@ -18,17 +18,23 @@ ZATOSHI = Decimal(100_000_000)
 # zecd chooses inputs and the final fee independently at send time.
 FEE_RESERVE_ZAT = 100_000
 ORDER_AMOUNTS = {"mountains": 100_000, "city": 200_000, "emotion": 300_000}
+MAX_RPC_BYTES = 1024 * 1024
 
 
 class PayoutError(Exception):
     pass
 
 
+class LocalRPCOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, response, status, message, headers, new_url):
+        return None
+
+
 class Wallet:
     def __init__(self, directory, port):
         self.cookie = directory / ".cookie"
         self.endpoint = f"http://127.0.0.1:{port}/"
-        self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}), LocalRPCOnly())
 
     def call(self, method, *params):
         try:
@@ -37,11 +43,13 @@ class Wallet:
             request = urllib.request.Request(self.endpoint, payload.encode(), {
                 "Authorization": "Basic " + cookie, "Content-Type": "application/json",
             })
-            try:
-                with self.http.open(request, timeout=45) as response:
-                    reply = json.load(response, parse_float=Decimal)
-            except urllib.error.HTTPError as response:
-                reply = json.load(response, parse_float=Decimal)
+            with self.http.open(request, timeout=45) as response:
+                if response.status != 200:
+                    raise PayoutError(f"{method}: unexpected HTTP response")
+                body = response.read(MAX_RPC_BYTES + 1)
+            if len(body) > MAX_RPC_BYTES:
+                raise PayoutError(f"{method}: RPC response too large")
+            reply = json.loads(body, parse_float=Decimal)
             if not isinstance(reply, dict) or reply.get("id") != "artist-testnet" or reply.get("error") is not None:
                 raise PayoutError(f"{method}: RPC rejected the request")
             return reply["result"]

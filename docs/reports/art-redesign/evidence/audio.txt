@@ -1,0 +1,8 @@
+AUDIO_DRIVER=PulseAudio PID=161571
+sink_input=1349 sink=339 monitor=alsa_output.pci-0000_01_00.1.hdmi-stereo.monitor
+Server Name: PulseAudio (on PipeWire 1.6.2)
+description=(null)
+state=RUNNING
+driver=PipeWire
+mute=False
+isolated_game_stream seconds=10.24 peak_pcm=769 rms_pcm=61.07

@@ -5,6 +5,8 @@ signal close_requested
 var fullscreen: CheckButton
 var reduced_motion: CheckButton
 var back_button: Button
+var dialogue_speed: OptionButton
+var volume: HSlider
 
 
 func _ready() -> void:
@@ -41,14 +43,30 @@ func _ready() -> void:
 	left.add_child(reduced_motion)
 	var description := UiStyle.wrapped_label("Отключает плавные переходы и анимацию интерфейса.", 13, MenuStyle.MUTED)
 	left.add_child(description)
+	left.add_child(UiStyle.label("Скорость реплик", 16, UiStyle.MUTED))
+	dialogue_speed = OptionButton.new()
+	dialogue_speed.add_item("Мгновенно", 0)
+	dialogue_speed.add_item("Неспешно", 24)
+	dialogue_speed.add_item("Обычно", 40)
+	dialogue_speed.add_item("Быстро", 72)
+	dialogue_speed.item_selected.connect(func(index: int):
+		GameState.update_setting("dialogue_speed", dialogue_speed.get_item_id(index)))
+	left.add_child(dialogue_speed)
+	left.add_child(UiStyle.label("Общая громкость", 16, UiStyle.MUTED))
+	volume = HSlider.new()
+	volume.min_value = 0.0
+	volume.max_value = 1.0
+	volume.step = 0.05
+	volume.value_changed.connect(func(value: float): GameState.update_setting("volume", value))
+	left.add_child(volume)
 
 	columns.add_child(MenuStyle.rule(MenuStyle.LINE, true))
 	var right := UiStyle.vbox(5)
 	right.custom_minimum_size.x = 177
 	columns.add_child(right)
 	right.add_child(MenuStyle.label("Управление", 16, MenuStyle.MUTED, true))
-	for entry in [["A / D", "Движение"], ["E", "Взаимодействие"], ["Q", "Задания"], ["P", "Телефон"], ["M", "Карта"], ["Esc", "Пауза / назад"]]:
-		right.add_child(UiStyle.key_hint(entry[0], entry[1], 42))
+	for entry in [["A / D  ← →", "Движение"], ["E", "Взаимодействие"], ["Q", "Задания"], ["P", "Телефон"], ["M", "Карта"], ["Esc", "Пауза / назад"]]:
+		right.add_child(UiStyle.key_hint(entry[0], entry[1], 83))
 
 	content.add_child(MenuStyle.rule())
 	var footer := UiStyle.hbox(14)
@@ -63,8 +81,15 @@ func _ready() -> void:
 	back_button.pressed.connect(func(): close_requested.emit())
 	footer.add_child(back_button)
 
-	var controls: Array[Button] = [fullscreen, reduced_motion, back_button]
-	MenuStyle.link_focus(controls)
+	var controls: Array[Control] = [fullscreen, reduced_motion, dialogue_speed, volume, back_button]
+	for index in controls.size():
+		var control := controls[index]
+		var previous := controls[posmod(index - 1, controls.size())]
+		var next := controls[(index + 1) % controls.size()]
+		control.focus_previous = control.get_path_to(previous)
+		control.focus_next = control.get_path_to(next)
+		control.focus_neighbor_top = control.focus_previous
+		control.focus_neighbor_bottom = control.focus_next
 	visibility_changed.connect(_sync_settings)
 	hide()
 
@@ -74,4 +99,6 @@ func _sync_settings() -> void:
 		return
 	fullscreen.set_pressed_no_signal(GameState.settings.fullscreen)
 	reduced_motion.set_pressed_no_signal(GameState.settings.reduced_motion)
+	dialogue_speed.select(maxi(0, dialogue_speed.get_item_index(GameState.settings.dialogue_speed)))
+	volume.set_value_no_signal(GameState.settings.volume)
 	fullscreen.grab_focus()

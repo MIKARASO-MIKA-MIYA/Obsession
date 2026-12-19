@@ -1,0 +1,14 @@
+2026-12-20T02:52:39+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.ZqQP8NpFas ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/art-polish/evidence/before timeout 90 godot --audio-driver Dummy --resolution 1280x720 -s tests/art_visual_probe.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+SCRIPT ERROR: Parse Error: Identifier "pictures" not declared in the current scope.
+          at: GDScript::reload (res://tests/art_visual_probe.gd:7)
+ERROR: Failed to load script "res://tests/art_visual_probe.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+exit=1

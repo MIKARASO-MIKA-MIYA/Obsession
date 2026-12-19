@@ -2,11 +2,13 @@ class_name UiStyle
 extends RefCounted
 
 const INK := Color("#202326")
-const PANEL := Color("#20282c")
-const PAPER := Color("#e8e3d9")
-const MUTED := Color("#aeb4b3")
+const PANEL := Color("#292D30")
+const PAPER := Color("#F2E5D2")
+const MUTED := Color("#B6B6AE")
 const TEAL := Color("#b2c8bf")
-const AMBER := Color("#dcb886")
+const AMBER := Color("#D9AD65")
+const SUCCESS := Color("#7DA58D")
+const DANGER := Color("#A64C56")
 const LINE := Color("#485354")
 const SWITCH_ON := preload("res://assets/art/menu/switch_on.png")
 const SWITCH_OFF := preload("res://assets/art/menu/switch_off.png")
@@ -60,6 +62,17 @@ static func button(value: String, accent: bool = false) -> Button:
 static func panel() -> PanelContainer:
 	var item := PanelContainer.new()
 	item.add_theme_stylebox_override("panel", style_box(PANEL, LINE, 12))
+	return item
+
+
+static func scene_panel(opacity: float = 0.96) -> PanelContainer:
+	var item := PanelContainer.new()
+	var surface := style_box(Color(0.075, 0.102, 0.123, opacity), Color("526c6b"), 3)
+	surface.border_color = Color("799490")
+	surface.border_width_left = 3
+	surface.shadow_color = Color(0.035, 0.045, 0.060, 0.43)
+	surface.shadow_size = 8
+	item.add_theme_stylebox_override("panel", surface)
 	return item
 
 

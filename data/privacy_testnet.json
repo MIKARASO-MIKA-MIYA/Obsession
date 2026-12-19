@@ -1,0 +1,47 @@
+{
+  "transparent": {
+    "txid": "643f652c6bf3f21da416c67653bc1b80c8255e1980c7fe4721256346f09ef9af",
+    "blockHeight": "4763593",
+    "confirmations": 136,
+    "inputs": [
+      {
+        "prev_txid": "0d50aa7388d22b42791476f900a9702a11e53b2bb3311090626d6e6a4f6eb91e",
+        "prev_vout": 0,
+        "address": "tmR1SBVg3a8GUaCfAZuw9tNAztcwEHZy2wL",
+        "value": "185000",
+        "vout_index": 0
+      }
+    ],
+    "outputs": [
+      {
+        "address": "tmAYiVsvbx1SXeg9C5YMD5DUBP36FuxVtBY",
+        "value": "175000",
+        "vout_index": 0,
+        "spent": false
+      }
+    ],
+    "feeZat": "10000",
+    "hasIronwood": false,
+    "hasSprout": false,
+    "hasSapling": false,
+    "hasOrchard": false,
+    "isCoinbase": false,
+    "observed_at": "2026-12-19T21:39:46.838Z",
+    "source": "https://api.testnet.zecblock.com/v1/transactions/643f652c6bf3f21da416c67653bc1b80c8255e1980c7fe4721256346f09ef9af"
+  },
+  "shielded": {
+    "txid": "74142bd6d32698e1df13a76f2b32d3a805106134471942976a410831b4d9d39e",
+    "blockHeight": "4763726",
+    "confirmations": 3,
+    "inputs": [],
+    "outputs": [],
+    "feeZat": "10000",
+    "hasIronwood": true,
+    "hasSprout": false,
+    "hasSapling": false,
+    "hasOrchard": false,
+    "isCoinbase": false,
+    "observed_at": "2026-12-19T21:39:47.347Z",
+    "source": "https://api.testnet.zecblock.com/v1/transactions/74142bd6d32698e1df13a76f2b32d3a805106134471942976a410831b4d9d39e"
+  }
+}

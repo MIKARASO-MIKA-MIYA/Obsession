@@ -1,0 +1,10 @@
+2026-12-20T02:48:01+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.N9638jlQ0H ZCASH_RPC_PORT=18233 ZBW_TEST_WORK_PHASE=replay timeout 25 godot --headless -s tests/work_story_live_test.gd
+attempt=1
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Continue restores confirmed reward exactly once
+PASS employer response opens once and choice stays finalized
+PASS privacy choice changes response without crediting again
+PHASE=replay FAILURES=0
+exit=0

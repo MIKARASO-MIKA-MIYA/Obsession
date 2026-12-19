@@ -14,6 +14,7 @@ const APARTMENT := "apartment"
 const INITIAL_ROOM := "bedroom"
 const INITIAL_X := 220.0
 const SAVE_NAME := "progress.json"
+const SAVE_BACKUP := "progress.previous.json"
 const SETTINGS_NAME := "settings.cfg"
 const ArtistCatalog = preload("res://scripts/artist/catalog.gd")
 const ARTIST_CONFIRMATIONS := 10
@@ -29,8 +30,11 @@ var game_cash := 0
 var work: Dictionary = {}
 var artist_orders: Dictionary = {}
 var _artist_dialogues: Array[String] = []
-var settings := {"fullscreen": false, "reduced_motion": false}
+var settings := {"fullscreen": false, "reduced_motion": false, "dialogue_speed": 40, "volume": 0.8}
+const ARRIVAL_MINUTES := 17.0 * 60.0 + 35.0
+var apartment_minutes := ARRIVAL_MINUTES
 var storage_directory := "user://"
+var loaded_backup := false
 
 
 func _ready() -> void:
@@ -39,6 +43,12 @@ func _ready() -> void:
 		storage_directory = test_directory
 	WalletAdapter.receipt_confirmed.connect(_on_work_receipt)
 	load_settings()
+	_apply_volume()
+	for entry in [["move_left", KEY_LEFT], ["move_right", KEY_RIGHT]]:
+		var arrow := InputEventKey.new()
+		arrow.physical_keycode = entry[1]
+		if not InputMap.action_has_event(entry[0], arrow):
+			InputMap.action_add_event(entry[0], arrow)
 	if not DisplayServer.get_name() == "headless":
 		apply_display_settings()
 
@@ -50,6 +60,7 @@ func begin_new_game() -> void:
 	flags.clear()
 	player_x = INITIAL_X
 	game_cash = 0
+	apartment_minutes = ARRIVAL_MINUTES
 	work.clear()
 	artist_orders.clear()
 	_artist_dialogues.clear()
@@ -115,17 +126,30 @@ func _ensure_storage() -> bool:
 
 
 func _read_save() -> Dictionary:
-	var path := _storage_path(SAVE_NAME)
-	if not FileAccess.file_exists(path):
+	var current := _decode_save(FileAccess.get_file_as_string(_storage_path(SAVE_NAME)))
+	if not current.is_empty():
+		return current
+	return _decode_save(FileAccess.get_file_as_string(_storage_path(SAVE_BACKUP)))
+
+
+func _decode_save(content: String) -> Dictionary:
+	if content.is_empty() or content.length() > 1048576:
 		return {}
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not parsed is Dictionary or int(parsed.get("version", -1)) not in [1, SAVE_FORMAT]:
+	var parsed: Variant = JSON.parse_string(content)
+	if not parsed is Dictionary or not _whole_between(parsed.get("version"), 1, SAVE_FORMAT):
 		return {}
-	if not parsed.get("flags") is Dictionary:
+	if not parsed.get("flags") is Dictionary or parsed.get("location") not in ["intro", APARTMENT]:
 		return {}
-	if str(parsed.get("location", "")) not in ["intro", APARTMENT]:
+	for value in parsed.flags.values():
+		if not value is bool:
+			return {}
+	var player: Variant = parsed.get("player_x")
+	if not (player is int or player is float) or not is_finite(player):
 		return {}
-	if not parsed.get("player_x") is float and not parsed.get("player_x") is int:
+	var cash: Variant = parsed.get("game_cash", 0)
+	if not _whole_between(cash, 0, 1_000_000_000):
+		return {}
+	if not parsed.get("apartment_room", INITIAL_ROOM) is String:
 		return {}
 	return parsed
 
@@ -138,11 +162,8 @@ func save_game() -> bool:
 	if not _ensure_storage():
 		return false
 	var path := _storage_path(SAVE_NAME)
-	var temp := path + ".tmp"
-	var file := FileAccess.open(temp, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(JSON.stringify({
+	var previous := FileAccess.get_file_as_string(path)
+	var content := JSON.stringify({
 		"version": SAVE_FORMAT,
 		"location": location,
 		"apartment_room": apartment_room,
@@ -151,8 +172,21 @@ func save_game() -> bool:
 		"progress": progress(),
 		"game_cash": game_cash,
 		"work": work,
-		"artist_orders": artist_orders
-	}, "\t"))
+		"artist_orders": artist_orders,
+		"apartment_minutes": apartment_minutes
+	}, "\t")
+	# Keep a complete known-good predecessor. An invalid primary never replaces it.
+	if not _decode_save(previous).is_empty() and not _write_save(_storage_path(SAVE_BACKUP), previous):
+		return false
+	return _write_save(path, content)
+
+
+func _write_save(path: String, content: String) -> bool:
+	var temp := path + ".tmp"
+	var file := FileAccess.open(temp, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(content)
 	file.flush()
 	var written := file.get_error() == OK
 	file.close()
@@ -160,7 +194,10 @@ func save_game() -> bool:
 
 
 func load_game() -> bool:
-	var saved := _read_save()
+	var saved := _decode_save(FileAccess.get_file_as_string(_storage_path(SAVE_NAME)))
+	loaded_backup = saved.is_empty()
+	if loaded_backup:
+		saved = _decode_save(FileAccess.get_file_as_string(_storage_path(SAVE_BACKUP)))
 	if saved.is_empty():
 		return false
 	location = str(saved.location)
@@ -170,6 +207,8 @@ func load_game() -> bool:
 	if location == APARTMENT and (not saved.has("apartment_room") or (int(saved.version) == 1 and apartment_room == "hallway")):
 		player_x = INITIAL_X
 	game_cash = int(saved.get("game_cash", 0))
+	var saved_minutes: Variant = saved.get("apartment_minutes", ARRIVAL_MINUTES)
+	apartment_minutes = fposmod(float(saved_minutes), 1440.0) if (saved_minutes is float or saved_minutes is int) and is_finite(float(saved_minutes)) else ARRIVAL_MINUTES
 	work = _read_work(saved.get("work", {}))
 	_artist_dialogues.clear()
 	artist_orders = _read_artist_orders(saved.get("artist_orders"))
@@ -205,20 +244,32 @@ func load_settings() -> void:
 	if config.load(_storage_path(SETTINGS_NAME)) == OK:
 		settings.fullscreen = bool(config.get_value("display", "fullscreen", false))
 		settings.reduced_motion = bool(config.get_value("accessibility", "reduced_motion", false))
+		settings.dialogue_speed = clampi(int(config.get_value("accessibility", "dialogue_speed", 40)), 0, 90)
+		settings.volume = clampf(float(config.get_value("audio", "volume", 0.8)), 0.0, 1.0)
 
 
-func update_setting(key: String, value: bool) -> void:
+func update_setting(key: String, value: Variant) -> void:
 	if not settings.has(key):
 		return
 	settings[key] = value
 	if key == "fullscreen":
 		apply_display_settings()
+	if key == "volume":
+		_apply_volume()
 	if _ensure_storage():
 		var config := ConfigFile.new()
 		config.set_value("display", "fullscreen", settings.fullscreen)
 		config.set_value("accessibility", "reduced_motion", settings.reduced_motion)
+		config.set_value("accessibility", "dialogue_speed", settings.dialogue_speed)
+		config.set_value("audio", "volume", settings.volume)
 		config.save(_storage_path(SETTINGS_NAME))
 	settings_changed.emit()
+
+
+func _apply_volume() -> void:
+	var volume := float(settings.volume)
+	AudioServer.set_bus_mute(0, volume <= 0.001)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.001)))
 
 
 func apply_display_settings() -> void:
@@ -452,3 +503,29 @@ func take_artist_dialogues() -> Array[String]:
 	var events := _artist_dialogues.duplicate()
 	_artist_dialogues.clear()
 	return events
+
+
+func active_artist_hint() -> String:
+	for phase in ["DRAWING", "ACCEPTED", "FAILED", "COMPLETED", "SUBMITTED", "APPROVED", "PAYMENT_PENDING"]:
+		for id in ArtistCatalog.ORDERS:
+			if artist_order(id).status != phase:
+				continue
+			match phase:
+				"DRAWING", "ACCEPTED": return "К мольберту · " + ArtistCatalog.ORDERS[id].title
+				"FAILED": return "К мольберту · повторить попытку"
+				"COMPLETED": return "К компьютеру · сдать иллюстрацию"
+				"SUBMITTED": return "К компьютеру · прочитать ответ"
+				"APPROVED": return "К компьютеру · создать запрос выплаты"
+				"PAYMENT_PENDING": return "Телефон [P] · проверить оплату"
+	return ""
+
+
+func resume_artist_after_episode() -> bool:
+	if not has_flag("episode_completed") or active_artist_hint().is_empty():
+		return false
+	flags["episode_completed"] = false
+	if not save_game():
+		flags["episode_completed"] = true
+		return false
+	state_changed.emit()
+	return true

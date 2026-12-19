@@ -1,0 +1,8 @@
+2026-12-20T03:25:46+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.wTrDAlSK4v ZBW_SCREENSHOT_DIR='' timeout 45 python3 tests/wallet_transport_test.py
+PASS malformed and no credential in output
+PASS wrong-id and no credential in output
+PASS wrong-network and no credential in output
+PASS timeout and no credential in output
+PASS connection refused and no credential in output
+exit=0

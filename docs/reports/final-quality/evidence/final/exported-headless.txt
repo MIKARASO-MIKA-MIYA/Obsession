@@ -1,0 +1,5 @@
+2026-12-20T02:48:02+05:00
+env -u ZCASH_RPC_COOKIE_FILE -u ZCASH_RPC_PORT ./Obsession.x86_64 --headless --quit-after 60
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+exit=0

@@ -1,0 +1,33 @@
+2026-12-20T03:22:54+05:00
+ZBW_TEST_DATA_DIR=/tmp/obs-redesign.WsDnx9Va/replay ZBW_ARTIST_PHASE=final_replay ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/art-redesign/evidence/regression timeout 125 godot --resolution 1280x720 --audio-driver Dummy --log-file /tmp/obs-redesign.WsDnx9Va/replay/godot.log -s tests/artist_flow_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+PASS paid persisted mountains
+PASS paid mountains 74142bd6d32698e1df13a76f2b32d3a805106134471942976a410831b4d9d39e
+PASS cannot retry paid order mountains
+PASS paid persisted city
+PASS paid city c0e2418b16cf54b76925d66c8838d9b0399ac7344d2d2ff951c24d2e926d707a
+PASS cannot retry paid order city
+PASS paid persisted emotion
+PASS paid emotion 801335dfb0b7210adede5c33f74e02f9a124dd1c42ebbeeca5939b2ec791631c
+PASS cannot retry paid order emotion
+PASS confirmed history mountains
+PASS confirmed history city
+PASS confirmed history emotion
+PASS capture wallet-three-paid
+PASS phone notifies three payouts
+PASS capture work-three-paid
+PASS live facts and public-only description remain separate
+PASS capture privacy-live-facts
+PASS public snapshots distinguish transparent fields from absent shielded fields
+PASS public source links visible
+PASS capture privacy-public-snapshot
+PHASE=final_replay FAILURES=0
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+exit=0

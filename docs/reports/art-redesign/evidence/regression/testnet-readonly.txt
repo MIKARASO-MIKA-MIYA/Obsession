@@ -1,0 +1,6 @@
+2026-12-20T03:23:55+05:00
+chain=test blocks=4763822 headers=4763822 initialblockdownload=False
+PASS mountains txid=74142bd6d32698e1df13a76f2b32d3a805106134471942976a410831b4d9d39e amount_zat=100000 confirmations=97 recipient=matched pool=ironwood
+PASS city txid=c0e2418b16cf54b76925d66c8838d9b0399ac7344d2d2ff951c24d2e926d707a amount_zat=200000 confirmations=92 recipient=matched pool=ironwood
+PASS emotion txid=801335dfb0b7210adede5c33f74e02f9a124dd1c42ebbeeca5939b2ec791631c amount_zat=300000 confirmations=87 recipient=matched pool=ironwood
+exit=0

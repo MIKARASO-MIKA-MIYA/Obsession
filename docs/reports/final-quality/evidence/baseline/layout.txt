@@ -1,0 +1,42 @@
+2026-12-20T02:31:59+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.ZJAEkvIM0a ZBW_ARTIST_PHASE=layout ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession/docs/reports/final-quality/evidence/baseline/layout timeout 125 godot --resolution 1280x720 --audio-driver Dummy --log-file /tmp/tmp.ZJAEkvIM0a/godot.log -s tests/artist_flow_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+PASS capture 01-apartment
+PASS walk to hall_door
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+DISPLAY=1280x720 REQUESTED=1280x720
+PASS window size
+PASS fullscreen layout has design dimensions
+PASS capture 04-orders
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS capture 05-drawing-normal
+PASS untimed landscape
+PASS inaccurate sweep cannot skip anchors
+PASS capture 06-partial-mountains
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-mountains
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+PASS capture 08-finished-preview
+PASS artist explicitly submits
+PASS capture 09-submitted
+PASS client approval read
+PHASE=layout FAILURES=0
+exit=0

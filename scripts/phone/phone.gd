@@ -1,6 +1,7 @@
 extends Control
 
 signal close_requested
+const Sound = preload("res://scripts/art/redesign_sound.gd")
 const WorkApps = preload("res://scripts/phone/phone_work_apps.gd")
 var apps: RefCounted
 var phone_data: Dictionary
@@ -11,23 +12,33 @@ var balance_label: Label
 var status_label: Label
 var refresh_button: Button
 var tabs: Dictionary = {}
+var _entrance: Tween
+var _notification_sound: AudioStreamPlayer
+var _paid_badge := -1
 
 
 func _ready() -> void:
 	UiStyle.full_rect(self)
 	apps = WorkApps.new(self)
 	phone_data = StoryContent.read_dictionary("res://data/phone.json")
-	var dimmer := UiStyle.screen_dimmer(0.34)
+	var dimmer := UiStyle.screen_dimmer(0.39)
 	add_child(dimmer)
 	UiStyle.full_rect(dimmer)
 	var center := CenterContainer.new()
 	add_child(center)
 	UiStyle.full_rect(center)
-	var panel := UiStyle.quiet_panel(0.91)
+	var panel := UiStyle.quiet_panel(0.965)
+	var frame := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	frame.bg_color = Color("232926")
+	frame.border_color = Color("746c5b")
+	frame.set_corner_radius_all(12)
+	frame.shadow_color = Color(0.035, 0.028, 0.023, 0.45)
+	frame.shadow_size = 14
+	panel.add_theme_stylebox_override("panel", frame)
 	panel.custom_minimum_size = Vector2(730, 540)
 	center.add_child(panel)
-	var content := UiStyle.vbox(10)
-	panel.add_child(UiStyle.margin(content, 10))
+	var content := UiStyle.vbox(12)
+	panel.add_child(UiStyle.margin(content, 13))
 	var header := UiStyle.hbox(12)
 	content.add_child(header)
 	var title := MenuStyle.label("Телефон", 27, MenuStyle.PAPER, true)
@@ -75,6 +86,11 @@ func _ready() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
 	WalletAdapter.state_changed.connect(_update_wallet)
+	_notification_sound = AudioStreamPlayer.new()
+	_notification_sound.stream = preload("res://assets/audio/phone_vibration.wav")
+	_notification_sound.volume_db = -19
+	_notification_sound.bus = &"UI"
+	add_child(_notification_sound)
 	GameState.state_changed.connect(_update_work_badge)
 	_update_work_badge()
 	hide()
@@ -82,7 +98,15 @@ func _ready() -> void:
 
 func open_phone() -> void:
 	show()
+	Sound.play(self, "click")
 	show_section(section)
+	if _entrance:
+		_entrance.kill()
+	modulate.a = 1.0
+	if not GameState.settings.reduced_motion:
+		modulate.a = 0.0
+		_entrance = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_entrance.tween_property(self, "modulate:a", 1.0, 0.16)
 
 
 func show_section(id: String, refresh_balance: bool = true) -> void:
@@ -169,3 +193,8 @@ func _update_work_badge() -> void:
 		if order.status == "PAID":
 			paid += 1
 	tabs.work.text = "Работа · %d" % paid if paid > 0 else "Работа"
+	tabs.work.add_theme_color_override("font_color", UiStyle.AMBER if paid > 0 else UiStyle.PAPER)
+	if _paid_badge >= 0 and paid > _paid_badge and is_visible_in_tree():
+		_notification_sound.play()
+		Sound.play(self, "paid", "UI", -18)
+	_paid_badge = paid

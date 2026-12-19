@@ -1,0 +1,28 @@
+2026-12-20T02:57:32+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.WQZj9bMbJt timeout 90 godot --resolution 1280x720 --max-fps 60 --audio-driver Dummy -s tests/final_performance.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.
+     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6409)
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+menu_scene_to_first_draw_ms=94.03 display=(1280, 720)
+menu frames=182 fps=60.7 p50_ms=16.67 p95_ms=16.70 max_ms=19.01 rss_kib=292936
+PASS walk to hall_door
+PASS walk to workroom_door
+workroom frames=181 fps=60.0 p50_ms=16.67 p95_ms=16.85 max_ms=18.89 rss_kib=320612
+PASS walk to artist_computer
+PASS hero sits and desktop locks movement
+desktop frames=180 fps=59.8 p50_ms=16.66 p95_ms=19.56 max_ms=22.83 rss_kib=320644
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+canvas_idle frames=134 fps=44.6 p50_ms=21.78 p95_ms=33.61 max_ms=40.36 rss_kib=320952
+PASS finished work displayed on easel and player walks
+scripted_brush_sequence_ms=1151.04
+rpc_refresh_ms=0.02 rpc_status=unconfigured concurrent_frames=0 max_frame_gap_ms=0.00
+exit=0

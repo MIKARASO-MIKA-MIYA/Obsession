@@ -1,0 +1,13 @@
+2026-12-20T02:59:42+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.gQeT2uC7jq timeout 30 godot --headless -s tests/final_recovery_test.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS accepted artist saved
+PASS second valid save preserves predecessor
+PASS corrupt primary recovers previous slot
+PASS accepted order retained in previous slot
+PASS next valid save repairs primary
+PASS episode offers return for active work
+PASS return restores movement and saves cleared finale
+PASS return remains after load without changing order
+exit=0

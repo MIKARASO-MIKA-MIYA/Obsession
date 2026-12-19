@@ -1,0 +1,13 @@
+2026-12-20T03:25:55+05:00
+ZBW_TEST_DATA_DIR=/tmp/tmp.wTrDAlSK4v ZBW_SCREENSHOT_DIR='' timeout 45 python3 -m unittest discover -s tests -p test_artist_payout.py
+Testnet · request=art-mountains-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa · amount_zat=100000 · fee_reserve_zat=100000
+.existing aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa confirmations=10 amount_zat=100000
+Testnet · request=art-mountains-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa · amount_zat=100000 · fee_reserve_zat=100000
+.....
+----------------------------------------------------------------------
+Ran 6 tests in 0.077s
+
+OK
+sent TXID=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa amount_zat=100000
+fee_zat=10000
+exit=0
