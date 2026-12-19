@@ -101,6 +101,16 @@ func _run() -> void:
 	await frames()
 	var room := current_scene
 	check(room.name == "Apartment" and state.apartment_room == "bedroom" and state.has_flag("intro_completed"), "intro skip starts in bedroom")
+	var arrival_shortcuts := room.hud.find_child("ArrivalShortcuts", true, false) as Control
+	check(arrival_shortcuts != null and arrival_shortcuts.visible and not state.controls_hint_pending, "prologue shows controls once")
+	await key("tasks")
+	check(room.tasks.visible and not room.player.controls_enabled and room.tasks.summary.text.ends_with("(0/2)"), "Q opens current tasks")
+	await key("tasks")
+	check(not room.tasks.visible and room.player.controls_enabled, "Q closes tasks and restores movement")
+	room.task_button.pressed.emit()
+	check(room.tasks.visible, "HUD goal opens tasks")
+	await key("pause_game")
+	check(not room.tasks.visible and not room.pause.visible, "Esc closes tasks without pausing")
 	var x: float = room.player.position.x
 	Input.action_press("move_right")
 	await create_timer(0.22).timeout
@@ -125,6 +135,8 @@ func _run() -> void:
 	await go_to_x(room, 205)
 	await key("interact")
 	check(room.overlay == "dialogue" and room.dialogue.current.kind == "thought", "bed and inner monologue")
+	await key("tasks")
+	check(room.overlay == "dialogue" and not room.tasks.visible, "task hotkey leaves dialogue open")
 	x = room.player.position.x
 	Input.action_press("move_right")
 	await create_timer(0.15).timeout
@@ -186,6 +198,9 @@ func _run() -> void:
 	room.dialogue.actions.get_child(0).pressed.emit()
 	check(state.has_flag("rent_resolve_choice"), "choice branches and events")
 	await key("interact")
+	await key("tasks")
+	check(room.tasks.summary.text.ends_with("(2/2)") and room.tasks.exit_task.visible, "tasks show completed objectives and the exit")
+	await key("tasks")
 	await key("phone")
 	check(room.phone.visible and not room.player.controls_enabled, "phone opens and blocks movement")
 	check(room.phone.section == "messages" and room.phone.body.get_child_count() == 2, "fictional message")
@@ -225,6 +240,7 @@ func _run() -> void:
 	await frames()
 	room = current_scene
 	check(room.name == "Apartment" and state.has_flag("rent_notice_read") and state.has_flag("refrigerator_checked"), "continue restores scene and flags")
+	check(room.hud.find_child("ArrivalShortcuts", true, false) == null, "continue skips the first-arrival controls")
 	check(state.apartment_room == "hallway" and is_equal_approx(room.player.position.x, saved_x), "continue restores room and position")
 	await go_to_item(room, "door")
 	await key("interact")

@@ -14,6 +14,7 @@ var location := "intro"
 var apartment_room := INITIAL_ROOM
 var flags: Dictionary = {}
 var player_x := INITIAL_X
+var controls_hint_pending := false
 var game_cash := 0
 var settings := {"fullscreen": false, "reduced_motion": false}
 var storage_directory := "user://"
@@ -30,6 +31,7 @@ func _ready() -> void:
 
 func begin_new_game() -> void:
 	location = "intro"
+	controls_hint_pending = false
 	apartment_room = INITIAL_ROOM
 	flags.clear()
 	player_x = INITIAL_X
@@ -40,6 +42,7 @@ func begin_new_game() -> void:
 
 func complete_intro() -> void:
 	location = APARTMENT
+	controls_hint_pending = true
 	set_flag("intro_completed")
 	save_game()
 

@@ -28,11 +28,24 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	await _capture("menu")
+	var menu := current_scene
+	menu.settings_button.pressed.emit()
+	await _capture("menu_settings")
+	state.controls_hint_pending = true
 	change_scene_to_file("res://scenes/locations/apartment.tscn")
 	await process_frame
 	await process_frame
 	var room := current_scene
 	await _capture("apartment")
+	room._toggle_tasks()
+	await _capture("tasks")
+	room.close_overlay()
+	room._show_pause()
+	await _capture("pause")
+	room._show_settings()
+	await _capture("settings")
+	room._settings_back()
+	room.close_overlay()
 	room._interact()
 	await _capture("dialogue")
 	room.dialogue.close_dialogue()

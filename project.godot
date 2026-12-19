@@ -48,6 +48,10 @@ city_map={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":77)]
 }
+tasks={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":81)]
+}
 pause_game={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194305)]

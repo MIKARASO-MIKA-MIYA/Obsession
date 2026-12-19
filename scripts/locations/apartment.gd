@@ -6,6 +6,10 @@ const CityMap = preload("res://scripts/map/city_map.gd")
 const PausePanel = preload("res://scripts/ui/pause_panel.gd")
 const SettingsPanel = preload("res://scripts/ui/settings_panel.gd")
 const EpisodePanel = preload("res://scripts/ui/episode_panel.gd")
+const TasksPanel = preload("res://scripts/ui/tasks_panel.gd")
+const PHONE_ICON := preload("res://assets/art/ui/phone.png")
+const MAP_ICON := preload("res://assets/art/ui/map.png")
+const PAUSE_ICON := preload("res://assets/art/ui/pause.png")
 
 @onready var player = $Characters/Player
 @onready var camera: Camera2D = $Characters/Player/RoomCamera
@@ -18,7 +22,7 @@ var nearest: ApartmentItem
 var overlay := ""
 var hud: Control
 var room_label: Label
-var task_label: Label
+var task_button: Button
 var prompt: Label
 var dialogue: Control
 var phone: Control
@@ -26,6 +30,7 @@ var city_map: Control
 var pause: Control
 var settings: Control
 var episode: Control
+var tasks: Control
 
 
 func _ready() -> void:
@@ -57,6 +62,10 @@ func _ready() -> void:
 	settings.name = "Settings"
 	canvas.add_child(settings)
 	settings.close_requested.connect(_settings_back)
+	tasks = TasksPanel.new()
+	tasks.name = "Tasks"
+	canvas.add_child(tasks)
+	tasks.close_requested.connect(close_overlay)
 	episode = EpisodePanel.new()
 	episode.name = "Episode"
 	canvas.add_child(episode)
@@ -77,52 +86,76 @@ func _build_hud() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(hud)
 	UiStyle.full_rect(hud)
-	var header := UiStyle.panel()
+	var header := UiStyle.quiet_panel()
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(header)
 	header.position = Vector2(28, 20)
-	var box := UiStyle.vbox(4)
+	var box := UiStyle.vbox(0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(box)
-	room_label = UiStyle.label("", 26)
+	room_label = MenuStyle.label("", 22, MenuStyle.PAPER, true)
 	box.add_child(room_label)
-	task_label = UiStyle.label("", 18, UiStyle.AMBER)
-	box.add_child(task_label)
-	var controls := UiStyle.panel()
+	task_button = UiStyle.quiet_button("", 14)
+	task_button.name = "TasksButton"
+	task_button.tooltip_text = "Задания"
+	task_button.pressed.connect(_toggle_tasks)
+	box.add_child(task_button)
+	var controls := UiStyle.quiet_panel()
 	hud.add_child(controls)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	controls.offset_left = -484
-	controls.offset_right = -26
+	controls.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	controls.offset_left = -28
+	controls.offset_right = -28
 	controls.offset_top = 20
-	var actions := UiStyle.hbox(6)
+	controls.offset_bottom = 20
+	var actions := UiStyle.hbox(3)
 	controls.add_child(actions)
-	_add_hud_button(actions, "Телефон  P", _show_phone)
-	_add_hud_button(actions, "Карта  M", _show_map)
-	_add_hud_button(actions, "Пауза  Esc", _show_pause)
-	var bottom := UiStyle.label("A / D  Движение     ·     E  Взаимодействие", 17, UiStyle.PAPER)
+	_add_hud_button(actions, "P", "Телефон", PHONE_ICON, _show_phone)
+	_add_hud_button(actions, "M", "Карта", MAP_ICON, _show_map)
+	_add_hud_button(actions, "Esc", "Пауза", PAUSE_ICON, _show_pause)
+	var bottom := UiStyle.quiet_panel()
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	bottom.offset_left = 30
-	bottom.offset_top = -40
-	prompt = UiStyle.label("", 21, UiStyle.AMBER)
+	bottom.offset_left = 28
+	bottom.offset_top = -49
+	bottom.offset_bottom = -14
+	var shortcuts := UiStyle.hbox(13)
+	bottom.add_child(shortcuts)
+	shortcuts.add_child(UiStyle.key_hint("A / D", "Движение"))
+	shortcuts.add_child(UiStyle.key_hint("E", "Взаимодействие"))
+	if GameState.controls_hint_pending:
+		GameState.controls_hint_pending = false
+		var arrival_shortcuts := UiStyle.hbox(13)
+		arrival_shortcuts.name = "ArrivalShortcuts"
+		shortcuts.add_child(arrival_shortcuts)
+		for entry in [["Q", "Задания"], ["P", "Телефон"], ["M", "Карта"], ["Esc", "Пауза"]]:
+			arrival_shortcuts.add_child(UiStyle.key_hint(entry[0], entry[1]))
+		arrival_shortcuts.visibility_changed.connect(bottom.reset_size)
+		get_tree().create_timer(14.0).timeout.connect(arrival_shortcuts.hide)
+	prompt = UiStyle.label("", 17, UiStyle.PAPER)
+	prompt.add_theme_color_override("font_shadow_color", Color(0.08, 0.09, 0.08, 0.86))
+	prompt.add_theme_constant_override("shadow_offset_y", 1)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud.add_child(prompt)
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	prompt.offset_top = -79
-	prompt.offset_bottom = -47
+	prompt.offset_top = -80
+	prompt.offset_bottom = -52
 
 
-func _add_hud_button(container: HBoxContainer, title: String, handler: Callable) -> void:
-	var button := UiStyle.button(title)
-	button.add_theme_font_size_override("font_size", 17)
+func _add_hud_button(container: HBoxContainer, shortcut: String, title: String, icon: Texture2D, handler: Callable) -> void:
+	var button := UiStyle.quiet_button(shortcut, 14)
+	button.tooltip_text = title
+	button.icon = icon
+	button.add_theme_constant_override("icon_max_width", 15)
 	button.pressed.connect(handler)
 	container.add_child(button)
 
 
 func _update_task() -> void:
-	task_label.text = "Осмотреть квартиру  (%d/2)" % GameState.progress()
+	task_button.text = "Осмотреть квартиру (%d/2)  [Q]" % GameState.progress()
 	if GameState.has_flag("apartment_exit_unlocked"):
-		task_label.text = "Можно выйти из квартиры"
+		task_button.text = "Можно выйти из квартиры  [Q]"
 
 
 func _load_room(id: String, spawn_x: float) -> bool:
@@ -227,6 +260,14 @@ func _show_map() -> void:
 		city_map.open_map()
 
 
+func _toggle_tasks() -> void:
+	if overlay == "tasks":
+		close_overlay()
+	elif overlay.is_empty():
+		_set_overlay("tasks")
+		tasks.open_tasks()
+
+
 func _show_pause() -> void:
 	if overlay == "":
 		GameState.save_game()
@@ -255,6 +296,7 @@ func _show_episode() -> void:
 func close_overlay() -> void:
 	phone.hide()
 	city_map.hide()
+	tasks.hide()
 	pause.hide()
 	settings.hide()
 	_set_overlay("")
@@ -297,6 +339,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_overlay()
 		else:
 			_show_map()
+	elif event.is_action_pressed("tasks"):
+		get_viewport().set_input_as_handled()
+		_toggle_tasks()
 	elif event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		if overlay == "dialogue":
