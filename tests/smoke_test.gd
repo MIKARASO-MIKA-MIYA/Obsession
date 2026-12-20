@@ -276,7 +276,8 @@ func _run() -> void:
 	await key("interact")
 	check(room.dialogue.current.get("show_chapter_goal", false) and not room.episode.visible,
 		"door points to the first commission before approval")
-	await key("interact")
+	room.dialogue.actions.get_child(0).pressed.emit()
+	await frames()
 	check(state.artist_transition("mountains", "ACCEPTED"), "accepted commission fixture")
 	# The graphical Artist Flow covers every brush anchor. Seed its outcome here.
 	state.artist_orders.mountains.status = "COMPLETED"

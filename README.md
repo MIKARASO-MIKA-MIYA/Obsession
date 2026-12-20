@@ -36,7 +36,7 @@ godot --path .
 1. Start **Новая игра**. Read the phone messages and inspect the rent notice in the hallway and the refrigerator in the kitchen.
 2. Approach the computer in the workroom and press **E**. Open the **Север** browser and choose **Obsidian Arts** → **Найти заказ** → **Подробнее** → **Принять заказ**.
 3. Close the computer with **Esc**, approach the easel, and press **E**. Hold the left mouse button and follow the highlighted stroke path.
-4. Return to the computer to submit the painting and read the client’s response. After the client approves the painting, approach the front door to end the chapter. You can finish while the wallet is offline.
+4. Return to the computer to submit the painting and read the client’s response. After the client approves the painting, approach the front door to end the chapter. You can finish while the wallet is offline. At the door you can also choose to end the chapter without an approved painting. The ending reflects whether an approved work has a confirmed payout.
 
 Use **A/D** or the arrow keys to move, **E** to interact, **Enter** to advance dialogue, **P** for the phone, **Q** for tasks, **M** for the map, and **Esc** to close an interface or skip the intro.
 

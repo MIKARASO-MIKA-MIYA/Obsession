@@ -44,7 +44,31 @@
     "door_work": {
       "start": "first",
       "nodes": {
-        "first": {"speaker": "Герой", "kind": "thought", "text": "Сначала нужно, чтобы заказчик принял работу.", "show_chapter_goal": true}
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Заказ ещё не принят. Если уйду сейчас, счёт останется на столе.", "show_chapter_goal": true, "choices": [
+          {"text": "Вернуться к заказу"},
+          {"text": "Закончить главу без принятой работы", "events": [{"type": "finish_without_approval"}]}
+        ]}
+      }
+    },
+    "order_accepted": {
+      "start": "first",
+      "notification": true,
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Бриф у меня. Осталось взяться за кисть."}
+      }
+    },
+    "drawing_failed": {
+      "start": "first",
+      "notification": true,
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Не успел. Можно начать заново."}
+      }
+    },
+    "payment_received": {
+      "start": "first",
+      "notification": true,
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Тестовая выплата подтверждена. Счёт всё ещё лежит у двери."}
       }
     },
     "door_ready": {

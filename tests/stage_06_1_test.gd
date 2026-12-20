@@ -88,7 +88,7 @@ func check_door(room: Node, allowed: bool, scenario: String) -> void:
 			and room.dialogue.line_label.text.contains(state.chapter_goal()), scenario + " shows next actionable step")
 		state.set_flag("episode_completed")
 		check(not room.episode.visible and not state.has_flag("episode_completed"), scenario + " blocks end")
-		room.dialogue.advance()
+		room.dialogue.actions.get_child(0).pressed.emit()
 		check(room.overlay.is_empty() and room.player.controls_enabled, scenario + " returns player control")
 
 
@@ -165,8 +165,21 @@ func _run() -> void:
 		var room: Node = await continue_slot()
 		await check_door(room, status in ["APPROVED", "PAYMENT_PENDING"], status)
 		if status == "APPROVED":
+			check(room.episode.ending.text.contains("ещё не подтверждена"), "offline ending identifies approved unpaid work")
 			check((await state.issue_artist_payment(ORDER)).get("status") == "unavailable"
 				and state.artist_order(ORDER).status == "APPROVED", "offline issuance does not advance approval")
+	create_slot("left-without-approval", "ACCEPTED")
+	var unfinished: Node = await continue_slot()
+	unfinished._interact()
+	await frames()
+	check(unfinished.dialogue.actions.get_child_count() == 2, "door offers an explicit early ending")
+	unfinished.dialogue.actions.get_child(1).pressed.emit()
+	await frames()
+	check(unfinished.episode.visible and unfinished.episode.ending.text.contains("не приняли"),
+		"early ending identifies the unapproved commission")
+	unfinished = await continue_slot()
+	check(unfinished.episode.visible and state.artist_order(ORDER).status == "ACCEPTED",
+		"intentional early ending persists through Continue")
 	create_slot("restart", "DRAWING", {"early": true,
 		"order": {"group": 0, "point": 1, "seconds": 0, "started": true},
 		"additional_orders": {"city": {"request_id": OTHER_REQUEST, "status": "COMPLETED"}}})
@@ -178,7 +191,8 @@ func _run() -> void:
 	var paid: Node = await continue_slot()
 	check(state.artist_order(ORDER).status == "PAID", "correct pre-existing local receipt validates PAID offline")
 	await check_door(paid, true, "validated PAID")
-	check(paid != null and paid.episode.work_summary.text.contains("подтверждено выплат 1"),
+	check(paid != null and paid.episode.ending.text.contains("Тестовая выплата подтверждена")
+		and paid.episode.work_summary.text.contains("подтверждено выплат 1"),
 		"finale credits exactly one validated Testnet receipt")
 	create_slot("interrupted", "PAYMENT_PENDING", {"journal": {REQUEST: receipt()}})
 	await continue_slot()

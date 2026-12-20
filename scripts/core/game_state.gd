@@ -85,7 +85,7 @@ func has_flag(key: String) -> bool:
 
 
 func set_flag(key: String, value: bool = true) -> void:
-	if key == "episode_completed" and value and not has_flag("apartment_exit_unlocked"):
+	if key == "episode_completed" and value and not _valid_chapter_end():
 		return
 	if has_flag(key) == value and flags.has(key):
 		return
@@ -107,6 +107,10 @@ func apply_events(events: Array) -> void:
 		match event.get("type", ""):
 			"set_flag":
 				set_flag(str(event.get("key", "")), bool(event.get("value", true)))
+			"finish_without_approval":
+				if apartment_inspected() and not has_approved_artwork():
+					flags["episode_ended_without_approval"] = true
+					set_flag("episode_completed")
 			"review_work_at_desk":
 				review_work_at_desk()
 			"unlock_location":
@@ -115,6 +119,10 @@ func apply_events(events: Array) -> void:
 
 func location_available(id: String, initial: bool = false) -> bool:
 	return initial or id == location or has_flag("location_%s_unlocked" % id)
+
+
+func _valid_chapter_end() -> bool:
+	return apartment_inspected() and (has_approved_artwork() or has_flag("episode_ended_without_approval"))
 
 
 func apartment_inspected() -> bool:
@@ -237,7 +245,7 @@ func load_game() -> bool:
 	_artist_dialogues.clear()
 	artist_orders = _read_artist_orders(saved.get("artist_orders"))
 	flags.erase("apartment_exit_unlocked")
-	var reopened := has_flag("episode_completed") and not has_flag("apartment_exit_unlocked")
+	var reopened := has_flag("episode_completed") and not _valid_chapter_end()
 	if reopened:
 		flags["episode_completed"] = false
 	if (reopened or artist_orders != saved.get("artist_orders", {})) and not loaded_backup:
@@ -610,9 +618,13 @@ func active_artist_hint() -> String:
 func resume_artist_after_episode() -> bool:
 	if not has_flag("episode_completed") or active_artist_hint().is_empty():
 		return false
+	var ended_without_approval := has_flag("episode_ended_without_approval")
+	flags.erase("episode_ended_without_approval")
 	flags["episode_completed"] = false
 	if not save_game():
 		flags["episode_completed"] = true
+		if ended_without_approval:
+			flags["episode_ended_without_approval"] = true
 		return false
 	state_changed.emit()
 	return true

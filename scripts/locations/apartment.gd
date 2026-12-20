@@ -79,7 +79,6 @@ func _ready() -> void:
 	phone.name = "Phone"
 	canvas.add_child(phone)
 	phone.close_requested.connect(close_overlay)
-	phone.payment_received.connect(_announce.bind("Получена оплата за заказ"))
 	desktop = ArtistDesktop.new()
 	canvas.add_child(desktop)
 	desktop.closed.connect(_close_artist_screen)
@@ -109,6 +108,7 @@ func _ready() -> void:
 	canvas.add_child(episode)
 	episode.menu_requested.connect(_return_to_menu)
 	episode.resume_artist_requested.connect(_resume_artist_after_episode)
+	canvas.move_child(toast.get_parent(), -1)
 	GameState.state_changed.connect(_update_task)
 	GameState.artist_dialogue_requested.connect(_consume_artist_dialogues)
 	_consume_artist_dialogues()
@@ -545,9 +545,15 @@ func _consume_artist_dialogues() -> void:
 
 
 func _queue_artist_dialogue(id: String) -> void:
-	if dialogue.conversations.has(id):
-		artist_dialogues.append(id)
-		_show_artist_dialogue.call_deferred()
+	var conversation: Dictionary = dialogue.conversations.get(id, {})
+	if conversation.is_empty():
+		return
+	if conversation.get("notification", false):
+		var line: Dictionary = conversation.nodes[conversation.start]
+		_announce(line.text)
+		return
+	artist_dialogues.append(id)
+	_show_artist_dialogue.call_deferred()
 
 
 func _show_artist_dialogue() -> void:
