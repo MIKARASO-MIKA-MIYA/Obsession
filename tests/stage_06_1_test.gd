@@ -194,6 +194,16 @@ func _run() -> void:
 	check(paid != null and paid.episode.ending.text.contains("Тестовая выплата подтверждена")
 		and paid.episode.work_summary.text.contains("подтверждено выплат 1"),
 		"finale credits exactly one validated Testnet receipt")
+	create_slot("payment-phone", "PAYMENT_PENDING", {"journal": {
+		REQUEST: receipt({"status": "pending", "confirmations": 9})}})
+	var payment_room: Node = await continue_slot()
+	payment_room._show_phone()
+	payment_room.phone.show_section("zcash", false)
+	var wallet_labels: Array[Node] = payment_room.phone.find_children("*", "Label", true, false)
+	check(wallet_labels.any(func(label):
+		return label.text.contains(ADDRESS) and label.text.contains(TXID) \
+			and label.text.contains("9 / 10") and label.text.contains("Игрок") and label.text.contains("Оператор")),
+		"phone shows address, checked TXID, depth, and both next actions")
 	create_slot("interrupted", "PAYMENT_PENDING", {"journal": {REQUEST: receipt()}})
 	await continue_slot()
 	check(state.artist_order(ORDER).status == "PAID", "interrupted gameplay save recovers from the receipt journal")

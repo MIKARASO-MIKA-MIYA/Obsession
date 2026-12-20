@@ -81,10 +81,15 @@ func _load_history() -> void:
 	_redraw("zcash")
 
 
-func _description(result: Dictionary) -> String:
+func _artist_check_note(id: String, result: Dictionary) -> String:
 	match result.get("reason", ""):
-		"wrong_amount": return "Сумма отличается от ожидаемой. Требуется ровно 2 000 000 zatoshi."
-		"wrong_recipient": return "Перевод не поступил на адрес этого задания."
+		"wrong_amount": return "Сумма не совпадает. Ожидается " + ArtistCatalog.amount_text(id)
+		"wrong_recipient": return "Этот TXID относится к другому получателю. Сверьте адрес заказа с оператором."
+		"connection": return "Локальный RPC недоступен. Оператору нужно проверить запуск и синхронизацию zecd."
+		"rpc_interrupted": return "Связь с локальным RPC оборвалась во время проверки. Подключитесь и проверьте тот же TXID."
+		"request_conflict", "duplicate_address": return "Повторная заявка отклонена. Используйте исходную заявку и сверяйте прежнюю выплату."
+		"receipt_review": return "Не удалось сверить квитанцию с заказом. Проверьте прежний журнал и TXID."
+		"ambiguous_history": return "Найдено несколько поступлений. Укажите TXID из квитанции заказчика."
 		"unknown_txid": return "Кошелёк ещё не видит этот TXID. Проверьте его и повторите позже."
 		"invalid_query", "awaiting_txid": return "Введите TXID из 64 шестнадцатеричных символов."
 		"txid_already_used": return "Этот перевод уже зачтён."
@@ -92,9 +97,11 @@ func _description(result: Dictionary) -> String:
 		"busy": return "Идёт обновление. Повторите позже."
 	if result.status == "unavailable":
 		return "Данные недоступны. Проверьте локальный RPC и синхронизацию. " + WalletAdapter.detail
-	if result.has("confirmations"):
-		return "%s · %d / %d подтверждений" % [STATUS.get(result.status, result.status),
-			result.confirmations, GameState.WORK_CONFIRMATIONS]
+	if result.status == "confirmed":
+		return "Выплата получена." if GameState.artist_order(id).status == "PAID" else "Запись не сохранена. Обновите выплату."
+	if result.status == "pending" and result.has("confirmations"):
+		return "Ожидание · %d / %d подтверждений" % [result.confirmations,
+			result.get("min_confirmations", GameState.ARTIST_CONFIRMATIONS)]
 	return STATUS.get(result.status, result.status)
 
 
@@ -233,12 +240,22 @@ func _render_artist_orders(wallet_view: bool) -> void:
 		var needs_review: bool = order.get("payment_review", false)
 		if needs_review:
 			description += "\nВыплата требует проверки. Восстановите прежнюю квитанцию и проверьте поступление. Повторно отправлять средства не нужно."
-		elif order.status == "PAID":
-			description += "\nВыплата получена · не менее %d подтверждений\n%s" % [GameState.ARTIST_CONFIRMATIONS, _short(order.txid)]
 		elif wallet_view and receipt.has("address"):
-			description += "\n" + _short(receipt.address)
-			if not receipt.txid.is_empty():
-				description += "\nTXID · " + _short(receipt.txid)
+			var depth := str(receipt.confirmations) if receipt.has("confirmations") else "—"
+			if depth == "—" and order.status == "PAID":
+				depth = "≥%d" % int(receipt.min_confirmations)
+			description += "\nАдрес заказа · %s\nПоследний сверенный TXID · %s\nПодтверждения при проверке · %s / %d" % [
+				receipt.address, receipt.txid if not receipt.txid.is_empty() else "ожидается", depth, receipt.min_confirmations]
+			if order.status == "PAID":
+				description += "\nИгрок · квитанция сохранена.\nОператор · выплата завершена."
+			elif receipt.txid.is_empty():
+				description += "\nИгрок · передайте заявку оператору.\nОператор · сверьте историю, выполните одну выплату и передайте TXID."
+			else:
+				description += "\nИгрок · подождите и проверьте тот же TXID.\nОператор · дождитесь подтверждений этой выплаты."
+		elif order.status == "PAID":
+			description += "\nВыплата получена · " + _short(order.txid)
+		elif order.status == "APPROVED":
+			description += "\nИгрок · создайте запрос на компьютере.\nОператор · дождитесь заявки с адресом и суммой."
 		_card("Obsidian Arts · " + title, description)
 		if wallet_view and order.status == "PAID":
 			_button("CopyTxid_" + id, "Копировать TXID", func(): DisplayServer.clipboard_set(order.txid))
@@ -264,19 +281,7 @@ func _check_artist(id: String, txid: String) -> void:
 	busy = true
 	var result := await GameState.check_artist_payment(id, txid)
 	busy = false
-	var count: int = int(result.get("confirmations", -1))
-	if result.status == "confirmed":
-		wallet_note = "Выплата получена." if GameState.artist_order(id).status == "PAID" else "Запись не сохранена. Обновите выплату."
-	elif result.status == "pending" and count >= 0:
-		wallet_note = "Ожидание · %d / %d подтверждений" % [count, GameState.ARTIST_CONFIRMATIONS]
-	elif result.get("reason") == "receipt_review":
-		wallet_note = "Не удалось сверить квитанцию с заказом. Проверьте прежний журнал и TXID."
-	elif result.get("reason") == "ambiguous_history":
-		wallet_note = "Найдено несколько поступлений. Укажите TXID из квитанции заказчика."
-	elif result.get("reason") == "wrong_amount":
-		wallet_note = "Сумма не совпадает. Ожидается " + ArtistCatalog.amount_text(id)
-	else:
-		wallet_note = _description(result)
+	wallet_note = _artist_check_note(id, result)
 	_redraw("zcash")
 
 

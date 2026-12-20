@@ -12,6 +12,7 @@ class StubWallet extends "res://scripts/wallet/wallet_adapter.gd":
 	var address: String
 	var calls: Array[String] = []
 	var transport_failure := false
+	var transaction_interrupted := false
 
 	func _rpc(method: String) -> Dictionary:
 		calls.append(method)
@@ -25,6 +26,8 @@ class StubWallet extends "res://scripts/wallet/wallet_adapter.gd":
 			"getnewaddress":
 				return {"ok": true, "value": address}
 			"gettransaction":
+				if transaction_interrupted:
+					return {"ok": false, "transport": true}
 				if params[0] != tx.txid:
 					return {"ok": false, "code": -5}
 				return {"ok": true, "value": tx.duplicate(true)}
@@ -105,6 +108,23 @@ func _run() -> void:
 	var unconfirmed := await wallet.check_receipt_request("one", TXID)
 	check(unconfirmed.status == "pending" and unconfirmed.confirmations == 0 and signals == 0
 		and wallet.receipt_request("one").txid == TXID, "unconfirmed receipt persisted without reward")
+	var apps = load("res://scripts/phone/phone_work_apps.gd").new(null)
+	check(apps._artist_check_note("mountains", wrong_amount).contains("Сумма не совпадает"), "phone explains wrong amount")
+	check(apps._artist_check_note("mountains", wrong_recipient).contains("другому получателю"), "phone explains wrong recipient")
+	check(apps._artist_check_note("mountains", unconfirmed).contains("0 / 10"), "phone shows zero confirmations")
+	var conflicting := await wallet.create_receipt_request("one", 12_500_001)
+	check(conflicting.get("reason") == "request_conflict"
+		and apps._artist_check_note("mountains", conflicting).contains("Повторная заявка"), "phone explains conflicting repeat request")
+	wallet.transaction_interrupted = true
+	var interrupted := await wallet.check_receipt_request("one")
+	check(interrupted.get("reason") == "rpc_interrupted" and signals == 0
+		and apps._artist_check_note("mountains", interrupted).contains("оборвалась"), "phone explains interrupted check")
+	wallet.transaction_interrupted = false
+	wallet.transport_failure = true
+	var offline := await wallet.check_receipt_request("one")
+	check(offline.get("reason") == "connection"
+		and apps._artist_check_note("mountains", offline).contains("RPC недоступен"), "phone explains unreachable RPC")
+	wallet.transport_failure = false
 	var memo := await wallet.incoming_transaction(TXID)
 	check(memo.outputs[0].memo_text == "hi" and memo.outputs[0].memo_hex == "6869", "memo bytes and text")
 	wallet.tx.confirmations = 9
@@ -112,7 +132,8 @@ func _run() -> void:
 	check(no_block.status == "unavailable", "positive confirmation needs a block hash")
 	wallet.tx.blockhash = "e".repeat(64)
 	var shallow := await wallet.check_receipt_request("one")
-	check(shallow.status == "pending" and signals == 0, "nine confirmations insufficient")
+	check(shallow.status == "pending" and signals == 0
+		and wallet.receipt_request("one").confirmations == 9, "nine confirmations remain pending after reload")
 	wallet.tx.confirmations = 10
 	var confirmed := await wallet.check_receipt_request("one")
 	check(confirmed.status == "confirmed" and confirmed.newly_confirmed and signals == 1, "credit at ten confirmations")
@@ -122,7 +143,8 @@ func _run() -> void:
 	await wallet.create_receipt_request("two", 12_500_000)
 	wallet.tx.details[0].address = OTHER
 	var reused := await wallet.check_receipt_request("two", TXID)
-	check(reused.get("reason") == "txid_already_used" and signals == 1, "TXID cannot credit a second request")
+	check(reused.get("reason") == "txid_already_used" and signals == 1
+		and apps._artist_check_note("mountains", reused).contains("уже зачтён"), "TXID cannot credit a second request")
 	wallet.transport_failure = true
 	await wallet.refresh()
 	check(wallet.status == "offline" and wallet.balance_zat == -1, "disconnection hides cached balance")

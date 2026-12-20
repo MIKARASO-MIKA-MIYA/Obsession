@@ -47,6 +47,12 @@ func read() -> Dictionary:
 		var txid: Variant = request.get("txid")
 		if not Receipts.hex_string(txid, 64) and not (txid == "" and request.status == "pending"):
 			return {"ok": false}
+		if request.has("confirmations"):
+			var depth: Variant = request.confirmations
+			if txid.is_empty() or not Receipts.whole(depth, 0, 0xffffffff) \
+					or (request.status == "confirmed") != (depth >= request.min_confirmations):
+				return {"ok": false}
+			request.confirmations = int(depth)
 		request.amount_zat = int(request.amount_zat)
 		request.min_confirmations = int(request.min_confirmations)
 	return {"ok": true, "requests": content.requests}

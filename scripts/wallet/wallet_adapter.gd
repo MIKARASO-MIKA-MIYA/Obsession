@@ -198,6 +198,8 @@ func incoming_transactions(count: int = 20, skip: int = 0) -> Dictionary:
 	if busy or not await _connect_synced():
 		return {"status": "unavailable", "reason": "connection"}
 	var reply := await _rpc_params("listtransactions", ["*", count, skip])
+	if reply.get("transport", false):
+		return _finish_query({"status": "unavailable", "reason": "rpc_interrupted"})
 	if not reply.ok or not reply.value is Array or reply.value.size() > count:
 		return _finish_query({"status": "unavailable", "reason": "history_rpc"})
 	var entries: Array[Dictionary] = []
@@ -227,6 +229,8 @@ func incoming_transaction(txid: String, min_confirmations: int = 1) -> Dictionar
 
 func _read_receipt(txid: String, min_confirmations: int) -> Dictionary:
 	var reply := await _rpc_params("gettransaction", [txid])
+	if reply.get("transport", false):
+		return {"status": "unavailable", "reason": "rpc_interrupted"}
 	if not reply.ok:
 		if reply.get("code") == -5:
 			return {"status": "pending", "reason": "unknown_txid"}
@@ -380,5 +384,6 @@ func _record_receipt(requests: Dictionary, request_id: String, request: Dictiona
 	var confirmed: bool = receipt.status == "confirmed"
 	current.txid = receipt.txid
 	current.status = receipt.status
+	current.confirmations = receipt.confirmations
 	requests[request_id] = current
-	return current.merged({"write": true, "newly_confirmed": confirmed, "confirmations": receipt.confirmations})
+	return current.merged({"write": true, "newly_confirmed": confirmed})
