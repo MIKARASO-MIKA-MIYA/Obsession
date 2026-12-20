@@ -1,8 +1,20 @@
 # Obsession
 
-Zcash Build Weekend Kazakhstan 2026 · Games & Entertainment
+**A narrative game about freelance art, digital payments, and financial privacy.**
+
+<p>
+  <img src="https://img.shields.io/badge/team-Astralis-263238" alt="Team Astralis" />
+  <img src="https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white" alt="Godot 4.8" />
+  <img src="https://img.shields.io/badge/languages-English%20%7C%20Russian-52616B" alt="English and Russian" />
+  <img src="https://img.shields.io/badge/Zcash-Testnet-F4B728" alt="Zcash Testnet" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4E9A51" alt="MIT License" /></a>
+</p>
+
+**Zcash Build Weekend Kazakhstan 2026 · Games & Entertainment**
 
 ## 1. Team
+
+**Team Astralis**
 
 | Team member | Role |
 | --- | --- |
@@ -20,6 +32,22 @@ The submission builds on the repository’s earlier prototype and RC2. Codex ass
 - **Problem.** It can be hard to tell what a digital payment reveals to the recipient, the sender, and a public observer. Obsession illustrates those differences through an artist’s commission and payout.
 - **Audience.** Narrative game players and people exploring Zcash payment privacy for the first time. The full first chapter is available in English and Russian.
 - **How it works.** After losing his job, an artist returns to freelance illustration. In the first chapter, the player explores the apartment, accepts one of three commissions, traces brush paths at the easel, and submits the finished work. A simulated client approves the illustration. An optional Zcash Testnet payout connects the order to the phone’s Privacy Monitor.
+
+### Screenshots
+
+The following frames are from the current English demo.
+
+| Main menu | Apartment |
+|:---:|:---:|
+| ![Obsession main menu](docs/screenshots/readme/menu.jpg) | ![The artist's apartment](docs/screenshots/readme/apartment.jpg) |
+
+| Commission details | Painting at the easel |
+|:---:|:---:|
+| ![Mountain Landscape commission in Obsidian Arts](docs/screenshots/readme/commission.jpg) | ![The player painting Mountain Landscape](docs/screenshots/readme/painting.jpg) |
+
+| Shielded Testnet example |
+|:---:|
+| ![Privacy Monitor showing a shielded Testnet example](docs/screenshots/readme/shielded-transfer.jpg) |
 
 ## 3. Zcash Integration
 
