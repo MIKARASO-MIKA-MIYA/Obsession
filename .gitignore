@@ -22,3 +22,15 @@ wallets/
 # Evidence is excluded from Godot import through docs/.gdignore.
 docs/**/*.png.import
 __pycache__/
+
+# Local game profiles and RPC credentials.
+progress.json
+progress.json.*
+settings.cfg
+settings.cfg.*
+testnet_receipts.json
+testnet_receipts.json.*
+*.cookie
+zcash.conf
+*.exe
+/dist/
