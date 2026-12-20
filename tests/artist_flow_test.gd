@@ -112,10 +112,18 @@ func open_pc() -> void:
 	check(room.overlay == "computer" and not room.player.controls_enabled and room.workbench.seated.visible,
 		"hero sits and desktop locks movement")
 	await snapshot("03-desktop")
+	await open_browser_site()
+
+
+func open_browser_site() -> void:
+	await press("PinnedBrowser")
+	if not room.desktop.pc.browser.current_page().begins_with("obsidian/"):
+		await snapshot("03b-browser")
+		await press("SiteShortcut")
 
 
 func accept_at_pc(id: String) -> void:
-	await press("BrowseOrders")
+	await press("Orders")
 	await snapshot("04-orders")
 	await press("Order_" + id)
 	await press("AcceptOrder")
@@ -136,27 +144,31 @@ func open_easel(id: String) -> void:
 
 func pointer(canvas: Control, point: Vector2, kind: String) -> void:
 	if is_instance_valid(canvas):
-		pointer_position = root.get_stretch_transform() * canvas.get_global_transform_with_canvas() \
+		pointer_position = canvas.get_global_transform_with_canvas() \
 			* (canvas._paper_origin() + point * canvas._paper_scale())
+	# Dispatch in viewport coordinates so native desktop mouse events do not
+	# merge with the fixture's generated brush movements before GUI hit testing.
 	if kind == "move":
 		var move := InputEventMouseMotion.new()
 		move.position = pointer_position
 		move.global_position = pointer_position
 		move.button_mask = MOUSE_BUTTON_MASK_LEFT
-		Input.parse_input_event(move)
+		root.push_input(move, true)
 	else:
 		var click := InputEventMouseButton.new()
 		click.position = pointer_position
 		click.global_position = pointer_position
 		click.button_index = MOUSE_BUTTON_LEFT
 		click.pressed = kind == "down"
-		Input.parse_input_event(click)
+		click.button_mask = MOUSE_BUTTON_MASK_LEFT if click.pressed else 0
+		root.push_input(click, true)
 	await frames(2)
 
 
 func finish_art(id: String, test_slip: bool) -> void:
 	var canvas: Control = room.desktop.editor
-	for group: Array in Catalog.PATHS[id]:
+	for group_index in Catalog.PATHS[id].size():
+		var group: Array = Catalog.PATHS[id][group_index]
 		var anchor := Vector2(group[0][0], group[0][1])
 		await pointer(canvas, anchor, "down")
 		if test_slip and canvas.group == 0:
@@ -166,7 +178,12 @@ func finish_art(id: String, test_slip: bool) -> void:
 			await pointer(canvas, anchor, "down")
 		for i in range(1, group.size()):
 			var p := Vector2(group[i][0], group[i][1])
+			var previous := Vector2(group[i - 1][0], group[i - 1][1])
+			# Use a continuous sweep, as a mouse does on the actual canvas.
+			await pointer(canvas, previous.lerp(p, 0.5), "move")
 			await pointer(canvas, p, "move")
+			if is_instance_valid(canvas) and (canvas.group < group_index or (canvas.group == group_index and canvas.point <= i)):
+				print("TRACE missed anchor ", id, " group=", canvas.group, " point=", canvas.point, " expected=", i + 1, " cursor=", canvas.cursor, " target=", p)
 		await pointer(canvas, Vector2(group[-1][0], group[-1][1]), "up")
 		if canvas != null and is_instance_valid(canvas) and canvas.group == 1:
 			await snapshot("06-partial-" + id)
@@ -411,6 +428,8 @@ func _run() -> void:
 		return
 	state = root.get_node("GameState")
 	state.settings.reduced_motion = true
+	if OS.get_environment("ZBW_ARTIST_RESOLUTION") == "1920x1080" and DisplayServer.get_name() != "headless":
+		state.update_setting("fullscreen", true)
 	wallet = root.get_node("WalletAdapter")
 	await start_chapter()
 	if phase == "final_prepare":

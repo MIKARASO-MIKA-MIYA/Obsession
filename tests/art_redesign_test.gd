@@ -144,7 +144,8 @@ func _run() -> void:
 	Input.parse_input_event(sit)
 	await create_timer(0.55).timeout
 	await snapshot("05-desktop")
-	await press("BrowseOrders")
+	await open_browser_site()
+	await press("Orders")
 	await snapshot("06-orders")
 	await press("Order_mountains")
 	await press("AcceptOrder")
@@ -183,6 +184,7 @@ func _run() -> void:
 	await approach("artist_computer")
 	await action("interact")
 	await create_timer(0.55).timeout
+	await open_browser_site()
 	await press("Orders")
 	await press("Order_mountains")
 	await press("SubmitOrder")
