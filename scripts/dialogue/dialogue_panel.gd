@@ -46,7 +46,7 @@ func _ready() -> void:
 	_mode_title = MenuStyle.label("", 24, UiStyle.PAPER, true)
 	_mode_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	history_row.add_child(_mode_title)
-	_history_button = UiStyle.quiet_button("История", 15)
+	_history_button = UiStyle.quiet_button(StoryContent.text("История"), 15)
 	_history_button.name = "DialogueHistory"
 	_history_button.pressed.connect(_toggle_history)
 	history_row.add_child(_history_button)
@@ -114,12 +114,12 @@ func _show_node(id: String) -> void:
 func _render() -> void:
 	GameState.apply_events(current.get("events", []))
 	speaker.text = str(current.get("speaker", ""))
-	portrait.visible = speaker.text == "Герой"
+	portrait.visible = speaker.text == StoryContent.text("Герой")
 	if current.get("kind", "speech") == "thought":
-		_mode_title.text = "Мысли"
+		_mode_title.text = StoryContent.text("Мысли")
 		speaker.add_theme_color_override("font_color", UiStyle.AMBER)
 	else:
-		_mode_title.text = "Разговор"
+		_mode_title.text = StoryContent.text("Разговор")
 		speaker.add_theme_color_override("font_color", UiStyle.TEAL)
 	line_label.text = str(current.get("text", ""))
 	if current.get("show_chapter_goal", false):
@@ -147,7 +147,7 @@ func _render() -> void:
 		actions.add_child(button)
 	if actions.get_child_count() == 0:
 		var has_next := not str(current.get("next", "")).is_empty()
-		advance_button = UiStyle.quiet_button("Далее  E / Enter" if has_next else "Закрыть  E / Enter", 16)
+		advance_button = UiStyle.quiet_button(StoryContent.text("Далее  E / Enter") if has_next else StoryContent.text("Закрыть  E / Enter"), 16)
 		advance_button.pressed.connect(advance)
 		actions.add_child(advance_button)
 	else:
@@ -217,7 +217,7 @@ func _toggle_history() -> void:
 
 func _refresh_history() -> void:
 	var has_history := _transcript.size() > 1
-	_history_button.text = "Скрыть историю" if has_history and _history_open else "История"
+	_history_button.text = StoryContent.text("Скрыть историю") if has_history and _history_open else StoryContent.text("История")
 	_history_button.disabled = not has_history
 	_log.visible = has_history and _history_open
 	_sheet.reset_size()

@@ -32,7 +32,7 @@ var game_cash := 0
 var work: Dictionary = {}
 var artist_orders: Dictionary = {}
 var _artist_dialogues: Array[String] = []
-var settings := {"fullscreen": false, "reduced_motion": false, "dialogue_speed": 40, "volume": 0.8, "music_volume": 0.8, "effects_volume": 1.0, "show_controls": true}
+var settings := {"language": "ru", "fullscreen": false, "reduced_motion": false, "dialogue_speed": 40, "volume": 0.8, "music_volume": 0.8, "effects_volume": 1.0, "show_controls": true}
 const ARRIVAL_MINUTES := 17.0 * 60.0 + 35.0
 var apartment_minutes := ARRIVAL_MINUTES
 var storage_directory := "user://"
@@ -44,6 +44,7 @@ func _ready() -> void:
 	if not test_directory.is_empty():
 		storage_directory = test_directory
 	WalletAdapter.receipt_confirmed.connect(_on_work_receipt)
+	StoryContent.register_english()
 	load_settings()
 	_apply_volume()
 	for entry in [["move_left", KEY_LEFT], ["move_right", KEY_RIGHT]]:
@@ -138,9 +139,9 @@ func has_approved_artwork() -> bool:
 
 func chapter_goal() -> String:
 	if has_approved_artwork():
-		return "Прихожая · завершить главу у входной двери"
+		return StoryContent.text("Прихожая · завершить главу у входной двери")
 	var hint := active_artist_hint()
-	return hint if not hint.is_empty() else "Кабинет · найти заказ в Obsidian Arts"
+	return hint if not hint.is_empty() else StoryContent.text("Кабинет · найти заказ в Obsidian Arts")
 
 
 func progress() -> int:
@@ -277,6 +278,8 @@ func _read_work(value: Variant) -> Dictionary:
 func load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(_storage_path(SETTINGS_NAME)) == OK:
+		var locale: Variant = config.get_value("general", "language", "ru")
+		settings.language = locale if locale in ["ru", "en"] else "ru"
 		settings.fullscreen = bool(config.get_value("display", "fullscreen", false))
 		settings.reduced_motion = bool(config.get_value("accessibility", "reduced_motion", false))
 		settings.dialogue_speed = clampi(int(config.get_value("accessibility", "dialogue_speed", 40)), 0, 90)
@@ -284,11 +287,16 @@ func load_settings() -> void:
 		settings.music_volume = clampf(float(config.get_value("audio", "music_volume", 0.8)), 0.0, 1.0)
 		settings.effects_volume = clampf(float(config.get_value("audio", "effects_volume", 1.0)), 0.0, 1.0)
 		settings.volume = clampf(float(config.get_value("audio", "volume", 0.8)), 0.0, 1.0)
+	TranslationServer.set_locale(settings.language)
 
 
 func update_setting(key: String, value: Variant) -> void:
 	if not settings.has(key):
 		return
+	if key == "language":
+		if value not in ["ru", "en"] or value == settings.language:
+			return
+		TranslationServer.set_locale(value)
 	settings[key] = value
 	if key == "fullscreen":
 		apply_display_settings()
@@ -296,6 +304,7 @@ func update_setting(key: String, value: Variant) -> void:
 		_apply_volume()
 	if _ensure_storage():
 		var config := ConfigFile.new()
+		config.set_value("general", "language", settings.language)
 		config.set_value("display", "fullscreen", settings.fullscreen)
 		config.set_value("accessibility", "reduced_motion", settings.reduced_motion)
 		config.set_value("accessibility", "dialogue_speed", settings.dialogue_speed)
@@ -676,12 +685,12 @@ func active_artist_hint() -> String:
 			if artist_order(id).status != phase:
 				continue
 			match phase:
-				"DRAWING", "ACCEPTED": return "К мольберту · " + ArtistCatalog.ORDERS[id].title
-				"FAILED": return "К мольберту · повторить попытку"
-				"COMPLETED": return "К компьютеру · сдать иллюстрацию"
-				"SUBMITTED": return "К компьютеру · прочитать ответ"
-				"APPROVED": return "К компьютеру · создать запрос выплаты"
-				"PAYMENT_PENDING": return "Телефон [P] · проверить оплату"
+				"DRAWING", "ACCEPTED": return StoryContent.text("К мольберту · ") + StoryContent.text(ArtistCatalog.ORDERS[id].title)
+				"FAILED": return StoryContent.text("К мольберту · повторить попытку")
+				"COMPLETED": return StoryContent.text("К компьютеру · сдать иллюстрацию")
+				"SUBMITTED": return StoryContent.text("К компьютеру · прочитать ответ")
+				"APPROVED": return StoryContent.text("К компьютеру · создать запрос выплаты")
+				"PAYMENT_PENDING": return StoryContent.text("Телефон [P] · проверить оплату")
 	return ""
 
 

@@ -44,10 +44,10 @@ func _ready() -> void:
 	UiStyle.full_rect(shell_margin)
 	var header := UiStyle.hbox(14)
 	shell.add_child(header)
-	var header_title := MenuStyle.label("Мастерская · мольберт", 27, MenuStyle.PAPER, true)
+	var header_title := MenuStyle.label(StoryContent.text("Мастерская · мольберт"), 27, MenuStyle.PAPER, true)
 	header_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	header.add_child(header_title)
-	var close := UiStyle.quiet_button("Выйти  Esc", 16)
+	var close := UiStyle.quiet_button(StoryContent.text("Выйти  Esc"), 16)
 	close.name = "ExitDesktop"
 	close.pressed.connect(close_desktop)
 	header.add_child(close)
@@ -183,17 +183,17 @@ func _open_order(id: String) -> void:
 
 
 func _draw_easel() -> void:
-	_text(body, "Мольберт", 30)
+	_text(body, StoryContent.text("Мольберт"), 30)
 	var found := false
 	for id in Catalog.ORDERS:
 		var order := GameState.artist_order(id)
 		if order.status not in ["ACCEPTED", "DRAWING", "FAILED"]:
 			continue
 		found = true
-		var label: String = {"ACCEPTED": "Начать работу", "DRAWING": "Продолжить", "FAILED": "Время вышло · повторить"}[order.status]
-		_button(body, "Paint_" + id, label + " · " + Catalog.ORDERS[id].title, _paint.bind(id, order.status))
+		var label: String = {"ACCEPTED": StoryContent.text("Начать работу"), "DRAWING": StoryContent.text("Продолжить"), "FAILED": StoryContent.text("Время вышло · повторить")}[order.status]
+		_button(body, "Paint_" + id, label + " · " + StoryContent.text(Catalog.ORDERS[id].title), _paint.bind(id, order.status))
 	if not found:
-		_text(body, "Возьмите бриф на компьютере. Готовую работу можно отправить там же.")
+		_text(body, StoryContent.text("Возьмите бриф на компьютере. Готовую работу можно отправить там же."))
 
 
 func _paint(id: String, status: String) -> void:
@@ -207,7 +207,7 @@ func _paint(id: String, status: String) -> void:
 
 
 func _draw_portfolio() -> void:
-	_text(body, "Портфолио · готовые работы", 25)
+	_text(body, StoryContent.text("Портфолио · готовые работы"), 25)
 	var row := UiStyle.hbox(12)
 	body.add_child(row)
 	for id in Catalog.ORDERS:
@@ -220,10 +220,10 @@ func _draw_portfolio() -> void:
 		image.custom_minimum_size.y = 176
 		image.configure(id, {}, true)
 		entry.add_child(image)
-		_text(entry, Catalog.LABELS[GameState.artist_order(id).status], 15)
-		_button(entry, "Portfolio_" + id, Catalog.ORDERS[id].title, _open_order.bind(id))
+		_text(entry, StoryContent.text(Catalog.LABELS[GameState.artist_order(id).status]), 15)
+		_button(entry, "Portfolio_" + id, StoryContent.text(Catalog.ORDERS[id].title), _open_order.bind(id))
 	if row.get_child_count() == 0:
-		_text(body, "Завершённые иллюстрации появятся здесь.")
+		_text(body, StoryContent.text("Завершённые иллюстрации появятся здесь."))
 
 
 func _draw_detail() -> void:
@@ -231,19 +231,19 @@ func _draw_detail() -> void:
 	if order.status not in Catalog.FINISHED:
 		_navigate("portfolio")
 		return
-	_text(body, Catalog.ORDERS[active].title, 27)
+	_text(body, StoryContent.text(Catalog.ORDERS[active].title), 27)
 	var artwork := ArtCanvas.new()
 	artwork.name = "CompletedArtwork"
 	artwork.custom_minimum_size.y = 195
 	artwork.size_flags_vertical = SIZE_EXPAND_FILL
 	artwork.configure(active, {}, true)
 	body.add_child(artwork)
-	_button(body, "EaselPortfolioBack", "← Портфолио", _navigate.bind("portfolio"))
+	_button(body, "EaselPortfolioBack", StoryContent.text("← Портфолио"), _navigate.bind("portfolio"))
 
 
 func _change(target: String) -> void:
 	if not GameState.artist_transition(active, target):
-		note = "Не удалось сохранить изменение. Повторите."
+		note = StoryContent.text("Не удалось сохранить изменение. Повторите.")
 		_render()
 	else:
 		_navigate("editor")
@@ -254,7 +254,7 @@ func _draw_editor() -> void:
 	var spec: Dictionary = Catalog.ORDERS[active]
 	var heading := UiStyle.hbox(14)
 	body.add_child(heading)
-	var title := MenuStyle.label(spec.title, 32, UiStyle.PAPER, true)
+	var title := MenuStyle.label(StoryContent.text(spec.title), 32, UiStyle.PAPER, true)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	heading.add_child(title)
 	timer_label = UiStyle.label("", 18, UiStyle.PAPER)
@@ -283,35 +283,35 @@ func _draw_editor() -> void:
 	var notes := UiStyle.vbox(9)
 	notes.size_flags_horizontal = SIZE_EXPAND_FILL
 	notes_scroll.add_child(notes)
-	notes.add_child(UiStyle.label("Бриф", 23, UiStyle.AMBER))
-	_text(notes, spec.brief, 18)
+	notes.add_child(UiStyle.label(StoryContent.text("Бриф"), 23, UiStyle.AMBER))
+	_text(notes, StoryContent.text(spec.brief), 18)
 	notes.add_child(MenuStyle.rule())
 	var brush := UiStyle.hbox(12)
 	notes.add_child(brush)
-	brush.add_child(UiStyle.label("Кисть", 21, UiStyle.PAPER))
+	brush.add_child(UiStyle.label(StoryContent.text("Кисть"), 21, UiStyle.PAPER))
 	pigment_swatch = ColorRect.new()
 	pigment_swatch.custom_minimum_size = Vector2(26, 14)
 	pigment_swatch.size_flags_vertical = SIZE_SHRINK_CENTER
 	pigment_swatch.mouse_filter = MOUSE_FILTER_IGNORE
-	pigment_swatch.tooltip_text = "Цвет текущего мазка"
+	pigment_swatch.tooltip_text = StoryContent.text("Цвет текущего мазка")
 	brush.add_child(pigment_swatch)
-	var instructions := UiStyle.wrapped_label("Удерживайте ЛКМ и ведите кисть к светлому кольцу. Между группами отпускайте кнопку.", 16)
+	var instructions := UiStyle.wrapped_label(StoryContent.text("Удерживайте ЛКМ и ведите кисть к светлому кольцу. Между группами отпускайте кнопку."), 16)
 	instructions.visible = int(order.group) == 0
 	notes.add_child(instructions)
 	editor.checkpoint.connect(func(group: int, _point: int, _seconds: float, _started: bool):
 		instructions.visible = group == 0)
-	var feedback := UiStyle.wrapped_label("Esc — вернуться к мольберту.", 16, UiStyle.MUTED)
+	var feedback := UiStyle.wrapped_label(StoryContent.text("Esc — вернуться к мольберту."), 16, UiStyle.MUTED)
 	feedback.custom_minimum_size.y = 42
 	notes.add_child(feedback)
 	editor.brush_feedback.connect(func(off_route: bool):
-		feedback.text = "Вернитесь к последней точке контура." if off_route else "Esc — вернуться к мольберту."
+		feedback.text = StoryContent.text("Вернитесь к последней точке контура.") if off_route else StoryContent.text("Esc — вернуться к мольберту.")
 		feedback.add_theme_color_override("font_color", UiStyle.AMBER if off_route else UiStyle.MUTED))
 	if not easel_thought.is_empty():
 		notes_column.add_child(MenuStyle.rule())
 		var thought := UiStyle.vbox(4)
 		thought.name = "EaselThought"
 		notes_column.add_child(thought)
-		thought.add_child(MenuStyle.label("Мысли", 18, UiStyle.AMBER, true))
+		thought.add_child(MenuStyle.label(StoryContent.text("Мысли"), 18, UiStyle.AMBER, true))
 		thought.add_child(UiStyle.wrapped_label(easel_thought, 15, UiStyle.PAPER))
 		var portrait := TextureRect.new()
 		portrait.name = "EaselPortrait"
@@ -333,8 +333,8 @@ func _clock(seconds: float, started: bool) -> void:
 	var pigments: Array = ArtCanvas.PALETTES[active]
 	pigment_swatch.color = Color(pigments[mini(editor.group, pigments.size() - 1)])
 	var limit: int = Catalog.ORDERS[active].seconds
-	var time := "без таймера" if limit == 0 else "%d с%s" % [ceili(seconds), "" if started else " · до первого мазка"]
-	timer_label.text = "%d%% · Группы %d / %d · %s" % [editor.percent(), editor.group, Catalog.PATHS[active].size(), time]
+	var time := StoryContent.text("без таймера") if limit == 0 else StoryContent.text("%d с%s") % [ceili(seconds), "" if started else StoryContent.text(" · до первого мазка")]
+	timer_label.text = StoryContent.text("%d%% · Группы %d / %d · %s") % [editor.percent(), editor.group, Catalog.PATHS[active].size(), time]
 	timer_label.add_theme_color_override("font_color", UiStyle.AMBER if limit > 0 and seconds <= 10 else UiStyle.PAPER)
 
 
@@ -342,7 +342,7 @@ func _checkpoint(group: int, point: int, seconds: float, started: bool) -> void:
 	if GameState.artist_order(active).status != "DRAWING":
 		return
 	if not GameState.artist_checkpoint(active, group, point, seconds, started):
-		note = "Не удалось сохранить рисунок."
+		note = StoryContent.text("Не удалось сохранить рисунок.")
 		_show_result.call_deferred(active)
 		return
 	_clock(seconds, started)

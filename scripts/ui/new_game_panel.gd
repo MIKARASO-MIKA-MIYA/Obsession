@@ -18,17 +18,17 @@ func _ready() -> void:
 	center.add_child(panel)
 	var content := UiStyle.vbox(18)
 	panel.add_child(content)
-	content.add_child(MenuStyle.heading("НОВАЯ ИГРА"))
+	content.add_child(MenuStyle.heading(StoryContent.text("НОВАЯ ИГРА")))
 	content.add_child(MenuStyle.rule())
-	content.add_child(UiStyle.wrapped_label("Начать заново? Текущее сохранение будет заменено.", 20, MenuStyle.PAPER))
+	content.add_child(UiStyle.wrapped_label(StoryContent.text("Начать заново? Текущее сохранение будет заменено."), 20, MenuStyle.PAPER))
 	var actions := UiStyle.hbox(12)
 	content.add_child(actions)
-	cancel_button = MenuStyle.button("Отмена")
+	cancel_button = MenuStyle.button(StoryContent.text("Отмена"))
 	cancel_button.name = "CancelButton"
 	cancel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cancel_button.pressed.connect(func(): canceled.emit())
 	actions.add_child(cancel_button)
-	var confirm_button := MenuStyle.button("Начать заново", true)
+	var confirm_button := MenuStyle.button(StoryContent.text("Начать заново"), true)
 	confirm_button.name = "ConfirmButton"
 	confirm_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	confirm_button.pressed.connect(func(): confirmed.emit())

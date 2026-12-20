@@ -21,18 +21,18 @@ func _ready() -> void:
 	center.add_child(panel)
 	var box := UiStyle.vbox(16)
 	panel.add_child(UiStyle.margin(box))
-	box.add_child(UiStyle.label("Эпизод завершён", 32))
+	box.add_child(UiStyle.label(StoryContent.text("Эпизод завершён"), 32))
 	ending = UiStyle.wrapped_label("", 22)
 	box.add_child(ending)
 	work_summary = UiStyle.wrapped_label("", 16, UiStyle.TEAL)
 	box.add_child(work_summary)
 	resume_note = UiStyle.wrapped_label("", 15)
 	box.add_child(resume_note)
-	resume_artist = UiStyle.button("Вернуться к заказу")
+	resume_artist = UiStyle.button(StoryContent.text("Вернуться к заказу"))
 	resume_artist.name = "EpisodeResumeArtist"
 	resume_artist.pressed.connect(func(): resume_artist_requested.emit())
 	box.add_child(resume_artist)
-	var menu := UiStyle.button("В главное меню", true)
+	var menu := UiStyle.button(StoryContent.text("В главное меню"), true)
 	menu.name = "EpisodeMenuButton"
 	menu.pressed.connect(func(): menu_requested.emit())
 	box.add_child(menu)
@@ -48,13 +48,13 @@ func show_episode(hint: String) -> void:
 		if order.status == "PAID":
 			paid += 1
 	if paid > 0:
-		ending.text = "Тестовая выплата подтверждена. Вчера я думал, что всё закончилось, а сегодня снова рисовал, и мою работу приняли. Надо только помнить, зачем я вообще взялся за кисть."
+		ending.text = StoryContent.text("Тестовая выплата подтверждена. Вчера я думал, что всё закончилось, а сегодня снова рисовал, и мою работу приняли. Надо только помнить, зачем я вообще взялся за кисть.")
 	elif approved > 0:
-		ending.text = "Работу приняли. Оплата ещё не подтверждена, но я хотя бы знаю, что могу начать заново. Завтра снова придётся думать об аренде. Надеюсь, останется время рисовать и для себя."
+		ending.text = StoryContent.text("Работу приняли. Оплата ещё не подтверждена, но я хотя бы знаю, что могу начать заново. Завтра снова придётся думать об аренде. Надеюсь, останется время рисовать и для себя.")
 	else:
-		ending.text = "Сегодня работу так и не приняли. Счёт остался у двери, а в кабинете всё ещё горит экран. Может, завтра получится лучше. Главное — не бросать кисть."
+		ending.text = StoryContent.text("Сегодня работу так и не приняли. Счёт остался у двери, а в кабинете всё ещё горит экран. Может, завтра получится лучше. Главное — не бросать кисть.")
 	work_summary.visible = not GameState.artist_orders.is_empty()
-	work_summary.text = "Мастерская · принято работ %d · подтверждено выплат %d\nTAZ предназначены для Testnet. Аренда остаётся отдельным вопросом." % [approved, paid]
+	work_summary.text = StoryContent.text("Мастерская · принято работ %d · подтверждено выплат %d\nTAZ предназначены для Testnet. Аренда остаётся отдельным вопросом.") % [approved, paid]
 	resume_note.text = hint
 	resume_note.visible = not hint.is_empty()
 	resume_artist.visible = not hint.is_empty()
@@ -62,5 +62,5 @@ func show_episode(hint: String) -> void:
 
 
 func show_save_error() -> void:
-	resume_note.text = "Ход игры не сохранён. Повторите или вернитесь в меню."
+	resume_note.text = StoryContent.text("Ход игры не сохранён. Повторите или вернитесь в меню.")
 	resume_note.show()

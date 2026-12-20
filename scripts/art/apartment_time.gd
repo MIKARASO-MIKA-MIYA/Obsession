@@ -19,10 +19,10 @@ const LIGHTS := [
 static func label(minutes: float) -> String:
 	var hour := floori(fposmod(minutes, MINUTES_PER_DAY) / 60.0)
 	if hour < 5 or hour >= 21:
-		return "Ночь"
+		return StoryContent.text("Ночь")
 	if hour < 11:
-		return "Утро"
-	return "День" if hour < 17 else "Вечер"
+		return StoryContent.text("Утро")
+	return StoryContent.text("День") if hour < 17 else StoryContent.text("Вечер")
 
 
 static func light_at(minutes: float) -> Vector4:

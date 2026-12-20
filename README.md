@@ -18,7 +18,7 @@ The submission builds on the repository’s earlier prototype and RC2. Codex ass
 ## 2. Project Description
 
 - **Problem.** It can be hard to tell what a digital payment reveals to the recipient, the sender, and a public observer. Obsession illustrates those differences through an artist’s commission and payout.
-- **Audience.** Russian-speaking narrative game players and people exploring Zcash payment privacy for the first time.
+- **Audience.** Narrative game players and people exploring Zcash payment privacy for the first time. The full first chapter is available in English and Russian.
 - **How it works.** After losing his job, an artist returns to freelance illustration. In the first chapter, the player explores the apartment, accepts one of three commissions, traces brush paths at the easel, and submits the finished work. A simulated client approves the illustration. An optional Zcash Testnet payout connects the order to the phone’s Privacy Monitor.
 
 ## 3. Zcash Integration
@@ -47,14 +47,16 @@ For the offline demo, leave `ZCASH_RPC_COOKIE_FILE` and `ZCASH_RPC_PORT` unset a
 godot --path .
 ```
 
-1. Start **Новая игра**. Read the phone messages and inspect the rent notice in the hallway and the refrigerator in the kitchen.
-2. Approach the computer in the workroom and press **E**. Open the **Север** browser and choose **Obsidian Arts** → **Найти заказ** → **Подробнее** → **Принять заказ**.
+To switch to English, open **Настройки** (Settings) and select **English** under **Язык** (Language). The language is saved for future sessions and can also be changed from the pause menu.
+
+1. Start **New Game**. Read the phone messages and inspect the rent notice in the hallway and the refrigerator in the kitchen.
+2. Approach the computer in the studio and press **E**. Open the **Sever** browser and choose **Obsidian Arts** → **Find a commission** → **Details** → **Accept commission**.
 3. Close the computer with **Esc**, approach the easel, and press **E**. Hold the left mouse button and follow the highlighted stroke path.
 4. Return to the computer to submit the painting and read the client’s response. After the client approves the painting, approach the front door to end the chapter. You can finish while the wallet is offline. At the door you can also choose to end the chapter without an approved painting. The ending reflects whether an approved work has a confirmed payout.
 
 Use **A/D** or the arrow keys to move, **E** to interact, **Enter** to advance dialogue, **P** for the phone, **Q** for tasks, **M** for the map, and **Esc** to close an interface or skip the intro.
 
-To inspect public evidence offline, open the phone with **P**, select **Приватность** (Privacy), choose **Наблюдатель** (Observer), and select **Публичные данные Testnet** (Public Testnet Data). Compare the transparent transaction, which has public output addresses and values, with the Ironwood example, which has no public output addresses or values in the snapshot.
+To inspect public evidence offline, open the phone with **P**, select **Privacy**, choose **Observer**, and select **Public Testnet data**. Compare the transparent transaction, which has public output addresses and values, with the Ironwood example, which has no public output addresses or values in the snapshot.
 
 For the live path, connect a synced `zecd` Testnet wallet and keep its cookie outside the repository. After client approval, issue a payout request from the order page, share it with the operator, and check the receipt on the computer or phone. [Node and wallet setup](docs/reports/stage-01/SUMMARY.md)
 

@@ -24,10 +24,10 @@ func _ready() -> void:
 	panel.add_child(UiStyle.margin(content, 10))
 	var header := UiStyle.hbox(12)
 	content.add_child(header)
-	var title := MenuStyle.label("Карта города", 27, MenuStyle.PAPER, true)
+	var title := MenuStyle.label(StoryContent.text("Карта города"), 27, MenuStyle.PAPER, true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	var close := UiStyle.quiet_button("Закрыть  M", 14)
+	var close := UiStyle.quiet_button(StoryContent.text("Закрыть  M"), 14)
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func(): close_requested.emit())
 	header.add_child(close)
@@ -35,7 +35,7 @@ func _ready() -> void:
 	map_area.custom_minimum_size = MAP_SIZE
 	map_area.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	content.add_child(map_area)
-	map_status = UiStyle.label("Доступные места открываются по мере сюжета.", 14, UiStyle.MUTED)
+	map_status = UiStyle.label(StoryContent.text("Доступные места открываются по мере сюжета."), 14, UiStyle.MUTED)
 	content.add_child(map_status)
 	hide()
 
@@ -55,7 +55,7 @@ func open_map() -> void:
 		var id := str(point.id)
 		var available := GameState.location_available(id, bool(point.get("available", false)))
 		var current := id == GameState.location
-		var suffix := " · Вы здесь" if current else (" · Доступно" if available else " · Закрыто")
+		var suffix := StoryContent.text(" · Вы здесь") if current else (StoryContent.text(" · Доступно") if available else StoryContent.text(" · Закрыто"))
 		var button := UiStyle.quiet_button(str(point.name) + suffix, 14)
 		button.name = "Location_" + id
 		button.disabled = not available
@@ -76,7 +76,7 @@ func open_map() -> void:
 		button.size = button.get_combined_minimum_size()
 		var coordinates := Vector2(float(point.position[0]), float(point.position[1]))
 		button.position = coordinates * MAP_SIZE - button.size * 0.5
-	map_status.text = "Доступные места открываются по мере сюжета."
+	map_status.text = StoryContent.text("Доступные места открываются по мере сюжета.")
 	show()
 
 
@@ -86,6 +86,6 @@ func _select(point: Dictionary) -> void:
 		return
 	var path := str(point.get("scene", ""))
 	if path.is_empty() or not ResourceLoader.exists(path):
-		map_status.text = "Локация будет добавлена в следующей версии."
+		map_status.text = StoryContent.text("Локация будет добавлена в следующей версии.")
 		return
 	travel_requested.emit(str(point.id), path)

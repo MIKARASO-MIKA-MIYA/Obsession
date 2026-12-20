@@ -89,7 +89,7 @@ func _ready() -> void:
 	desktop = ArtistDesktop.new()
 	canvas.add_child(desktop)
 	desktop.closed.connect(_close_artist_screen)
-	desktop.artwork_completed.connect(_announce.bind("Иллюстрация готова · в портфолио"))
+	desktop.artwork_completed.connect(_announce.bind(StoryContent.text("Иллюстрация готова · в портфолио")))
 	desktop.world_occlusion_changed.connect(_set_desktop_world_occlusion)
 	city_map = CityMap.new()
 	city_map.name = "Map"
@@ -154,13 +154,13 @@ func _build_hud() -> void:
 	task_button = UiStyle.quiet_button("", 15)
 	task_button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	task_button.name = "TasksButton"
-	task_button.tooltip_text = "Задания"
+	task_button.tooltip_text = StoryContent.text("Задания")
 	task_button.pressed.connect(_toggle_tasks)
 	box.add_child(task_button)
 	artist_hint = UiStyle.wrapped_label("", 15, UiStyle.TEAL)
 	artist_hint.custom_minimum_size.x = 285
 	box.add_child(artist_hint)
-	recovery_hint = UiStyle.wrapped_label("Восстановлено резервное сохранение", 14, UiStyle.AMBER)
+	recovery_hint = UiStyle.wrapped_label(StoryContent.text("Восстановлено резервное сохранение"), 14, UiStyle.AMBER)
 	recovery_hint.visible = GameState.loaded_backup
 	box.add_child(recovery_hint)
 	if recovery_hint.visible:
@@ -189,16 +189,16 @@ func _build_hud() -> void:
 	clock_label = MenuStyle.label("", 31, UiStyle.PAPER, true)
 	clock_label.name = "TimeOfDay"
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	clock_label.tooltip_text = "Игровое время"
+	clock_label.tooltip_text = StoryContent.text("Игровое время")
 	clock_label.custom_minimum_size.x = 70
 	time_row.add_child(clock_label)
 	_update_clock()
 	clock_actions = UiStyle.hbox(4)
 	tray.add_child(clock_actions)
-	_add_hud_button(clock_actions, "P", "Телефон", PHONE_ICON, _show_phone)
-	_add_hud_button(clock_actions, "Q", "Задания", preload("res://scripts/ui/line_icons.gd").make("tasks"), _toggle_tasks)
-	_add_hud_button(clock_actions, "M", "Карта", MAP_ICON, _show_map)
-	_add_hud_button(clock_actions, "Esc", "Пауза", PAUSE_ICON, _show_pause)
+	_add_hud_button(clock_actions, "P", StoryContent.text("Телефон"), PHONE_ICON, _show_phone)
+	_add_hud_button(clock_actions, "Q", StoryContent.text("Задания"), preload("res://scripts/ui/line_icons.gd").make("tasks"), _toggle_tasks)
+	_add_hud_button(clock_actions, "M", StoryContent.text("Карта"), MAP_ICON, _show_map)
+	_add_hud_button(clock_actions, "Esc", StoryContent.text("Пауза"), PAUSE_ICON, _show_pause)
 	var bottom := PanelContainer.new()
 	bottom.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	controls_hint = bottom
@@ -210,14 +210,14 @@ func _build_hud() -> void:
 	bottom.offset_bottom = -14
 	var shortcuts := UiStyle.hbox(13)
 	bottom.add_child(shortcuts)
-	shortcuts.add_child(UiStyle.key_hint("A / D", "Движение"))
-	shortcuts.add_child(UiStyle.key_hint("E", "Взаимодействие"))
+	shortcuts.add_child(UiStyle.key_hint("A / D", StoryContent.text("Движение")))
+	shortcuts.add_child(UiStyle.key_hint("E", StoryContent.text("Взаимодействие")))
 	if GameState.controls_hint_pending:
 		GameState.controls_hint_pending = false
 		var arrival_shortcuts := UiStyle.hbox(13)
 		arrival_shortcuts.name = "ArrivalShortcuts"
 		shortcuts.add_child(arrival_shortcuts)
-		for entry in [["Q", "Задания"], ["P", "Телефон"], ["M", "Карта"], ["Esc", "Пауза"]]:
+		for entry in [["Q", StoryContent.text("Задания")], ["P", StoryContent.text("Телефон")], ["M", StoryContent.text("Карта")], ["Esc", StoryContent.text("Пауза")]]:
 			arrival_shortcuts.add_child(UiStyle.key_hint(entry[0], entry[1]))
 		arrival_shortcuts.visibility_changed.connect(bottom.reset_size)
 		get_tree().create_timer(14.0).timeout.connect(arrival_shortcuts.hide)
@@ -235,7 +235,7 @@ func _build_hud() -> void:
 	var choices := UiStyle.vbox(5)
 	interaction_pill.add_child(choices)
 	choices.add_child(hint)
-	portfolio_hint = UiStyle.key_hint("F", "Портфолио", 22)
+	portfolio_hint = UiStyle.key_hint("F", StoryContent.text("Портфолио"), 22)
 	choices.add_child(portfolio_hint)
 	for label in [room_label, artist_hint, period_label, clock_label]:
 		label.add_theme_color_override("font_shadow_color", Color(0.03, 0.04, 0.05, 0.95))
@@ -356,7 +356,7 @@ func _update_task() -> void:
 	var goal := GameState.active_artist_hint()
 	artist_hint.text = goal
 	artist_hint.visible = not goal.is_empty() and GameState.progress() < 2
-	task_button.text = "Осмотреть квартиру · %d/2" % GameState.progress()
+	task_button.text = StoryContent.text("Осмотреть квартиру · %d/2") % GameState.progress()
 	if GameState.progress() == 2:
 		task_button.text = GameState.chapter_goal()
 
@@ -416,7 +416,7 @@ func _update_clock() -> void:
 	if clock_label.text != label:
 		clock_label.text = label
 		var period := ApartmentTime.label(GameState.apartment_minutes)
-		var icon: String = {"Ночь": "☾", "Утро": "◐", "День": "☀", "Вечер": "◒"}[period]
+		var icon: String = {StoryContent.text("Ночь"): "☾", StoryContent.text("Утро"): "◐", StoryContent.text("День"): "☀", StoryContent.text("Вечер"): "◒"}[period]
 		period_label.text = icon + "  " + period
 
 

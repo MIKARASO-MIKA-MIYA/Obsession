@@ -55,7 +55,7 @@ godot_headless=(godot --headless --audio-driver Dummy)
 godot_display=(godot --audio-driver Dummy --resolution 1280x720)
 run import import "${godot_headless[@]}" --import || exit 1
 
-for test in smoke_test intro_test artist_state_test wallet_offline_test wallet_guard_test wallet_receipt_test final_recovery_test; do
+for test in smoke_test intro_test localization_test artist_state_test wallet_offline_test wallet_guard_test wallet_receipt_test final_recovery_test; do
     run "$test" "$test" "${godot_headless[@]}" -s "tests/$test.gd"
 done
 

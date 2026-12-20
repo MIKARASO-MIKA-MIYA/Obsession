@@ -43,7 +43,7 @@ func show_route(next_route: String) -> void:
 	var brand := Style.label("Obsidian Arts", 24, Style.INK)
 	brand.size_flags_horizontal = SIZE_EXPAND_FILL
 	top.add_child(brand)
-	top.add_child(Style.label("Кабинет художника", 14, Style.MUTED))
+	top.add_child(Style.label(StoryContent.text("Кабинет художника"), 14, Style.MUTED))
 	var layout := UiStyle.hbox(0)
 	layout.size_flags_vertical = SIZE_EXPAND_FILL
 	add_child(layout)
@@ -55,7 +55,7 @@ func show_route(next_route: String) -> void:
 	for section in SECTIONS:
 		var current: bool = route == section[2] or (route.begins_with("detail/") and section[2] == "orders") \
 			or (route.begins_with("art/") and section[2] == "portfolio") or (route.begins_with("message/") and section[2] == "messages")
-		var item := _button(sidebar, section[0], section[1], _go.bind(section[2]), current)
+		var item := _button(sidebar, section[0], StoryContent.text(section[1]), _go.bind(section[2]), current)
 		item.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if not current:
 			item.add_theme_stylebox_override("normal", Style.box(Color.TRANSPARENT, Color.TRANSPARENT, 5, 7))
@@ -80,7 +80,7 @@ func show_route(next_route: String) -> void:
 		"portfolio": _draw_portfolio()
 		"payments": _draw_payments()
 		"profile": _draw_profile()
-		_: _heading("Страница недоступна", "Выберите раздел в меню.")
+		_: _heading(StoryContent.text("Страница недоступна"), StoryContent.text("Выберите раздел в меню."))
 
 
 func _go(next_route: String) -> void:
@@ -115,30 +115,30 @@ func _card(parent: Control, fill: Color = Style.PAPER, border: Color = Style.LIN
 func _status(id: String) -> String:
 	var order := GameState.artist_order(id)
 	if order.get("payment_review", false):
-		return "Требуется проверка квитанции"
+		return StoryContent.text("Требуется проверка квитанции")
 	if order.status == "PAYMENT_PENDING":
 		var receipt := WalletAdapter.receipt_request(order.request_id)
 		if not str(receipt.get("txid", "")).is_empty():
-			return "Ожидает подтверждений" if not confirmations.has(id) else "%d / %d подтверждений при проверке" % [confirmations[id], receipt.min_confirmations]
-	return Catalog.LABELS[order.status]
+			return StoryContent.text("Ожидает подтверждений") if not confirmations.has(id) else StoryContent.text("%d / %d подтверждений при проверке") % [confirmations[id], receipt.min_confirmations]
+	return StoryContent.text(Catalog.LABELS[order.status])
 
 
 func _duration(id: String) -> String:
 	var seconds: int = Catalog.ORDERS[id].seconds
-	return "Без таймера" if seconds == 0 else "Срочный · %d с" % seconds
+	return StoryContent.text("Без таймера") if seconds == 0 else StoryContent.text("Срочный · %d с") % seconds
 
 
 func _draw_home() -> void:
-	_heading("Рабочий кабинет", "Заказы на иллюстрации от независимых клиентов.")
+	_heading(StoryContent.text("Рабочий кабинет"), StoryContent.text("Заказы на иллюстрации от независимых клиентов."))
 	var hero := _card(body, Color("e5edf8"), Color("c3d7ed"))
 	var row := UiStyle.hbox(18)
 	hero.add_child(row)
 	var left := UiStyle.vbox(10)
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(left)
-	left.add_child(Style.label("Новый заказ", 25, Style.INK, true))
-	left.add_child(Style.label("Выберите бриф, закончите иллюстрацию в мастерской и сдайте её заказчику.", 16, Style.MUTED, true))
-	_button(left, "FindOrders", "Найти заказ", _go.bind("orders"), true)
+	left.add_child(Style.label(StoryContent.text("Новый заказ"), 25, Style.INK, true))
+	left.add_child(Style.label(StoryContent.text("Выберите бриф, закончите иллюстрацию в мастерской и сдайте её заказчику."), 16, Style.MUTED, true))
+	_button(left, "FindOrders", StoryContent.text("Найти заказ"), _go.bind("orders"), true)
 	var preview := Style.picture("mountains", 144)
 	preview.custom_minimum_size.x = 200
 	row.add_child(preview)
@@ -152,7 +152,7 @@ func _draw_home() -> void:
 		if status == "PAID": paid += 1
 	var stats := UiStyle.hbox(9)
 	body.add_child(stats)
-	for entry in [["Мои заказы", accepted, "history"], ["Готовые работы", finished, "portfolio"], ["Выплаты", paid, "payments"]]:
+	for entry in [[StoryContent.text("Мои заказы"), accepted, "history"], [StoryContent.text("Готовые работы"), finished, "portfolio"], [StoryContent.text("Выплаты"), paid, "payments"]]:
 		var stat := _card(stats)
 		stat.add_child(Style.label(str(entry[1]), 31, Style.BLUE))
 		_button(stat, "Stat_" + entry[2], entry[0], _go.bind(entry[2]))
@@ -161,10 +161,10 @@ func _draw_home() -> void:
 func _draw_orders() -> void:
 	var heading := UiStyle.hbox(10)
 	body.add_child(heading)
-	var title := Style.label("Найти заказ", 27)
+	var title := Style.label(StoryContent.text("Найти заказ"), 27)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	heading.add_child(title)
-	heading.add_child(Style.label("3 предложения · Zcash Testnet", 14, Style.MUTED))
+	heading.add_child(Style.label(StoryContent.text("3 предложения · Zcash Testnet"), 14, Style.MUTED))
 	var grid := UiStyle.hbox(10)
 	body.add_child(grid)
 	for id in Catalog.ORDERS:
@@ -172,20 +172,20 @@ func _draw_orders() -> void:
 		var card := _card(grid, Style.PAPER, Color("cba46b") if spec.seconds > 0 else Style.LINE)
 		card.add_theme_constant_override("separation", 5)
 		card.add_child(Style.picture(id, 96))
-		card.add_child(Style.label(spec.title, 21, Style.INK, true))
-		card.add_child(Style.label(CLIENTS[id], 13, Style.MUTED, true))
+		card.add_child(Style.label(StoryContent.text(spec.title), 21, Style.INK, true))
+		card.add_child(Style.label(StoryContent.text(CLIENTS[id]), 13, Style.MUTED, true))
 		card.add_child(Style.label(Catalog.amount_text(id), 18, Style.BLUE, true))
-		card.add_child(Style.label(_duration(id) + " · " + spec.level, 14, Color("93601d") if spec.seconds > 0 else Style.MUTED, true))
-		card.add_child(Style.label(SUMMARIES[id], 14, Style.INK, true))
+		card.add_child(Style.label(_duration(id) + " · " + StoryContent.text(spec.level), 14, Color("93601d") if spec.seconds > 0 else Style.MUTED, true))
+		card.add_child(Style.label(StoryContent.text(SUMMARIES[id]), 14, Style.INK, true))
 		card.add_child(Style.label(_status(id), 14, Style.MUTED, true))
 		var space := Control.new()
 		space.size_flags_vertical = SIZE_EXPAND_FILL
 		card.add_child(space)
-		_button(card, "Order_" + id, "Подробнее", _go.bind("detail/" + id), true)
+		_button(card, "Order_" + id, StoryContent.text("Подробнее"), _go.bind("detail/" + id), true)
 
 
 func _draw_history() -> void:
-	_heading("Мои заказы", "Активные и завершённые работы")
+	_heading(StoryContent.text("Мои заказы"), StoryContent.text("Активные и завершённые работы"))
 	var found := false
 	for id in Catalog.ORDERS:
 		if GameState.artist_order(id).status == "AVAILABLE":
@@ -200,17 +200,17 @@ func _draw_history() -> void:
 		var details := UiStyle.vbox(5)
 		details.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(details)
-		details.add_child(Style.label(Catalog.ORDERS[id].title, 19, Style.INK, true))
+		details.add_child(Style.label(StoryContent.text(Catalog.ORDERS[id].title), 19, Style.INK, true))
 		details.add_child(Style.label(_status(id), 15, Style.MUTED, true))
-		_button(details, "History_" + id, "Открыть заказ", _go.bind("detail/" + id))
+		_button(details, "History_" + id, StoryContent.text("Открыть заказ"), _go.bind("detail/" + id))
 	if not found:
 		var empty := _card(body)
-		empty.add_child(Style.label("У вас пока нет заказов.", 17))
-		_button(empty, "BrowseEmpty", "Перейти к каталогу", _go.bind("orders"), true)
+		empty.add_child(Style.label(StoryContent.text("У вас пока нет заказов."), 17))
+		_button(empty, "BrowseEmpty", StoryContent.text("Перейти к каталогу"), _go.bind("orders"), true)
 
 
 func _draw_messages() -> void:
-	_heading("Переписки", "Ответы клиентов по отправленным иллюстрациям")
+	_heading(StoryContent.text("Переписки"), StoryContent.text("Ответы клиентов по отправленным иллюстрациям"))
 	var found := false
 	for id in Catalog.ORDERS:
 		var order := GameState.artist_order(id)
@@ -218,36 +218,36 @@ func _draw_messages() -> void:
 			continue
 		found = true
 		var card := _card(body)
-		card.add_child(Style.label(CLIENTS[id] + " · " + Catalog.ORDERS[id].title, 18, Style.INK, true))
-		card.add_child(Style.label("Заказчик прислал ответ." if order.status == "SUBMITTED" else "Иллюстрация подходит. Спасибо за работу.", 15, Style.MUTED, true))
-		_button(card, "Message_" + id, "Открыть переписку", _go.bind("message/" + id))
+		card.add_child(Style.label(StoryContent.text(CLIENTS[id]) + " · " + StoryContent.text(Catalog.ORDERS[id].title), 18, Style.INK, true))
+		card.add_child(Style.label(StoryContent.text("Заказчик прислал ответ.") if order.status == "SUBMITTED" else StoryContent.text("Иллюстрация подходит. Спасибо за работу."), 15, Style.MUTED, true))
+		_button(card, "Message_" + id, StoryContent.text("Открыть переписку"), _go.bind("message/" + id))
 	if not found:
-		body.add_child(Style.label("Сообщения появятся после сдачи первого заказа.", 16, Style.MUTED, true))
+		body.add_child(Style.label(StoryContent.text("Сообщения появятся после сдачи первого заказа."), 16, Style.MUTED, true))
 
 
 func _draw_conversation(id: String) -> void:
 	var order := GameState.artist_order(id)
-	_heading(CLIENTS[id], Catalog.ORDERS[id].title)
+	_heading(StoryContent.text(CLIENTS[id]), StoryContent.text(Catalog.ORDERS[id].title))
 	if order.status not in ["SUBMITTED", "APPROVED", "PAYMENT_PENDING", "PAID"]:
-		body.add_child(Style.label("Переписка станет доступна после сдачи работы.", 16, Style.MUTED, true))
+		body.add_child(Style.label(StoryContent.text("Переписка станет доступна после сдачи работы."), 16, Style.MUTED, true))
 		return
 	var outgoing := _card(body, Color("e5edf8"), Color("c3d7ed"))
-	outgoing.add_child(Style.label("Вы · Иллюстрация отправлена", 15, Style.BLUE))
+	outgoing.add_child(Style.label(StoryContent.text("Вы · Иллюстрация отправлена"), 15, Style.BLUE))
 	outgoing.add_child(Style.picture(id, 132))
 	var incoming := _card(body)
-	incoming.add_child(Style.label(CLIENTS[id], 17, Style.INK, true))
+	incoming.add_child(Style.label(StoryContent.text(CLIENTS[id]), 17, Style.INK, true))
 	if order.status == "SUBMITTED":
-		incoming.add_child(Style.label("Новое сообщение заказчика", 15, Style.MUTED))
-		_button(incoming, "ReadApproval", "Прочитать ответ", _transition_order.bind(id, "APPROVED"), true, true)
+		incoming.add_child(Style.label(StoryContent.text("Новое сообщение заказчика"), 15, Style.MUTED))
+		_button(incoming, "ReadApproval", StoryContent.text("Прочитать ответ"), _transition_order.bind(id, "APPROVED"), true, true)
 	else:
-		incoming.add_child(Style.label("Иллюстрация подходит. Перевод отправлю на тестовый адрес заказа.", 16, Style.INK, true))
+		incoming.add_child(Style.label(StoryContent.text("Иллюстрация подходит. Перевод отправлю на тестовый адрес заказа."), 16, Style.INK, true))
 	if notes.has(id):
 		incoming.add_child(Style.label(notes[id], 15, Style.BLUE, true))
-	_button(body, "ConversationOrder", "Открыть заказ", _go.bind("detail/" + id))
+	_button(body, "ConversationOrder", StoryContent.text("Открыть заказ"), _go.bind("detail/" + id))
 
 
 func _draw_portfolio() -> void:
-	_heading("Портфолио", "Завершённые иллюстрации")
+	_heading(StoryContent.text("Портфолио"), StoryContent.text("Завершённые иллюстрации"))
 	var row := UiStyle.hbox(11)
 	body.add_child(row)
 	for id in Catalog.ORDERS:
@@ -255,15 +255,15 @@ func _draw_portfolio() -> void:
 			continue
 		var card := _card(row)
 		card.add_child(Style.picture(id, 180))
-		card.add_child(Style.label(Catalog.ORDERS[id].title, 19, Style.INK, true))
+		card.add_child(Style.label(StoryContent.text(Catalog.ORDERS[id].title), 19, Style.INK, true))
 		card.add_child(Style.label(_status(id), 14, Style.MUTED, true))
-		_button(card, "Portfolio_" + id, "Увеличить", _go.bind("art/" + id))
+		_button(card, "Portfolio_" + id, StoryContent.text("Увеличить"), _go.bind("art/" + id))
 	if row.get_child_count() == 0:
-		body.add_child(Style.label("Первые готовые картины появятся здесь после рисования.", 16, Style.MUTED, true))
+		body.add_child(Style.label(StoryContent.text("Первые готовые картины появятся здесь после рисования."), 16, Style.MUTED, true))
 
 
 func _draw_payments() -> void:
-	_heading("История выплат", "Zcash Testnet · только тестовые средства")
+	_heading(StoryContent.text("История выплат"), StoryContent.text("Zcash Testnet · только тестовые средства"))
 	var found := false
 	for id in Catalog.ORDERS:
 		var state := GameState.artist_order(id)
@@ -271,29 +271,29 @@ func _draw_payments() -> void:
 			continue
 		found = true
 		var card := _card(body)
-		card.add_child(Style.label(Catalog.ORDERS[id].title, 19))
+		card.add_child(Style.label(StoryContent.text(Catalog.ORDERS[id].title), 19))
 		card.add_child(Style.label(Catalog.amount_text(id) + " · " + _status(id), 16, Style.BLUE, true))
-		_button(card, "Payout_" + id, "Подробнее о выплате", _go.bind("detail/" + id))
+		_button(card, "Payout_" + id, StoryContent.text("Подробнее о выплате"), _go.bind("detail/" + id))
 	if not found:
-		body.add_child(Style.label("Выплата доступна после приёмки работы.", 16, Style.MUTED, true))
+		body.add_child(Style.label(StoryContent.text("Выплата доступна после приёмки работы."), 16, Style.MUTED, true))
 	_draw_connection(body)
 
 
 func _draw_profile() -> void:
-	_heading("Профиль художника")
+	_heading(StoryContent.text("Профиль художника"))
 	var profile := _card(body)
-	profile.add_child(Style.label("Независимый иллюстратор", 23))
-	profile.add_child(Style.label("Обложки, пейзажи, атмосферные композиции", 16, Style.MUTED, true))
-	_button(profile, "ProfilePortfolio", "Посмотреть мои работы", _go.bind("portfolio"), true)
+	profile.add_child(Style.label(StoryContent.text("Независимый иллюстратор"), 23))
+	profile.add_child(Style.label(StoryContent.text("Обложки, пейзажи, атмосферные композиции"), 16, Style.MUTED, true))
+	_button(profile, "ProfilePortfolio", StoryContent.text("Посмотреть мои работы"), _go.bind("portfolio"), true)
 
 
 func _draw_detail(id: String) -> void:
 	var order := GameState.artist_order(id)
 	var spec: Dictionary = Catalog.ORDERS[id]
 	if route.begins_with("art/") and order.status not in Catalog.FINISHED:
-		_heading("Работа ещё не завершена")
+		_heading(StoryContent.text("Работа ещё не завершена"))
 		return
-	_heading(spec.title, CLIENTS[id] + " · " + _status(id))
+	_heading(StoryContent.text(spec.title), StoryContent.text(CLIENTS[id]) + " · " + _status(id))
 	var details := _card(body)
 	var image := Style.picture(id, 250 if route.begins_with("art/") else 190)
 	image.name = "CompletedArtwork" if order.status in Catalog.FINISHED else "OrderArtwork"
@@ -304,26 +304,26 @@ func _draw_detail(id: String) -> void:
 	price.size_flags_horizontal = SIZE_EXPAND_FILL
 	terms.add_child(price)
 	terms.add_child(Style.label(_duration(id), 15, Style.MUTED))
-	details.add_child(Style.label("Бриф · " + spec.level + " сложность", 16, Style.MUTED, true))
-	details.add_child(Style.label(spec.brief, 16, Style.INK, true))
-	details.add_child(Style.label("Оплата: защищённый платёж Zcash Testnet после приёмки.", 14, Style.MUTED, true))
+	details.add_child(Style.label(StoryContent.text("Бриф · ") + StoryContent.text(spec.level) + StoryContent.text(" сложность"), 16, Style.MUTED, true))
+	details.add_child(Style.label(StoryContent.text(spec.brief), 16, Style.INK, true))
+	details.add_child(Style.label(StoryContent.text("Оплата: защищённый платёж Zcash Testnet после приёмки."), 14, Style.MUTED, true))
 	if notes.has(id):
 		details.add_child(Style.label(notes[id], 15, Style.BLUE, true))
 	match order.status:
 		"AVAILABLE":
-			_button(details, "AcceptOrder", "Принять заказ", _transition_order.bind(id, "ACCEPTED"), true, true)
+			_button(details, "AcceptOrder", StoryContent.text("Принять заказ"), _transition_order.bind(id, "ACCEPTED"), true, true)
 		"ACCEPTED", "FAILED":
-			details.add_child(Style.label("Заказ в работе. Закройте компьютер и подойдите к мольберту.", 16, Style.BLUE, true))
+			details.add_child(Style.label(StoryContent.text("Заказ в работе. Закройте компьютер и подойдите к мольберту."), 16, Style.BLUE, true))
 		"DRAWING":
-			details.add_child(Style.label("Прогресс сохранён. Продолжите у мольберта.", 16, Style.BLUE, true))
+			details.add_child(Style.label(StoryContent.text("Прогресс сохранён. Продолжите у мольберта."), 16, Style.BLUE, true))
 		"COMPLETED":
-			_button(details, "SubmitOrder", "Отправить иллюстрацию", _transition_order.bind(id, "SUBMITTED"), true, true)
+			_button(details, "SubmitOrder", StoryContent.text("Отправить иллюстрацию"), _transition_order.bind(id, "SUBMITTED"), true, true)
 		"SUBMITTED":
-			details.add_child(Style.label("Заказчик прислал ответ.", 16, Style.BLUE, true))
-			_button(details, "ReadApproval", "Прочитать ответ", _transition_order.bind(id, "APPROVED"), true, true)
+			details.add_child(Style.label(StoryContent.text("Заказчик прислал ответ."), 16, Style.BLUE, true))
+			_button(details, "ReadApproval", StoryContent.text("Прочитать ответ"), _transition_order.bind(id, "APPROVED"), true, true)
 		"APPROVED":
-			details.add_child(Style.label("«Иллюстрация подходит. Перевод отправлю на тестовый адрес заказа».", 16, Style.INK, true))
-			_button(details, "IssueArtistPayment", "Создать запрос Testnet", _issue.bind(id), true, true)
+			details.add_child(Style.label(StoryContent.text("«Иллюстрация подходит. Перевод отправлю на тестовый адрес заказа»."), 16, Style.INK, true))
+			_button(details, "IssueArtistPayment", StoryContent.text("Создать запрос Testnet"), _issue.bind(id), true, true)
 			_draw_connection(details)
 		"PAYMENT_PENDING", "PAID":
 			_draw_payment(details, id, order)
@@ -331,7 +331,7 @@ func _draw_detail(id: String) -> void:
 
 func _draw_connection(parent: Control) -> void:
 	var ready: bool = WalletAdapter.status in ["ready", "connected"]
-	var text: String = "Testnet подключена." if ready else "Для живой выплаты нужен локальный Testnet-кошелёк. " + WalletAdapter.detail
+	var text: String = StoryContent.text("Testnet подключена.") if ready else StoryContent.text("Для живой выплаты нужен локальный Testnet-кошелёк. ") + WalletAdapter.detail
 	parent.add_child(Style.label(text, 14, Style.MUTED, true))
 
 
@@ -339,27 +339,27 @@ func _draw_payment(parent: Control, id: String, order: Dictionary) -> void:
 	var receipt := WalletAdapter.receipt_request(order.request_id)
 	var needs_review: bool = order.get("payment_review", false)
 	if order.status == "PAID":
-		parent.add_child(Style.label("Оплачено · не менее %d подтверждений" % GameState.artist_receipt_threshold(order), 16, Color("367359"), true))
+		parent.add_child(Style.label(StoryContent.text("Оплачено · не менее %d подтверждений") % GameState.artist_receipt_threshold(order), 16, Color("367359"), true))
 		parent.add_child(Style.label("TXID · " + _short(str(order.txid)), 15, Style.MUTED, true))
-		_button(parent, "PcCopyTxid", "Копировать TXID", func(): DisplayServer.clipboard_set(str(order.txid)))
+		_button(parent, "PcCopyTxid", StoryContent.text("Копировать TXID"), func(): DisplayServer.clipboard_set(str(order.txid)))
 	elif needs_review:
-		parent.add_child(Style.label("Не удалось сверить прежнюю выплату. Новый запрос создавать нельзя.", 15, Style.MUTED, true))
-		_button(parent, "PcCheckPayment", "Проверить прежнюю выплату", _check_payment.bind(id, ""), true, true)
+		parent.add_child(Style.label(StoryContent.text("Не удалось сверить прежнюю выплату. Новый запрос создавать нельзя."), 15, Style.MUTED, true))
+		_button(parent, "PcCheckPayment", StoryContent.text("Проверить прежнюю выплату"), _check_payment.bind(id, ""), true, true)
 	elif receipt.has("address"):
-		parent.add_child(Style.label("Адрес запроса · " + _short(receipt.address), 15, Style.INK, true))
-		_button(parent, "PcCopyAddress", "Копировать адрес", func(): DisplayServer.clipboard_set(str(receipt.address)))
-		_button(parent, "PcCopyRequest", "Копировать заявку заказчику", func():
+		parent.add_child(Style.label(StoryContent.text("Адрес запроса · ") + _short(receipt.address), 15, Style.INK, true))
+		_button(parent, "PcCopyAddress", StoryContent.text("Копировать адрес"), func(): DisplayServer.clipboard_set(str(receipt.address)))
+		_button(parent, "PcCopyRequest", StoryContent.text("Копировать заявку заказчику"), func():
 			DisplayServer.clipboard_set(JSON.stringify({"request_id": order.request_id, "address": receipt.address, "amount_zat": receipt.amount_zat})))
-		var input := Style.input_field("TXID или оставить пустым для поиска по адресу")
+		var input := Style.input_field(StoryContent.text("TXID или оставить пустым для поиска по адресу"))
 		input.max_length = 64
 		input.text = str(receipt.get("txid", ""))
 		if not input.text.is_empty():
-			_button(parent, "PcCopyPendingTxid", "Копировать TXID", func(): DisplayServer.clipboard_set(str(receipt.txid)))
+			_button(parent, "PcCopyPendingTxid", StoryContent.text("Копировать TXID"), func(): DisplayServer.clipboard_set(str(receipt.txid)))
 		input.name = "PcPaymentTxid"
 		parent.add_child(input)
-		_button(parent, "PcCheckPayment", "Проверить выплату", func(): _check_payment(id, input.text.strip_edges()), true, true)
+		_button(parent, "PcCheckPayment", StoryContent.text("Проверить выплату"), func(): _check_payment(id, input.text.strip_edges()), true, true)
 	else:
-		parent.add_child(Style.label("Квитанция недоступна. Восстановите журнал поступлений перед проверкой.", 15, Style.MUTED, true))
+		parent.add_child(Style.label(StoryContent.text("Квитанция недоступна. Восстановите журнал поступлений перед проверкой."), 15, Style.MUTED, true))
 	_draw_connection(parent)
 
 
@@ -370,7 +370,7 @@ func _transition_order(id: String, target: String) -> void:
 		notes.erase(id)
 		Sound.play(self, "message", "UI", -20.0)
 	else:
-		notes[id] = "Не удалось сохранить изменение. Повторите."
+		notes[id] = StoryContent.text("Не удалось сохранить изменение. Повторите.")
 	show_route(route)
 
 
@@ -378,11 +378,11 @@ func _issue(id: String) -> void:
 	if busy:
 		return
 	busy = true
-	notes[id] = "Подключение к Testnet…"
+	notes[id] = StoryContent.text("Подключение к Testnet…")
 	show_route(route)
 	var result := await GameState.issue_artist_payment(id)
 	busy = false
-	notes[id] = "Запрос сохранён. Передайте заявку заказчику." if result.has("address") else "Запрос недоступен. " + WalletAdapter.detail
+	notes[id] = StoryContent.text("Запрос сохранён. Передайте заявку заказчику.") if result.has("address") else StoryContent.text("Запрос недоступен. ") + WalletAdapter.detail
 	if result.has("address"):
 		Sound.play(self, "message", "UI", -20.0)
 	show_route(route)
@@ -392,7 +392,7 @@ func _check_payment(id: String, txid: String) -> void:
 	if busy:
 		return
 	busy = true
-	notes[id] = "Проверяем поступление…"
+	notes[id] = StoryContent.text("Проверяем поступление…")
 	show_route(route)
 	var result := await GameState.check_artist_payment(id, txid)
 	busy = false
@@ -400,14 +400,14 @@ func _check_payment(id: String, txid: String) -> void:
 	if count >= 0:
 		confirmations[id] = count
 	if result.status == "confirmed" and GameState.artist_order(id).status == "PAID":
-		notes[id] = "Выплата подтверждена."
+		notes[id] = StoryContent.text("Выплата подтверждена.")
 	elif result.status == "pending":
-		notes[id] = "Ожидается поступление." if count < 0 else "Подтверждений: %d / %d" % [count, result.min_confirmations]
+		notes[id] = StoryContent.text("Ожидается поступление.") if count < 0 else StoryContent.text("Подтверждений: %d / %d") % [count, result.min_confirmations]
 	else:
-		var explanations := {"wrong_amount": "Сумма не совпадает с заказом.", "wrong_recipient": "Адрес не совпадает с запросом.",
-			"receipt_review": "Проверьте прежнюю квитанцию и журнал.", "ambiguous_history": "Найдено несколько поступлений. Укажите TXID.",
-			"invalid_query": "Требуется корректный TXID (64 символа).", "txid_already_used": "Этот перевод уже зачтён."}
-		notes[id] = explanations.get(result.get("reason"), "Проверка недоступна. " + WalletAdapter.detail)
+		var explanations := {"wrong_amount": StoryContent.text("Сумма не совпадает с заказом."), "wrong_recipient": StoryContent.text("Адрес не совпадает с запросом."),
+			"receipt_review": StoryContent.text("Проверьте прежнюю квитанцию и журнал."), "ambiguous_history": StoryContent.text("Найдено несколько поступлений. Укажите TXID."),
+			"invalid_query": StoryContent.text("Требуется корректный TXID (64 символа)."), "txid_already_used": StoryContent.text("Этот перевод уже зачтён.")}
+		notes[id] = explanations.get(result.get("reason"), StoryContent.text("Проверка недоступна. ") + WalletAdapter.detail)
 	show_route(route)
 
 

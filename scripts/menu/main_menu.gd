@@ -33,6 +33,7 @@ func _ready() -> void:
 	exit_button.pressed.connect(func(): get_tree().quit())
 	continue_button.disabled = not GameState.has_save()
 	for button in menu_buttons:
+		button.text = StoryContent.text(button.text)
 		button.focus_entered.connect(_select.bind(button))
 		button.mouse_entered.connect(_focus_hovered.bind(button))
 	settings_panel = SettingsPanel.new()

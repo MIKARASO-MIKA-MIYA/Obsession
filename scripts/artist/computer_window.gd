@@ -44,11 +44,11 @@ func setup(caption: String, icon_id: String, dimensions: Vector2) -> void:
 	title.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_child(title)
 	title_bar.gui_input.connect(_title_input)
-	var minimize := _window_button(row, "MinimizeWindow", "−", "Свернуть")
+	var minimize := _window_button(row, "MinimizeWindow", "−", StoryContent.text("Свернуть"))
 	minimize.pressed.connect(func(): minimize_requested.emit())
-	maximize_button = _window_button(row, "MaximizeWindow", "□", "Развернуть")
+	maximize_button = _window_button(row, "MaximizeWindow", "□", StoryContent.text("Развернуть"))
 	maximize_button.pressed.connect(toggle_maximized)
-	var close := _window_button(row, "CloseWindow", "×", "Закрыть окно")
+	var close := _window_button(row, "CloseWindow", "×", StoryContent.text("Закрыть окно"))
 	close.pressed.connect(func(): close_requested.emit())
 	content = UiStyle.vbox(0)
 	content.size_flags_vertical = SIZE_EXPAND_FILL
@@ -99,7 +99,7 @@ func toggle_maximized() -> void:
 		maximized = true
 	fit_bounds()
 	maximize_button.text = "▣" if maximized else "□"
-	maximize_button.tooltip_text = "Восстановить окно" if maximized else "Развернуть"
+	maximize_button.tooltip_text = StoryContent.text("Восстановить окно") if maximized else StoryContent.text("Развернуть")
 
 
 func fit_bounds() -> void:

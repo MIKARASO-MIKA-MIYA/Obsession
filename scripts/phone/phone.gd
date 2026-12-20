@@ -60,7 +60,7 @@ func _ready() -> void:
 	time_label = UiStyle.label("", 16, UiStyle.PAPER)
 	time_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status.add_child(time_label)
-	var close := UiStyle.quiet_button("Закрыть · P", 14)
+	var close := UiStyle.quiet_button(StoryContent.text("Закрыть · P"), 14)
 	close.pressed.connect(func(): close_requested.emit())
 	status.add_child(close)
 	content.add_child(MenuStyle.rule())
@@ -72,7 +72,7 @@ func _ready() -> void:
 	tiles.add_theme_constant_override("v_separation", 9)
 	content.add_child(tiles)
 	for entry in APPS:
-		var tile := UiStyle.quiet_button(entry[1], 14)
+		var tile := UiStyle.quiet_button(StoryContent.text(entry[1]), 14)
 		tile.name = "Tab_" + entry[0]
 		tile.custom_minimum_size = Vector2(0, 76)
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -101,7 +101,7 @@ func _ready() -> void:
 	body = UiStyle.vbox(8)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
-	home_button = UiStyle.quiet_button("⌂   Домой", 16)
+	home_button = UiStyle.quiet_button(StoryContent.text("⌂   Домой"), 16)
 	home_button.name = "PhoneHome"
 	home_button.pressed.connect(show_section.bind("home"))
 	content.add_child(home_button)
@@ -119,7 +119,7 @@ func _ready() -> void:
 func open_phone() -> void:
 	show()
 	Sound.play(self, "click")
-	tiles.get_node("Tab_messages").text = "Сообщения" if GameState.has_flag("phone_messages_read") else "Сообщения •"
+	tiles.get_node("Tab_messages").text = StoryContent.text("Сообщения") if GameState.has_flag("phone_messages_read") else StoryContent.text("Сообщения •")
 	show_section("home")
 	_process(0.0)
 	if _entrance:
@@ -154,17 +154,17 @@ func show_section(id: String, refresh_balance: bool = true) -> void:
 	refresh_button = null
 	tiles.visible = id == "home"
 	home_button.visible = not tiles.visible
-	app_title.text = "Приложения"
+	app_title.text = StoryContent.text("Приложения")
 	for entry in APPS:
 		if entry[0] == id:
-			app_title.text = entry[1]
+			app_title.text = StoryContent.text(entry[1])
 	match id:
 		"contacts":
 			for contact in phone_data.get("contacts", []):
 				_card(str(contact.name), str(contact.description))
 		"calls":
 			if phone_data.get("calls", []).is_empty():
-				_card("Нет звонков", "История появится по мере прохождения сюжета.")
+				_card(StoryContent.text("Нет звонков"), StoryContent.text("История появится по мере прохождения сюжета."))
 			else:
 				for call in phone_data.calls:
 					_card(str(call.get("name", "")), str(call.get("description", "")))
@@ -176,10 +176,10 @@ func show_section(id: String, refresh_balance: bool = true) -> void:
 			for message in phone_data.get("messages", []):
 				_card(str(message.sender) + "  ·  " + str(message.time), str(message.text))
 		"finance":
-			_card("Игровые средства", str(GameState.game_cash) + " условных единиц")
-			_wallet_card("Тестовый кошелёк")
+			_card(StoryContent.text("Игровые средства"), str(GameState.game_cash) + StoryContent.text(" условных единиц"))
+			_wallet_card(StoryContent.text("Тестовый кошелёк"))
 		"zcash":
-			_wallet_card("Доступный баланс · Zcash Testnet")
+			_wallet_card(StoryContent.text("Доступный баланс · Zcash Testnet"))
 			apps.render_wallet()
 		"work":
 			apps.render_work()
@@ -210,7 +210,7 @@ func _wallet_card(title: String) -> void:
 	status_label = UiStyle.wrapped_label("", 14, UiStyle.MUTED)
 	status_label.name = "WalletStatus"
 	stack.add_child(status_label)
-	refresh_button = UiStyle.quiet_button("Обновить", 14)
+	refresh_button = UiStyle.quiet_button(StoryContent.text("Обновить"), 14)
 	refresh_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	refresh_button.pressed.connect(WalletAdapter.refresh)
 	stack.add_child(refresh_button)
@@ -223,9 +223,9 @@ func _update_wallet() -> void:
 	balance_label.text = WalletAdapter.balance_text()
 	status_label.text = WalletAdapter.detail
 	if WalletAdapter.height >= 0:
-		status_label.text += "\nВысота блока: %d" % WalletAdapter.height
+		status_label.text += StoryContent.text("\nВысота блока: %d") % WalletAdapter.height
 	if not WalletAdapter.last_verified.is_empty():
-		status_label.text += "\nПроверено: " + WalletAdapter.last_verified.replace("T", " ")
+		status_label.text += StoryContent.text("\nПроверено: ") + WalletAdapter.last_verified.replace("T", " ")
 	refresh_button.disabled = WalletAdapter.busy
 
 

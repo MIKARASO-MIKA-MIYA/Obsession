@@ -31,17 +31,17 @@ func _ready() -> void:
 	var row := UiStyle.hbox(5)
 	navigation.add_child(row)
 	back = _button(row, "BrowserBack", "←", _go_history.bind(-1))
-	back.tooltip_text = "Назад"
+	back.tooltip_text = StoryContent.text("Назад")
 	forward = _button(row, "BrowserForward", "→", _go_history.bind(1))
-	forward.tooltip_text = "Вперёд"
+	forward.tooltip_text = StoryContent.text("Вперёд")
 	var refresh := _button(row, "BrowserRefresh", "↻", _render_page)
-	refresh.tooltip_text = "Обновить страницу"
-	address = Style.input_field("obsidian.local или поиск")
+	refresh.tooltip_text = StoryContent.text("Обновить страницу")
+	address = Style.input_field(StoryContent.text("obsidian.local или поиск"))
 	address.name = "BrowserAddress"
 	address.size_flags_horizontal = SIZE_EXPAND_FILL
 	address.text_submitted.connect(_submit_address)
 	row.add_child(address)
-	_button(row, "BrowserGo", "Перейти", func(): _submit_address(address.text))
+	_button(row, "BrowserGo", StoryContent.text("Перейти"), func(): _submit_address(address.text))
 	var page_background := Style.panel(Style.SURFACE, Style.LINE, 0, 0)
 	page_background.size_flags_vertical = SIZE_EXPAND_FILL
 	add_child(page_background)
@@ -127,13 +127,13 @@ func _render_tabs() -> void:
 		var tab := tabs[index]
 		var group := UiStyle.hbox(2)
 		tab_strip.add_child(group)
-		var text := "Новая вкладка" if tab.history[tab.index] == "start" else "Obsidian Arts" if str(tab.history[tab.index]).begins_with("obsidian/") else "Поиск"
+		var text := StoryContent.text("Новая вкладка") if tab.history[tab.index] == "start" else "Obsidian Arts" if str(tab.history[tab.index]).begins_with("obsidian/") else StoryContent.text("Поиск")
 		var button := _button(group, "BrowserTab_%d" % index, text, _select_tab.bind(index), index == selected)
 		button.custom_minimum_size.x = 112
 		var close := _button(group, "CloseTab_%d" % index, "×", _close_tab.bind(index))
-		close.tooltip_text = "Закрыть вкладку"
+		close.tooltip_text = StoryContent.text("Закрыть вкладку")
 	var add := _button(tab_strip, "NewTab", "+", _new_tab)
-	add.tooltip_text = "Новая вкладка"
+	add.tooltip_text = StoryContent.text("Новая вкладка")
 	add.disabled = tabs.size() >= MAX_TABS
 
 
@@ -150,7 +150,8 @@ func _submit_address(value: String) -> void:
 			navigate("obsidian/" + path)
 		else:
 			navigate("unavailable")
-	elif query.contains("заказ") or query.contains("рисов") or query.contains("freelance"):
+	elif query.contains("заказ") or query.contains("рисов") or query.contains("freelance") \
+			or query.contains("commission") or query.contains("draw"):
 		navigate("obsidian/orders")
 	else:
 		navigate("unavailable")
@@ -171,41 +172,41 @@ func _render_page() -> void:
 	if is_site:
 		var route := page.trim_prefix("obsidian/")
 		address.text = "obsidian.local/" + route
-		caption_changed.emit("Север · Obsidian Arts")
+		caption_changed.emit(StoryContent.text("Север · Obsidian Arts"))
 		site.show_route(route)
 		return
 	address.text = "sever.local/start" if page == "start" else "sever.local/search"
-	caption_changed.emit("Север · Новая вкладка" if page == "start" else "Север · Поиск")
+	caption_changed.emit(StoryContent.text("Север · Новая вкладка") if page == "start" else StoryContent.text("Север · Поиск"))
 	for child in start_body.get_children():
 		start_body.remove_child(child)
 		child.queue_free()
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 18
 	start_body.add_child(spacer)
-	var heading := Style.label("СЕВЕР", 43, Style.BLUE)
+	var heading := Style.label(StoryContent.text("СЕВЕР"), 43, Style.BLUE)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	start_body.add_child(heading)
-	var tagline := Style.label("Поиск по игровым сайтам", 16, Style.MUTED)
+	var tagline := Style.label(StoryContent.text("Поиск по игровым сайтам"), 16, Style.MUTED)
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	start_body.add_child(tagline)
-	var search := Style.input_field("Найти заказ или открыть сайт")
+	var search := Style.input_field(StoryContent.text("Найти заказ или открыть сайт"))
 	search.name = "BrowserSearch"
 	search.size_flags_horizontal = SIZE_EXPAND_FILL
 	search.text_submitted.connect(_submit_address)
 	start_body.add_child(search)
 	if page == "unavailable":
-		start_body.add_child(Style.label("Страница не найдена. Доступны только внутренние сайты игры.", 15, Style.MUTED, true))
+		start_body.add_child(Style.label(StoryContent.text("Страница не найдена. Доступны только внутренние сайты игры."), 15, Style.MUTED, true))
 	var shortcuts := Style.panel(Style.PAPER, Style.LINE, 10, 16)
 	start_body.add_child(shortcuts)
 	var column := UiStyle.vbox(9)
 	shortcuts.add_child(column)
-	column.add_child(Style.label("Быстрый доступ", 17))
+	column.add_child(Style.label(StoryContent.text("Быстрый доступ"), 17))
 	var open := _button(column, "SiteShortcut", "Obsidian Arts · obsidian.local", navigate.bind("obsidian/home"), true)
 	open.icon = Style.icon("site")
 	open.add_theme_constant_override("icon_max_width", 24)
-	column.add_child(Style.label("Последние посещения", 16, Style.MUTED))
+	column.add_child(Style.label(StoryContent.text("Последние посещения"), 16, Style.MUTED))
 	if recent.is_empty():
-		column.add_child(Style.label("Здесь появятся посещённые игровые страницы.", 14, Style.MUTED, true))
+		column.add_child(Style.label(StoryContent.text("Здесь появятся посещённые игровые страницы."), 14, Style.MUTED, true))
 	for index in recent.size():
 		var url: String = recent[index]
 		_button(column, "Recent_%d" % index, "obsidian.local/" + url.trim_prefix("obsidian/"), navigate.bind(url))

@@ -11,7 +11,10 @@ const BALANCE_TTL := 60.0
 const MAX_TIP_AGE := 3600
 
 var status := "unconfigured"
-var detail := "Укажите путь к локальному RPC cookie."
+var _detail := "Укажите путь к локальному RPC cookie."
+var detail: String:
+	get:
+		return StoryContent.text(_detail)
 var height := -1
 var balance_zat := -1
 var busy := false
@@ -80,7 +83,7 @@ func _connect_synced() -> bool:
 	_authorization = "Authorization: Basic " + Marshalls.utf8_to_base64(cookie)
 	cookie = ""
 	status = "connecting"
-	detail = "Проверяем локальный zecd…"
+	_detail = "Проверяем локальный zecd…"
 	state_changed.emit()
 	var response := await _rpc("getblockchaininfo")
 	if not response.ok:
@@ -144,7 +147,7 @@ func _finish(next_status: String, message: String) -> void:
 	if next_status not in ["ready", "connected"]:
 		_invalidate_balance()
 	status = next_status
-	detail = message
+	_detail = message
 	busy = false
 	_authorization = ""
 	state_changed.emit()
@@ -152,7 +155,7 @@ func _finish(next_status: String, message: String) -> void:
 
 func balance_text() -> String:
 	if status != "ready" or balance_zat < 0:
-		return "Недоступен"
+		return StoryContent.text("Недоступен")
 	return "%d.%08d TAZ" % [floori(float(balance_zat) / SCALE), balance_zat % SCALE]
 
 
