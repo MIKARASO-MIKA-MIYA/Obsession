@@ -1,18 +1,10 @@
 extends SceneTree
 
 const EXPECTED_LINES := [
-	"Знаете... Когда-то у меня было всё.",
-	"Деньги, дорогая квартира, уважение людей. Я мог позволить себе практически всё, чего хотел.",
-	"А ведь начинал я совершенно обычным человеком. Таким же, как и многие из вас.",
-	"Я помню, как считал каждую копейку. Как боялся остаться без крыши над головой. Как мечтал больше никогда не возвращаться к такой жизни.",
-	"И у меня получилось.",
-	"По крайней мере, тогда я так думал.",
-	"Мне потребовалось немало времени, чтобы подняться с самого дна.",
-	"Но хватило всего одного дня, чтобы снова там оказаться.",
-	"Забавно, не правда ли?",
-	"Впрочем... не будем забегать вперёд.",
-	"Позвольте рассказать вам, с чего всё началось.",
-	"И, пожалуйста... никогда не повторяйте мой путь."
+	"Раньше я рисовал каждый день. Потом всё время забирала работа.",
+	"Вчера мне сообщили, что я уволен.",
+	"Зарплаты хватит на аренду. А что будет потом, я пока не знаю.",
+	"Может, пора снова взять в руки кисть."
 ]
 
 var failures := 0
@@ -75,7 +67,7 @@ func _run() -> void:
 	state = root.get_node("GameState")
 	state.settings.reduced_motion = false
 	var intro := await _start_intro()
-	check(intro.lines == EXPECTED_LINES, "verbatim 12 text blocks")
+	check(intro.lines == EXPECTED_LINES, "verbatim artist prologue")
 	check(intro.get_node("Black").color == Color.BLACK, "pure black background")
 	var font: Font = intro.line_label.get_theme_font("font")
 	var has_glyphs := font.get_font_name().contains("Cormorant Garamond")
@@ -84,7 +76,7 @@ func _run() -> void:
 			has_glyphs = has_glyphs and font.has_char(line.unicode_at(i))
 	check(has_glyphs, "bundled serif font contains all monologue glyphs")
 	check(intro.vibration.stream != null, "vibration audio resource loaded")
-	check(intro.reading_seconds(EXPECTED_LINES[3]) > intro.reading_seconds(EXPECTED_LINES[4]), "reading time depends on length")
+	check(intro.reading_seconds(EXPECTED_LINES[0]) > intro.reading_seconds(EXPECTED_LINES[1]), "reading time depends on length")
 	check(intro.line_label.modulate.a < 0.1, "starts in darkness")
 	await create_timer(0.45).timeout
 	check(intro.line_label.modulate.a > 0.1 and intro.line_label.modulate.a < 0.9, "text fades in as a whole")
@@ -108,7 +100,11 @@ func _run() -> void:
 	check(await wait_for(func(): return intro.line_index == 3), "Enter advances")
 	press_key(KEY_ESCAPE)
 	press_key(KEY_ESCAPE)
-	check(await wait_for(func(): return current_scene != null and current_scene.name == "Apartment"), "Esc skips to apartment once")
+	var skipped := await wait_for(func(): return current_scene != null and current_scene.name == "Apartment", 20.0)
+	check(skipped, "Esc skips to apartment once")
+	if not skipped:
+		quit(1)
+		return
 	check(state.has_flag("intro_completed") and state.location == "apartment" and state.has_save(), "skip preserves existing save flow")
 	check(current_scene.has_node("PrologueReveal"), "black reveal covers apartment")
 	check(not current_scene.player.is_processing(), "movement is blocked during reveal")
@@ -128,11 +124,11 @@ func _run() -> void:
 	while is_instance_valid(intro) and current_scene == intro and Time.get_ticks_msec() < deadline:
 		if intro.line_label.visible and intro.line_index not in visited:
 			visited.append(intro.line_index)
-		if intro.line_index == 5 and not intro.line_label.visible and dramatic_started < 0:
+		if intro.line_index == 1 and not intro.line_label.visible and dramatic_started < 0:
 			dramatic_started = Time.get_ticks_msec()
-		if intro.line_index == 6 and intro.line_label.visible and dramatic_started >= 0 and dramatic_ms == 0:
+		if intro.line_index == 2 and intro.line_label.visible and dramatic_started >= 0 and dramatic_ms == 0:
 			dramatic_ms = Time.get_ticks_msec() - dramatic_started
-		if intro.line_index == 11 and not intro.line_label.visible and final_started < 0:
+		if intro.line_index == 3 and not intro.line_label.visible and final_started < 0:
 			final_started = Time.get_ticks_msec()
 		if intro.title_card.visible and intro.title_card.modulate.a > 0.95:
 			title_seen = intro.title_label.text == "O B S E S S I O N" and intro.chapter_label.text == "Глава I"
@@ -141,12 +137,12 @@ func _run() -> void:
 		if intro.vibration.playing:
 			vibration_seen = true
 		await process_frame
-	check(visited == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "all blocks autoplay in order")
-	check(dramatic_ms >= 150, "dramatic black pause after sixth block")
+	check(visited == [0, 1, 2, 3], "all blocks autoplay in order")
+	check(dramatic_ms >= 150, "dramatic black pause after second block")
 	check(final_ms >= 180, "black pause before title")
 	check(title_seen, "spaced title and chapter appear")
 	check(vibration_seen, "vibration plays at end of title")
-	check(await wait_for(func(): return current_scene != null and current_scene.name == "Apartment") and state.has_flag("intro_completed"), "automatic transition into apartment")
+	check(await wait_for(func(): return current_scene != null and current_scene.name == "Apartment", 20.0) and state.has_flag("intro_completed"), "automatic transition into apartment")
 	check(await wait_for(func(): return current_scene != null and not current_scene.has_node("PrologueReveal")), "automatic reveal completes")
 	Engine.time_scale = 1.0
 	state.settings.reduced_motion = true

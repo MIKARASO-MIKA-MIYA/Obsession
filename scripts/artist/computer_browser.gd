@@ -80,6 +80,7 @@ func navigate(page: String) -> void:
 		tab.history.append(page)
 		tab.index += 1
 	if page.begins_with("obsidian/"):
+		GameState.request_story("platform_discovered")
 		recent.erase(page)
 		recent.push_front(page)
 		if recent.size() > 4:

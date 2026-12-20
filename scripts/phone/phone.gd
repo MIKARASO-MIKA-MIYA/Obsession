@@ -172,6 +172,7 @@ func show_section(id: String, refresh_balance: bool = true) -> void:
 			if not GameState.has_flag("phone_messages_read"):
 				GameState.set_flag("phone_messages_read")
 				GameState.save_game()
+				GameState.request_story("job_lost")
 			for message in phone_data.get("messages", []):
 				_card(str(message.sender) + "  ·  " + str(message.time), str(message.text))
 		"finance":

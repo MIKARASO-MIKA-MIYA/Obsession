@@ -571,8 +571,34 @@ func _save_artist(id: String, next: Dictionary) -> bool:
 		return false
 	state_changed.emit()
 	if previous == null or previous.status != next.status:
-		_artist_dialogues.append(ART_EVENTS[next.status])
-		artist_dialogue_requested.emit()
+		var event: String = ART_EVENTS[next.status]
+		if next.status == "ACCEPTED" and artist_orders.size() > 1:
+			var urgent_spoken := has_flag("story_seen_order_accepted_urgent") or has_flag("story_pending_order_accepted_urgent")
+			if ArtistCatalog.ORDERS[id].seconds > 0 and not urgent_spoken:
+				event = "order_accepted_urgent"
+			elif artist_orders.size() == ArtistCatalog.ORDERS.size():
+				event = "order_accepted_last"
+			else:
+				event = "order_accepted_again"
+		elif next.status == "COMPLETED":
+			var finished := 0
+			for order in artist_orders.values():
+				if order.status in ArtistCatalog.FINISHED:
+					finished += 1
+			if finished == ArtistCatalog.ORDERS.size():
+				event = "drawing_completed_last"
+			elif finished > 1:
+				event = "drawing_completed_second"
+		elif next.status == "APPROVED":
+			var approved := 0
+			for order in artist_orders.values():
+				if order.status in APPROVED_ARTIST_STATUSES:
+					approved += 1
+			if approved == ArtistCatalog.ORDERS.size():
+				event = "order_approved_last"
+			elif approved > 1:
+				event = "order_approved_second"
+		request_story(event)
 	return true
 
 
@@ -620,6 +646,28 @@ func take_artist_dialogues() -> Array[String]:
 	var events := _artist_dialogues.duplicate()
 	_artist_dialogues.clear()
 	return events
+
+
+func request_story(event: String) -> void:
+	if has_flag("story_seen_" + event) or event in _artist_dialogues:
+		return
+	if not has_flag("story_pending_" + event):
+		flags["story_pending_" + event] = true
+		save_game()
+	_artist_dialogues.append(event)
+	artist_dialogue_requested.emit()
+
+
+func restore_story_events() -> void:
+	for key in flags:
+		if str(key).begins_with("story_pending_") and flags[key]:
+			request_story(str(key).trim_prefix("story_pending_"))
+
+
+func mark_story_seen(event: String) -> void:
+	flags.erase("story_pending_" + event)
+	set_flag("story_seen_" + event)
+	save_game()
 
 
 func active_artist_hint() -> String:
