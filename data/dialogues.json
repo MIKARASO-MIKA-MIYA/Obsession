@@ -1,37 +1,41 @@
 {
-  "temporary": true,
+  "temporary": false,
   "conversations": {
     "bed": {
       "start": "first",
       "nodes": {
-        "first": {"speaker": "Герой", "kind": "thought", "text": "Нужно было хотя бы немного поспать.", "next": "second"},
-        "second": {"speaker": "Герой", "kind": "thought", "text": "Матрас снова скрипит. Пора вставать."}
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Проспал почти весь день. Никто уже не ждёт меня на работе.", "next": "second", "conditions": {"bed_thought_seen": false}, "fallback": "repeat"},
+        "second": {"speaker": "Герой", "kind": "thought", "text": "Матрас снова скрипит. Пора вставать.", "events": [{"type": "set_flag", "key": "bed_thought_seen"}]},
+        "repeat": {"speaker": "Герой", "kind": "thought", "text": "Посплю потом."}
       }
     },
     "fridge": {
       "start": "check",
       "nodes": {
-        "check": {"speaker": "Герой", "kind": "thought", "text": "Йогурт ещё есть. Молоко закончилось.", "events": [{"type": "set_flag", "key": "refrigerator_checked"}], "next": "last"},
-        "last": {"speaker": "Герой", "kind": "thought", "text": "Куплю по дороге домой."}
+        "check": {"speaker": "Герой", "kind": "thought", "text": "Чёрт, а нормальной еды-то нет... Вот что значит на поставках сидеть.", "conditions": {"fridge_thought_seen": false}, "fallback": "repeat", "events": [{"type": "set_flag", "key": "refrigerator_checked"}], "next": "last"},
+        "last": {"speaker": "Герой", "kind": "thought", "text": "Ладно, глянем... М-м-м, батончик и энергос? Роскошный выбор.", "events": [{"type": "set_flag", "key": "fridge_thought_seen"}]},
+        "repeat": {"speaker": "Герой", "kind": "thought", "text": "Ничего нового."}
       }
     },
     "rent": {
       "start": "notice",
       "nodes": {
-        "notice": {"speaker": "Уведомление", "kind": "speech", "text": "Напоминание об оплате аренды. Срок оплаты подходит к концу.", "events": [{"type": "set_flag", "key": "rent_notice_read"}], "next": "reaction"},
-        "reaction": {"speaker": "Герой", "kind": "thought", "text": "Опять. Где взять деньги?", "choices": [
+        "notice": {"speaker": "Уведомление", "kind": "speech", "text": "Напоминание об оплате аренды. Срок оплаты подходит к концу.", "conditions": {"rent_thought_seen": false}, "fallback": "repeat", "events": [{"type": "set_flag", "key": "rent_notice_read"}], "next": "reaction"},
+        "reaction": {"speaker": "Герой", "kind": "thought", "text": "Оплата аренды... Чёрт, забыл! И как назло работы лишился...", "next": "plan"},
+        "plan": {"speaker": "Герой", "kind": "thought", "text": "Ладно, этот месяц закрою на выданную ЗП... А дальше?.. Рисовать на заказ остаётся?", "events": [{"type": "set_flag", "key": "rent_thought_seen"}], "choices": [
           {"text": "Нужно разобраться с этим.", "next": "resolve", "events": [{"type": "set_flag", "key": "rent_resolve_choice"}]},
           {"text": "Отложить уведомление.", "next": "delay"}
         ]},
-        "resolve": {"speaker": "Герой", "kind": "thought", "text": "Сначала нужно понять, что делать дальше."},
-        "delay": {"speaker": "Герой", "kind": "thought", "text": "Положу обратно. Я уже прочитал его."}
+        "resolve": {"speaker": "Герой", "kind": "thought", "text": "Попробую поискать заказы. Вдруг кто-то ещё помнит мои работы."},
+        "delay": {"speaker": "Герой", "kind": "thought", "text": "Положу обратно. От этого сумма не уменьшится."},
+        "repeat": {"speaker": "Герой", "kind": "thought", "text": "Срок я помню. Нужно найти работу."}
       }
     },
     "desk": {
       "start": "first",
       "nodes": {
         "first": {"speaker": "Герой", "kind": "thought", "text": "Старые бумаги и несколько неоплаченных счетов.", "next": "second"},
-        "second": {"speaker": "Герой", "kind": "thought", "text": "Телефон всегда со мной.", "events": [{"type": "review_work_at_desk"}]}
+        "second": {"speaker": "Герой", "kind": "thought", "text": "Рядом старые эскизы. Когда я успел отложить их в такой дальний угол?", "events": [{"type": "review_work_at_desk"}]}
       }
     },
     "door_locked": {
@@ -50,25 +54,45 @@
         ]}
       }
     },
+    "waking": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Уже вечер... А я всё ещё в кровати."}}},
+    "phone_check": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Опять уведомления. Надеюсь, ничего нового со счетами."}}},
+    "job_lost": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Сократили штат... Столько месяцев старался, и вот так просто всё закончилось."}}},
+    "computer_first": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Компьютер ещё работает. Пожалуй, это мой единственный шанс на сегодня."}}},
+    "platform_discovered": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Obsidian Arts... Оказывается, ещё есть люди, которым нужны рисованные иллюстрации."}}},
     "order_accepted": {
       "start": "first",
       "notification": true,
+      "once": true,
       "nodes": {
-        "first": {"speaker": "Герой", "kind": "thought", "text": "Бриф у меня. Осталось взяться за кисть."}
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Давно не рисовал я, а тут заказ... Надо же."}
       }
     },
+    "order_accepted_urgent": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Ну что ж, начнём творить..."}}},
+    "order_accepted_again": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Ещё один заказ. Уже не так страшно начинать с чистого холста."}}},
+    "order_accepted_last": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Последний бриф на сегодня. Чувствую, что снова в деле. Пожалуй, для одного вечера это уже немало."}}},
+    "drawing_started": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Кисть будто чужая в руке... Ладно. Один мазок, потом ещё один."}}},
+    "drawing_completed": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Готово? Даже не верится. Может, я ещё не разучился."}}},
+    "drawing_completed_second": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Вот теперь мне начинает это нравиться. Время пролетело незаметно."}}},
+    "drawing_completed_last": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Все картины закончены. Ещё вчера я не знал, с чего начать. А теперь хочется взяться за следующую."}}},
     "drawing_failed": {
       "start": "first",
       "notification": true,
+      "once": true,
       "nodes": {
-        "first": {"speaker": "Герой", "kind": "thought", "text": "Не успел. Можно начать заново."}
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Чёрт, поторопился и только испортил всё. Спокойно. Попробую ещё раз."}
       }
     },
+    "order_submitted": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Отправил. Теперь самое неприятное — ждать, пока кто-то другой решит, хорошая ли это работа."}}},
+    "order_approved": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Приняли... Значит, кому-то действительно нужен мой рисунок. Давно такого не ощущал."}}},
+    "order_approved_second": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "И этот заказ приняли. Может, у меня и правда получится зарабатывать рисованием."}}},
+    "order_approved_last": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Все работы приняли. Хочется сидеть здесь ещё и ещё. Но глаза уже слипаются... Пожалуй, пора отдохнуть."}}},
+    "payment_pending": {"start": "first", "notification": true, "once": true, "nodes": {"first": {"speaker": "Герой", "kind": "thought", "text": "Адрес для тестовой оплаты готов. Осталось дождаться перевода."}}},
     "payment_received": {
       "start": "first",
       "notification": true,
+      "once": true,
       "nodes": {
-        "first": {"speaker": "Герой", "kind": "thought", "text": "Тестовая выплата подтверждена. Счёт всё ещё лежит у двери."}
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Тестовый перевод подтверждён. Удобно, что посторонним не видны детали моей выплаты. С арендой, конечно, ещё надо разобраться."}
       }
     },
     "door_ready": {

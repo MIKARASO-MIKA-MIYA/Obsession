@@ -56,6 +56,13 @@ var controls_hint: Control
 var toast: Label
 var toast_version := 0
 var artist_dialogues: Array[String] = []
+var story_queue: Array[String] = []
+var story_panel: PanelContainer
+var story_label: Label
+var story_current := ""
+var story_remaining := 0.0
+var story_fade: Tween
+var story_dismissing := false
 
 
 func _ready() -> void:
@@ -108,10 +115,14 @@ func _ready() -> void:
 	canvas.add_child(episode)
 	episode.menu_requested.connect(_return_to_menu)
 	episode.resume_artist_requested.connect(_resume_artist_after_episode)
+	_build_story_panel()
 	canvas.move_child(toast.get_parent(), -1)
 	GameState.state_changed.connect(_update_task)
 	GameState.artist_dialogue_requested.connect(_consume_artist_dialogues)
 	_consume_artist_dialogues()
+	GameState.restore_story_events()
+	if not GameState.has_flag("episode_completed") and GameState.apartment_room == "bedroom":
+		GameState.request_story("waking")
 	GameState.settings_changed.connect(_update_camera_motion)
 	GameState.settings_changed.connect(_update_controls_hint)
 	_update_controls_hint()
@@ -254,6 +265,80 @@ func _announce(message: String) -> void:
 			toast.hide())
 
 
+func _build_story_panel() -> void:
+	story_panel = UiStyle.quiet_panel(0.88)
+	story_panel.name = "StoryThought"
+	story_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(story_panel)
+	story_panel.anchor_left = 0.5
+	story_panel.anchor_right = 0.5
+	story_panel.anchor_top = 1.0
+	story_panel.anchor_bottom = 1.0
+	story_panel.offset_left = -390
+	story_panel.offset_right = 390
+	story_panel.offset_top = -110
+	story_panel.offset_bottom = -55
+	story_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	story_label = UiStyle.wrapped_label("", 18)
+	story_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	story_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	story_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	story_panel.add_child(story_label)
+	story_panel.hide()
+
+
+func _update_story(delta: float) -> void:
+	if story_dismissing:
+		return
+	var room_visible := overlay.is_empty() and not has_node("PrologueReveal")
+	var next: String = story_current if not story_current.is_empty() else (story_queue.front() if not story_queue.is_empty() else "")
+	var can_draw := overlay == "easel" and next == "drawing_started"
+	if not room_visible and not can_draw:
+		story_panel.hide()
+		return
+	if story_current.is_empty() and not story_queue.is_empty():
+		var id: String = story_queue.pop_front()
+		if GameState.has_flag("story_seen_" + id):
+			return
+		var conversation: Dictionary = dialogue.conversations.get(id, {})
+		if conversation.is_empty():
+			return
+		story_current = id
+		story_label.text = str(conversation.nodes[conversation.start].text)
+		story_remaining = maxf(3.0, 1.0 + story_label.text.length() / 18.0)
+		GameState.mark_story_seen(id)
+		story_panel.modulate.a = 0.0 if not GameState.settings.reduced_motion else 1.0
+		story_panel.show()
+		if not GameState.settings.reduced_motion:
+			story_fade = create_tween()
+			story_fade.tween_property(story_panel, "modulate:a", 1.0, 0.22)
+	if not story_current.is_empty():
+		story_panel.show()
+		story_remaining -= delta
+		if story_remaining <= 0.0:
+			_dismiss_story()
+
+
+func _dismiss_story() -> void:
+	if story_current.is_empty() or story_dismissing:
+		return
+	if story_fade:
+		story_fade.kill()
+	if GameState.settings.reduced_motion:
+		_finish_story_thought()
+	else:
+		story_dismissing = true
+		story_fade = create_tween()
+		story_fade.tween_property(story_panel, "modulate:a", 0.0, 0.22)
+		story_fade.tween_callback(_finish_story_thought)
+
+
+func _finish_story_thought() -> void:
+	story_current = ""
+	story_dismissing = false
+	story_panel.hide()
+
+
 func _update_controls_hint() -> void:
 	controls_hint.visible = GameState.settings.show_controls
 
@@ -340,6 +425,8 @@ func _process(delta: float) -> void:
 		GameState.apartment_minutes = fposmod(GameState.apartment_minutes + delta / ApartmentTime.SECONDS_PER_MINUTE,
 			ApartmentTime.MINUTES_PER_DAY)
 	_update_clock()
+	if is_instance_valid(story_panel):
+		_update_story(delta)
 	if not overlay.is_empty():
 		return
 	var next: ApartmentItem
@@ -428,6 +515,7 @@ func _interact() -> void:
 			desktop.easel_thought = dialogue.latest_thought()
 			desktop.open_desktop(true)
 		else:
+			GameState.request_story("computer_first")
 			player.hide()
 			Sound.play(self, "chair", "SFX")
 			workbench.animate_seat(true, func(): desktop.open_desktop(false))
@@ -452,6 +540,7 @@ func _dialogue_finished() -> void:
 
 func _show_phone() -> void:
 	if overlay == "":
+		GameState.request_story("phone_check")
 		_set_overlay("phone")
 		phone.open_phone()
 
@@ -549,8 +638,12 @@ func _queue_artist_dialogue(id: String) -> void:
 	if conversation.is_empty():
 		return
 	if conversation.get("notification", false):
-		var line: Dictionary = conversation.nodes[conversation.start]
-		_announce(line.text)
+		if GameState.has_flag("story_seen_" + id) or id in story_queue or story_current == id:
+			return
+		if id.begins_with("order_accepted") or id == "drawing_started":
+			story_queue.push_front(id)
+		else:
+			story_queue.append(id)
 		return
 	artist_dialogues.append(id)
 	_show_artist_dialogue.call_deferred()
@@ -611,6 +704,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			desktop.open_desktop(true, "portfolio")
 	elif event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
+		if overlay.is_empty() and story_panel.visible:
+			_dismiss_story()
 		if overlay == "dialogue":
 			dialogue.advance()
 		else:
