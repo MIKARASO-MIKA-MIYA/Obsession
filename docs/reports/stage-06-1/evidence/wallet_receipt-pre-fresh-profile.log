@@ -1,0 +1,28 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=7162f06bc5d7a0997fc1d0bd3092e0bbba2fd32fc171218998a3888be0853d31
+73aad06c86da89f93817e901e7d2630b00048a59e312f7a27a3f531b5701e4e0  tests/stage_06_1_test.gd
+TYPE=MOCK RPC
+RESOLUTION=headless
+PROFILE=/tmp/obsession-stage061.3NQZUd/profiles/wallet_receipt/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/profiles/wallet_receipt/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/profiles/wallet_receipt/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/profiles/wallet_receipt/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/profiles/wallet_receipt/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/profiles/wallet_receipt/save DISPLAY= LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 100 godot --headless --audio-driver Dummy -s tests/wallet_receipt_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS ready balance in zatoshi
+PASS stale tip invalidates balance
+FAIL persist fresh address
+FAIL unknown TXID waits
+FAIL wrong amount cannot credit
+FAIL wrong recipient cannot credit
+FAIL duplicate output fails closed
+FAIL unconfirmed receipt persisted without reward
+PASS memo bytes and text
+FAIL positive confirmation needs a block hash
+FAIL nine confirmations insufficient
+FAIL credit at ten confirmations
+FAIL same request cannot replay
+FAIL TXID cannot credit a second request
+PASS disconnection hides cached balance
+PASS cookie and memo absent from journal
+
+EXIT=1
+DURATION_SECONDS=0

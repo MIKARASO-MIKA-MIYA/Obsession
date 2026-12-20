@@ -1,0 +1,16 @@
+COMMAND=git fetch origin main
+From https://github.com/MIKARASO-MIKA-MIYA/Obsession
+ * branch            main       -> FETCH_HEAD
+4b6b6e00124e399c9daa28e4d8384db973355e8b
+4b6b6e00124e399c9daa28e4d8384db973355e8b
+4b6b6e00124e399c9daa28e4d8384db973355e8b
+## fix/stage-06-1-critical
+ M data/dialogues.json
+ M scripts/artist/desktop.gd
+ M scripts/core/game_state.gd
+ M scripts/dialogue/dialogue_panel.gd
+ M scripts/locations/apartment.gd
+ M scripts/phone/phone_work_apps.gd
+ M scripts/ui/tasks_panel.gd
+ M scripts/wallet/wallet_adapter.gd
+?? docs/reports/stage-06-1/

@@ -1,0 +1,46 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TYPE=GRAPHICAL TEST, RC2 with position diagnostics
+RESOLUTION=1920x1080
+COMMAND=env -i PATH=<system path> HOME=/tmp/obsession-stage061.3NQZUd/baseline-profile ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/baseline-profile/save ZBW_ARTIST_PHASE=functional ZBW_ARTIST_RESOLUTION=1920x1080 DISPLAY=:81 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 timeout 105s godot --audio-driver Dummy --resolution 1920x1080 --max-fps 5 -s /tmp/obsession-stage061.3NQZUd/artist_flow_baseline_probe.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+BASELINE_CROSS id=hall_door target=1126.0 previous=1097.33312988281 actual=1128.66650390625 in_range=true
+BASELINE_APPROACH id=hall_door target=1126.0 closest=2.66650390625 crossed=true final=1128.66650390625 elapsed_ms=6599
+PASS walk to hall_door
+BASELINE_CROSS id=workroom_door target=1318.0 previous=1303.66418457031 actual=1334.99755859375 in_range=true
+BASELINE_APPROACH id=workroom_door target=1318.0 closest=14.3358154296875 crossed=true final=1334.99755859375 elapsed_ms=7399
+FAIL walk to workroom_door
+BASELINE_APPROACH id=artist_computer target=740.0 closest=10.0000610351562 crossed=false final=750.000061035156 elapsed_ms=3199
+PASS walk to artist_computer
+PASS hero sits and desktop locks movement
+DISPLAY=1920x1080 REQUESTED=1920x1080
+PASS window size
+PASS fullscreen layout has design dimensions
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+BASELINE_APPROACH id=artist_easel target=425.0 closest=11.6668395996094 crossed=false final=436.666839599609 elapsed_ms=2801
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS timer waits for first brush
+PASS finished work displayed on easel and player walks
+BASELINE_CROSS id=artist_computer target=740.0 previous=718.666748046875 actual=750.000061035156 in_range=true
+BASELINE_APPROACH id=artist_computer target=740.0 closest=10.0000610351562 crossed=true final=750.000061035156 elapsed_ms=2799
+PASS walk to artist_computer
+PASS hero sits and desktop locks movement
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+BASELINE_APPROACH id=artist_easel target=425.0 closest=11.6668395996094 crossed=false final=436.666839599609 elapsed_ms=2799
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS a stationary click does not start the timer
+PASS urgent timer started
+
+EXIT=124
+DURATION_SECONDS=105

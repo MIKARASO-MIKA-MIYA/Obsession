@@ -1,0 +1,98 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=7162f06bc5d7a0997fc1d0bd3092e0bbba2fd32fc171218998a3888be0853d31
+ff0731366abfbf50a5f0cc5e9e41d0008963613a0da2e6316cb3251ee4e992ce  tests/stage_06_1_test.gd
+TYPE=AUTOMATED TEST
+RESOLUTION=headless
+PROFILE=/tmp/obsession-stage061.3NQZUd/core-profiles.kp4hc4/smoke/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.kp4hc4/smoke/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.kp4hc4/smoke/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.kp4hc4/smoke/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.kp4hc4/smoke/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/core-profiles.kp4hc4/smoke/save DISPLAY= LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 100 godot --headless --audio-driver Dummy -s tests/smoke_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS physical arrow triggers move_left
+PASS physical arrow triggers move_right
+PASS main menu opens
+PASS Continue disabled without save
+PASS menu selects New Game by default
+PASS keyboard skips unavailable Continue
+PASS keyboard returns to New Game
+PASS hover selects button
+PASS selection marker follows menu focus
+PASS settings opens
+PASS settings receives keyboard focus
+PASS fullscreen switch updates settings
+PASS animation switch updates settings
+PASS settings persist locally
+PASS settings returns menu focus
+PASS new game starts intro
+PASS intro advances
+PASS intro skip starts in bedroom
+PASS prologue shows controls once
+PASS Q opens current tasks
+PASS Q closes tasks and restores movement
+PASS HUD goal opens tasks
+PASS Esc closes tasks without pausing
+PASS movement rig
+EXIT=124
+DURATION_SECONDS=100
+PASS right boundary
+PASS left boundary
+PASS bed and inner monologue
+PASS task hotkey leaves dialogue open
+PASS dialogue blocks movement
+PASS sequential dialogue
+PASS bedroom door leads to hallway
+PASS hallway scrolls beyond one screen
+PASS hallway stops at the far edge
+PASS camera stays inside the hallway
+PASS hallway door returns to bedroom
+PASS bedroom camera stays fixed after scrolling
+PASS front door locked
+PASS hallway door leads to workroom
+PASS desk interaction
+PASS workroom door returns to hallway
+PASS hallway door leads to kitchen
+PASS fridge and flag
+PASS kitchen door returns to hallway
+PASS rent read, work still required
+PASS dialogue choices
+PASS choice branches and events
+PASS tasks show completed objectives and the artist goal
+PASS phone opens and blocks movement
+PASS phone opens to the app grid
+PASS fictional message
+PASS app reachable from home contacts
+PASS phone contacts
+PASS app reachable from home calls
+PASS phone calls
+PASS app reachable from home finance
+PASS phone finance
+PASS app reachable from home zcash
+PASS phone zcash
+PASS phone saves read state
+PASS unconfigured wallet and honest balance
+PASS map opens and blocks movement
+PASS locked map locations
+PASS current map location
+PASS future map unlock
+PASS pause
+PASS settings from pause
+PASS resume gameplay
+PASS save succeeds
+PASS Continue enabled
+PASS New Game requires confirmation with existing save
+PASS cancel returns menu focus
+PASS cancel preserves existing progress
+PASS continue restores scene and flags
+PASS continue skips the first-arrival controls
+PASS continue restores room and position
+PASS door points to the first commission before approval
+PASS accepted commission fixture
+PASS commission submitted and approved offline
+PASS unlocked door choices
+PASS episode completion
+PASS completed state persisted
+PASS confirm starts a new game
+PASS confirmed new game replaces previous progress
+SMOKE failures=0
+
+EXIT=0
+DURATION_SECONDS=5

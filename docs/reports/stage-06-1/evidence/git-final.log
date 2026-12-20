@@ -1,0 +1,41 @@
+[Obsession-RC2]
+## fix/stage-06-1-critical
+ M data/dialogues.json
+ M scripts/artist/desktop.gd
+ M scripts/core/game_state.gd
+ M scripts/dialogue/dialogue_panel.gd
+ M scripts/locations/apartment.gd
+ M scripts/phone/phone_work_apps.gd
+ M scripts/ui/tasks_panel.gd
+ M scripts/wallet/wallet_adapter.gd
+ M tests/artist_flow_test.gd
+ M tests/final_recovery_test.gd
+ M tests/smoke_test.gd
+?? docs/reports/stage-06-1/
+?? tests/stage_06_1_test.gd
+?? tests/stage_06_1_test.gd.uid
+4b6b6e00124e399c9daa28e4d8384db973355e8b
+4b6b6e00124e399c9daa28e4d8384db973355e8b
+4b6b6e00124e399c9daa28e4d8384db973355e8b
+HEAD and origin/main divergence: 0	0
+ data/dialogues.json                |  6 +++
+ scripts/artist/desktop.gd          |  5 +-
+ scripts/core/game_state.gd         | 96 ++++++++++++++++++++++++++++++++------
+ scripts/dialogue/dialogue_panel.gd |  4 ++
+ scripts/locations/apartment.gd     |  6 +--
+ scripts/phone/phone_work_apps.gd   | 11 ++++-
+ scripts/ui/tasks_panel.gd          |  5 +-
+ scripts/wallet/wallet_adapter.gd   | 16 ++++++-
+ tests/artist_flow_test.gd          | 54 ++++++++++++++-------
+ tests/final_recovery_test.gd       | 22 ++++-----
+ tests/smoke_test.gd                | 14 +++++-
+ 11 files changed, 184 insertions(+), 55 deletions(-)
+TRACKED_DIFF_SHA256=29e0c921c1fc010e7dc830a2eb1feac85826c89495d371e1558da94c9e80cc2f
+ff0731366abfbf50a5f0cc5e9e41d0008963613a0da2e6316cb3251ee4e992ce  tests/stage_06_1_test.gd
+59b6acd2ac251f3090e12d71329faf47677245fa709277d179b812011d7f3356  tests/stage_06_1_test.gd.uid
+
+[Original Obsession]
+## feat/zcash-narrative-closure
+?? docs/reports/stage-06-0/
+?? tests/narrative_closure_test.gd.uid
+75e43c1d83826f40aec04fa520801073badc8638

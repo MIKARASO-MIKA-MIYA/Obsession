@@ -1,0 +1,8 @@
+SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-old_early/home XDG_CONFIG_HOME=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-old_early/config XDG_DATA_HOME=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-old_early/data XDG_CACHE_HOME=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-old_early/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-old_early/save DISPLAY= PYTHONDONTWRITEBYTECODE=1 timeout 120s env STAGE06_SCENARIO=old_early godot --headless -s /tmp/obsession-stage06.aA2nL9/chapter_probe.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SCENARIO=old_early RESTORED_STATUS=AVAILABLE FINALE_ON_CONTINUE=true
+FAIL old early finale reopened
+
+EXIT=1

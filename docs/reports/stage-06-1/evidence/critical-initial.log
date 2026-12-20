@@ -1,0 +1,16 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=7162f06bc5d7a0997fc1d0bd3092e0bbba2fd32fc171218998a3888be0853d31
+8af76625b22229e55e8f4426176856c08a89b0e76100786ba9a3aa0c76a9cc69  tests/stage_06_1_test.gd
+TYPE=AUTOMATED TEST / local receipt fixtures
+RESOLUTION=headless
+PROFILE=/tmp/obsession-stage061.3NQZUd/profiles/critical/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/profiles/critical/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/profiles/critical/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/profiles/critical/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/profiles/critical/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/profiles/critical/save DISPLAY= LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 100 godot --headless --audio-driver Dummy -s tests/stage_06_1_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SCRIPT ERROR: Compile Error: Identifier not found: GameState
+          at: GDScript::reload (res://tests/stage_06_1_test.gd:79)
+ERROR: Failed to load script "res://tests/stage_06_1_test.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+
+EXIT=1
+DURATION_SECONDS=0

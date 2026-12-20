@@ -1,0 +1,9 @@
+SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-AVAILABLE/home XDG_CONFIG_HOME=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-AVAILABLE/config XDG_DATA_HOME=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-AVAILABLE/data XDG_CACHE_HOME=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-AVAILABLE/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage06.aA2nL9/profiles/C/chapter-AVAILABLE/save DISPLAY= PYTHONDONTWRITEBYTECODE=1 timeout 120s env STAGE06_SCENARIO=AVAILABLE godot --headless -s /tmp/obsession-stage06.aA2nL9/chapter_probe.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SCENARIO=AVAILABLE RESTORED_STATUS=AVAILABLE FINALE_ON_CONTINUE=false
+INTERACTION=dialogue CHOICES=2 LINE=Я проверил всё необходимое. Можно выходить.
+FAIL chapter completion matches the order gate
+
+EXIT=1

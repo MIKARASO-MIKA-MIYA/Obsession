@@ -1,0 +1,31 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=29e0c921c1fc010e7dc830a2eb1feac85826c89495d371e1558da94c9e80cc2f
+ff0731366abfbf50a5f0cc5e9e41d0008963613a0da2e6316cb3251ee4e992ce  tests/stage_06_1_test.gd
+TYPE=GRAPHICAL TEST / dialogue geometry and receipts
+RESOLUTION=1280x720
+PROFILE=/tmp/obsession-stage061.3NQZUd/profiles/door-layout-fixed/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/profiles/door-layout-fixed/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/profiles/door-layout-fixed/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/profiles/door-layout-fixed/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/profiles/door-layout-fixed/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/profiles/door-layout-fixed/save DISPLAY=:84 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 100 env ZBW_SCREENSHOT_DIR=/home/adil/Projects/Obsession-RC2/docs/reports/stage-06-1/evidence/door-layout-fixed godot --audio-driver Dummy --resolution 1280x720 -s /tmp/obsession-stage061.3NQZUd/release-ui-diagnostic.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+PASS locked saved fixture
+PASS captured 01-door-points-to-easel
+INITIAL LABEL [P: (46.0, 302.0), S: (402.0, 96.0)] SHEET [P: (30.0, 189.0), S: (434.0, 417.0)] TEXT_VISIBLE -1 LABEL_MIN (1.0, 96.0)
+PASS captured 01-door-settled
+SETTLED LABEL [P: (46.0, 302.0), S: (402.0, 96.0)] SHEET [P: (30.0, 189.0), S: (434.0, 417.0)] TEXT_VISIBLE -1 LABEL_MIN (1.0, 96.0)
+PASS door guidance is within the viewport
+PASS accepted work is blocked and the dialogue points to the easel
+PASS approved saved fixture
+PASS approved without RPC opens the real door dialogue
+PASS approved without RPC expected door lock
+PASS approved without RPC offers exit and stay
+PASS approved without RPC ends chapter
+PASS captured 02-approved-offline-finale
+PASS review saved fixture
+PASS phone shows payment review without a repeat export
+PASS captured 03-payment-review
+
+EXIT=0
+DURATION_SECONDS=5

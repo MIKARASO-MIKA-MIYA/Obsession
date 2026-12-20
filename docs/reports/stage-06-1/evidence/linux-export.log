@@ -1,0 +1,208 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=29e0c921c1fc010e7dc830a2eb1feac85826c89495d371e1558da94c9e80cc2f
+TYPE=EXPORT
+RESOLUTION=headless
+ENGINE_TEMPLATE_SOURCE=/home/adil/Projects/Obsession/build/final-linux/Obsession.x86_64
+b82e14a8372e07ac58abf333459175bbe2c156e2c66258390dcc7adb4900a535  /tmp/obsession-stage061.3NQZUd/export.yh8YcO/data/godot/export_templates/4.8.stable/linux_release.x86_64
+COMMAND=env -i HOME=/tmp/obsession-stage061.3NQZUd/export.yh8YcO XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/export.yh8YcO/data PATH=<system path> timeout 90s godot --headless --export-release "Linux x86_64" /home/adil/Projects/Obsession-RC2/build/stage-06-1-linux/Obsession.x86_64
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1msavepack[22m | Started Packing (102 steps)[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/apartment_painted.png-409e1d3b95c03008a6c2967369f61c80.ctex[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/apartment_painted.png.import[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/background.svg-2911e2cace6dfc742d45031bb6b9fb47.ctex[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/background.svg.import[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/bed.svg-a6454286bf1d7a3bf12ac176cfeaf340.ctex[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/bed.svg.import[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/bedroom.png-3c525bf8dd442823991b16ab8453856e.ctex[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/bedroom.png.import[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/desk.svg-7d5988d36fa65b511cfb57b9519a4534.ctex[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/desk.svg.import[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/door.svg-5b3ce78a0755e19eb599831ef6b2916c.ctex[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/door.svg.import[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/foreground.svg-a0cbf56b227a4a11e544580f608b5721.ctex[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/foreground.svg.import[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/fridge.svg-0c040b0850785272d2b4494169a981b3.ctex[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/fridge.svg.import[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hallway.png-f7eb8f595cd885e5b106691fd7e973db.ctex[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/hallway.png.import[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hallway_panorama.png-252e17f46f8cc93182e7b02adcde61b6.ctex[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/hallway_panorama.png.import[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/kitchen.svg-a89ec5ef77cc1f3337f7bf8393823281.ctex[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/kitchen.svg.import[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/kitchen_room.png-bffb1467faa2ea444210b323a300888e.ctex[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/kitchen_room.png.import[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/lighting.svg-3dd85a992599b09f0e64f7bc2284ce49.ctex[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/lighting.svg.import[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/rent.svg-2817d2b92fc9309278a4f608ee4a5823.ctex[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/rent.svg.import[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/workroom.png-500a8019c8855c0f1718ebb8d50f45e4.ctex[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://assets/art/apartment/workroom.png.import[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/city.webp-60a2ad42f7998b7767f6110424783f68.ctex[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://assets/art/commissions/city.webp.import[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/emotion.webp-f665b513bfa9e80cab373a008debca52.ctex[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://assets/art/commissions/emotion.webp.import[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/mountains.webp-5f8c365cff4b3f4b3d4a4a8805788405.ctex[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://assets/art/commissions/mountains.webp.import[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/bedroom.png-6f7e5c3797ff4e91e018742584544864.ctex[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://assets/art/evening/bedroom.png.import[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hallway.png-dcc6e129f992549d58fe02f310d7a4d8.ctex[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://assets/art/evening/hallway.png.import[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/kitchen.png-6b70bbaaf5e162d7a01eef5ccc4e9701.ctex[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://assets/art/evening/kitchen.png.import[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/background.png-4627f565f7dc52bf6cd4e097d178cddb.ctex[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://assets/art/menu/background.png.import[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/dialog_surface.png-3853cec600a25775fb70cc829fbb1914.ctex[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://assets/art/menu/dialog_surface.png.import[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/obsession_logo.png-b5d770a48325fe1caa1ee00ff8ea820b.ctex[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://assets/art/menu/obsession_logo.png.import[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/selection_marker.png-7b2034b9c96540f359459d63dd7ac63f.ctex[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://assets/art/menu/selection_marker.png.import[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/switch_off.png-e4278b34e7a772b4dc06e7e21cec3e1e.ctex[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://assets/art/menu/switch_off.png.import[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/switch_on.png-45c2f6b1b484df10af85808ed318d508.ctex[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://assets/art/menu/switch_on.png.import[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hero_idle.png-e75657b95848814b5ee8dab67bda6a31.ctex[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://assets/art/player/hero_idle.png.import[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hero_portrait.png-434fb639dc55e1d363aaaaffa6e3072e.ctex[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://assets/art/player/hero_portrait.png.import[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hero_walk_a.png-daa6ad8ec7eddc9d1a30d158ac69e90a.ctex[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://assets/art/player/hero_walk_a.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hero_walk_b.png-6b6fb0cfef6bd97db13dd4a059ede852.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/art/player/hero_walk_b.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hero_walk_cycle.png-917b45e1962cb28d14351adf2f311b1d.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/art/player/hero_walk_cycle.png.import[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/idle.svg-a1a7939b8e871d2d78af9971b82ae078.ctex[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://assets/art/player/idle.svg.import[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/walk_a.svg-1fcab3afbcde5963a30c224e0750edf8.ctex[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://assets/art/player/walk_a.svg.import[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/walk_b.svg-184d807636d7ec509eccf0b98a477513.ctex[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://assets/art/player/walk_b.svg.import[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hero_actions.png-7c5f148ccc4d420a37256b698756d1b6.ctex[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://assets/art/redesign/hero_actions.png.import[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hero_atlas.png-2aac2c7959b282643aaa3b7748059d56.ctex[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://assets/art/redesign/hero_atlas.png.import[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hero_portrait.png-722b4abb8268a0029e49525f9b63843b.ctex[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://assets/art/redesign/hero_portrait.png.import[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/workroom.png-d14e804a8ed839f80b39b6decbfba3a3.ctex[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://assets/art/redesign/workroom.png.import[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/map.png-2518ec8414f9e022ee524a6063a153ce.ctex[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://assets/art/ui/map.png.import[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/pause.png-d12649936794d5f2fe8e6b6c270e58c2.ctex[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://assets/art/ui/pause.png.import[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/phone.png-e92e271c0db81235e7e6288a2a18a5c5.ctex[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://assets/art/ui/phone.png.import[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/map.svg-bd647c159dcf2d97d1fa9a06cffffbef.ctex[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://assets/art/map.svg.import[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/after-hours.wav-b91034e0cddaeef8c211eb10655c3207.sample[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://assets/audio/after-hours.wav.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/first-light.wav-490989b6e52a5b32b858addf3f67aa58.sample[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://assets/audio/first-light.wav.import[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/phone_vibration.wav-e4bbc9d9c8a15d1047bea864c98e3cd8.sample[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://assets/audio/phone_vibration.wav.import[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/CormorantGaramond.ttf-4df4a7a181f7f4941b22ac596bc1be9f.fontdata[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://assets/fonts/cormorant_garamond/CormorantGaramond.ttf.import[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/Oswald.ttf-3dcda8dda6e5cf1ad0426c28bf9c220b.fontdata[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://assets/fonts/oswald/Oswald.ttf.import[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://data/apartment.json[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://data/city_map.json[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://data/dialogues.json[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://data/intro.json[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://data/phone.json[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://data/privacy_testnet.json[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-f5d144fdd1637455dadc2c015c146e17-intro.scn[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-2c4d174a19af0c4a8febce252c1b2ea9-apartment.scn[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-9ae7820dfc5b492c0424e6a9127ac776-main_menu.scn[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-c2c62cb8c73458cd122faf659769dc80-player.scn[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://scripts/art/apartment_light.gdc[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://scripts/art/apartment_time.gdc[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://scripts/art/redesign_poses.gdc[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://scripts/art/redesign_sound.gdc[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://scripts/art/room_foley.gdc[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://scripts/art/score.gdc[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://scripts/artist/canvas.gdc[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://scripts/artist/catalog.gdc[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://scripts/artist/desktop.gdc[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://scripts/artist/workbench.gdc[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://scripts/core/content.gdc[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://scripts/core/game_state.gdc[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://scripts/dialogue/dialogue_panel.gdc[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://scripts/interactions/interactable.gdc[39m[0m
+[  76% ] [90m[1msavepack[22m | Storing File: res://scripts/intro/apartment_reveal.gdc[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://scripts/intro/intro.gdc[39m[0m
+[  78% ] [90m[1msavepack[22m | Storing File: res://scripts/locations/apartment.gdc[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://scripts/map/city_map.gdc[39m[0m
+[  80% ] [90m[1msavepack[22m | Storing File: res://scripts/menu/main_menu.gdc[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://scripts/phone/phone.gdc[39m[0m
+[  82% ] [90m[1msavepack[22m | Storing File: res://scripts/phone/phone_work_apps.gdc[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://scripts/player/player_controller.gdc[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/episode_panel.gdc[39m[0m
+[  86% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/line_icons.gdc[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/menu_style.gdc[39m[0m
+[  88% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/new_game_panel.gdc[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/pause_panel.gdc[39m[0m
+[  90% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/settings_panel.gdc[39m[0m
+[  91% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/tasks_panel.gdc[39m[0m
+[  92% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/ui_style.gdc[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://scripts/wallet/receipt_store.gdc[39m[0m
+[  94% ] [90m[1msavepack[22m | Storing File: res://scripts/wallet/wallet_adapter.gdc[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://scripts/wallet/wallet_receipts.gdc[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://shaders/apartment_light.gdshader[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-19246414aa9fb561ced4b8dce477acec-default_bus_layout.res[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scenes/intro/intro.tscn.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scenes/locations/apartment.tscn.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scenes/menu/main_menu.tscn.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scenes/player/player.tscn.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/art/apartment_light.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/art/apartment_time.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/art/redesign_poses.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/art/redesign_sound.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/art/room_foley.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/art/score.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/artist/canvas.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/artist/catalog.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/artist/desktop.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/artist/workbench.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/core/content.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/core/game_state.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/dialogue/dialogue_panel.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/interactions/interactable.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/intro/apartment_reveal.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/intro/intro.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/locations/apartment.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/map/city_map.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/menu/main_menu.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/phone/phone.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/phone/phone_work_apps.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/player/player_controller.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/episode_panel.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/line_icons.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/menu_style.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/new_game_panel.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/pause_panel.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/settings_panel.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/tasks_panel.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/ui/ui_style.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/wallet/receipt_store.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/wallet/wallet_adapter.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/wallet/wallet_receipts.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://default_bus_layout.tres.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://.godot/global_script_class_cache.cfg[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://.godot/uid_cache.bin[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://project.binary[39m[0m
+[92m[ DONE ][39m [1msavepack[22m
+[0m
+
+EXIT=0
+DURATION_SECONDS=4
+b82e14a8372e07ac58abf333459175bbe2c156e2c66258390dcc7adb4900a535  /home/adil/Projects/Obsession-RC2/build/stage-06-1-linux/Obsession.x86_64
+26992fef543cc0f1c8a948b7b82632417097ff48c624e3c6eae8fb32789eb365  /home/adil/Projects/Obsession-RC2/build/stage-06-1-linux/Obsession.pck

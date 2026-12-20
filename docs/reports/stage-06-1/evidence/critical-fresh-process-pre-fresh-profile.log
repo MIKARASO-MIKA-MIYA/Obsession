@@ -1,0 +1,21 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=7162f06bc5d7a0997fc1d0bd3092e0bbba2fd32fc171218998a3888be0853d31
+73aad06c86da89f93817e901e7d2630b00048a59e312f7a27a3f531b5701e4e0  tests/stage_06_1_test.gd
+TYPE=AUTOMATED TEST / local receipt fixtures
+RESOLUTION=headless
+PROFILE=/tmp/obsession-stage061.3NQZUd/profiles/critical/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/profiles/critical/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/profiles/critical/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/profiles/critical/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/profiles/critical/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/profiles/critical/save DISPLAY= LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 100 env STAGE061_MODE=restart godot --headless --audio-driver Dummy -s tests/stage_06_1_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS legacy unfinished landscape is restored
+PASS portfolio state survives migration
+FAIL rent choice and apartment clock preserved
+PASS settings persist on restart
+PASS Continue reopens apartment rather than early finale
+PASS migration persisted to the normal save
+PASS confirmed paid finale survives fresh process
+PASS repeat Continue grants no further game reward
+PASS repeat Continue does not rewrite the save or receipt
+
+EXIT=1
+DURATION_SECONDS=1

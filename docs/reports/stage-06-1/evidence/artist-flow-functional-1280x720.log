@@ -1,0 +1,68 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=29e0c921c1fc010e7dc830a2eb1feac85826c89495d371e1558da94c9e80cc2f
+ff0731366abfbf50a5f0cc5e9e41d0008963613a0da2e6316cb3251ee4e992ce  tests/stage_06_1_test.gd
+TYPE=GRAPHICAL TEST / Xvfb and Dummy
+RESOLUTION=1280x720
+PROFILE=/tmp/obsession-stage061.3NQZUd/graph-final-1280x720.nCWw4l/artist-flow-functional-1280x720/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/graph-final-1280x720.nCWw4l/artist-flow-functional-1280x720/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/graph-final-1280x720.nCWw4l/artist-flow-functional-1280x720/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/graph-final-1280x720.nCWw4l/artist-flow-functional-1280x720/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/graph-final-1280x720.nCWw4l/artist-flow-functional-1280x720/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/graph-final-1280x720.nCWw4l/artist-flow-functional-1280x720/save DISPLAY=:85 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 180 env ZBW_ARTIST_PHASE=functional ZBW_ARTIST_RESOLUTION=1280x720 ZBW_SCREENSHOT_DIR=/tmp/obsession-stage061.3NQZUd/final-frames/artist-flow-functional-1280x720 godot --audio-driver Dummy --resolution 1280x720 -s tests/artist_flow_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+PASS capture 01-apartment
+PASS walk to hall_door
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+DISPLAY=1280x720 REQUESTED=1280x720
+PASS window size
+PASS fullscreen layout has design dimensions
+PASS capture 04-orders
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS timer waits for first brush
+PASS capture 05-drawing-urgent
+PASS capture 06-partial-city
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-city
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+PASS artist explicitly submits city
+PASS client approval read city
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+PASS capture 04-orders
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS a stationary click does not start the timer
+PASS urgent timer started
+PASS urgent order expires in real time
+PASS retry resets only failed attempt
+PASS capture 06-partial-emotion
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-emotion
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+PASS artist explicitly submits emotion
+PASS client approval read emotion
+PHASE=functional FAILURES=0
+
+EXIT=0
+DURATION_SECONDS=83

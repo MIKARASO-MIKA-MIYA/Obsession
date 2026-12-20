@@ -1,0 +1,9 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TYPE=AUTOMATED TEST / headless start after relocation
+RESOLUTION=headless
+COMMAND=env -i PATH=<system path> HOME=/tmp/obsession-stage061.3NQZUd/after-move.Fiddp8 XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/after-move.Fiddp8/data ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/after-move.Fiddp8 timeout 30s godot --path /home/adil/Projects/Obsession-RC2 --headless --audio-driver Dummy --quit-after 60
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+
+EXIT=0
+DURATION_SECONDS=1

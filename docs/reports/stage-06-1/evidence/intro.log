@@ -1,0 +1,42 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=29e0c921c1fc010e7dc830a2eb1feac85826c89495d371e1558da94c9e80cc2f
+ff0731366abfbf50a5f0cc5e9e41d0008963613a0da2e6316cb3251ee4e992ce  tests/stage_06_1_test.gd
+TYPE=AUTOMATED TEST
+RESOLUTION=headless
+PROFILE=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/intro/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/intro/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/intro/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/intro/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/intro/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/intro/save DISPLAY= LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 100 godot --headless --audio-driver Dummy -s tests/intro_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS verbatim 12 text blocks
+PASS pure black background
+PASS bundled serif font contains all monologue glyphs
+PASS vibration audio resource loaded
+PASS reading time depends on length
+PASS starts in darkness
+PASS text fades in as a whole
+PASS full text holds
+PASS left click advances exactly one block despite repeated input
+PASS second block displayed
+PASS key echo ignored
+PASS Space advances
+PASS Enter advances
+PASS Esc skips to apartment once
+PASS skip preserves existing save flow
+PASS black reveal covers apartment
+PASS movement is blocked during reveal
+PASS apartment reveal completes and frees itself
+PASS movement resumes after reveal
+PASS all blocks autoplay in order
+PASS dramatic black pause after sixth block
+PASS black pause before title
+PASS spaced title and chapter appear
+PASS vibration plays at end of title
+PASS automatic transition into apartment
+PASS automatic reveal completes
+PASS reduced-motion setting disables fade
+PASS reduced-motion skip works
+PASS reduced motion avoids reveal animation
+PROLOGUE failures=0
+
+EXIT=0
+DURATION_SECONDS=12

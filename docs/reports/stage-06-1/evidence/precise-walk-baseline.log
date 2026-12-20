@@ -1,0 +1,17 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TYPE=GRAPHICAL TEST / RC2 plus positional diagnostics
+RESOLUTION=1920x1080
+COMMAND=DISPLAY=:82 timeout 25s godot --audio-driver Dummy --resolution 1920x1080 --max-fps 5 -s /tmp/obsession-stage061.3NQZUd/approach_stress_baseline.gd (isolated profile /tmp/obsession-stage061.3NQZUd/stress-before/profile)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+
+STRESS_RESOLUTION=(1920, 1080) INITIAL_X=442.329986572266
+BASELINE_CROSS id=artist_computer target=740.0 previous=726.344116210938 actual=757.677429199219 in_range=true
+BASELINE_APPROACH id=artist_computer target=740.0 closest=13.6558837890625 crossed=true final=1189.0 elapsed_ms=7400
+FAIL walk to artist_computer
+FAIL real movement and PC interaction remain functional across slow frames
+
+EXIT=1
+DURATION_SECONDS=11

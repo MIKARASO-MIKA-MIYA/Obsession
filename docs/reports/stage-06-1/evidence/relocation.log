@@ -1,0 +1,17 @@
+SOURCE=/home/adil/Projects/Obsession/stage-06-1-rc2
+DESTINATION=/home/adil/Projects/Obsession-RC2
+TRACKED_DIFF_SHA256_BEFORE=45dafa0cceed19ab3ee4de1dd4e7ece4ad9dc59019f84192114ae2cf7eec6f9f  -
+TRACKED_DIFF_SHA256_AFTER=45dafa0cceed19ab3ee4de1dd4e7ece4ad9dc59019f84192114ae2cf7eec6f9f  -
+## fix/stage-06-1-critical
+ M data/dialogues.json
+ M scripts/artist/desktop.gd
+ M scripts/core/game_state.gd
+ M scripts/dialogue/dialogue_panel.gd
+ M scripts/locations/apartment.gd
+ M scripts/phone/phone_work_apps.gd
+ M scripts/ui/tasks_panel.gd
+ M scripts/wallet/wallet_adapter.gd
+?? docs/reports/stage-06-1/
+4b6b6e00124e399c9daa28e4d8384db973355e8b
+4b6b6e00124e399c9daa28e4d8384db973355e8b
+https://github.com/MIKARASO-MIKA-MIYA/Obsession.git

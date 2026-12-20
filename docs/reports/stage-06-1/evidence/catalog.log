@@ -1,0 +1,9 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TYPE=AUTOMATED TEST / catalog source verification
+RESOLUTION=static
+COMMAND=git diff --exit-code -- scripts/artist/catalog.gd; python3 catalog verification
+PASS mountains duration_seconds=0 amount_zat=100000
+PASS city duration_seconds=60 amount_zat=200000
+PASS emotion duration_seconds=45 amount_zat=300000
+EXIT=0
+DURATION_SECONDS=0

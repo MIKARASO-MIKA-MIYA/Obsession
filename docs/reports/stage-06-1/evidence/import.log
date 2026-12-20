@@ -1,0 +1,236 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+COMMAND=godot --headless --editor --import (clean isolated XDG)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Condition "_sock == -1" is true. Returning: FAILED
+   at: _inet_open (drivers/unix/net_socket_unix.cpp:288)
+While attempting to print an error, another error was printed:
+ERROR: Condition "p_image.is_null()" is true.
+   at: add_image (scene/gui/rich_text_label.cpp:4565)
+ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+   at: listen (core/io/tcp_server.cpp:56)
+While attempting to print an error, another error was printed:
+ERROR: Condition "p_image.is_null()" is true.
+   at: add_image (scene/gui/rich_text_label.cpp:4565)
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (48 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | StoryContent[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | ApartmentItem[39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | MenuStyle[39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | UiStyle[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (48 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | apartment_painted.png[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | background.svg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | bed.svg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | bedroom.png[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | desk.svg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | door.svg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | foreground.svg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | fridge.svg[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | hallway.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | hallway_panorama.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | kitchen.svg[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | kitchen_room.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | lighting.svg[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | rent.svg[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | workroom.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | city.webp[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | emotion.webp[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | mountains.webp[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | bedroom.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | hallway.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | kitchen.png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | background.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | dialog_surface.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | obsession_logo.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | selection_marker.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | switch_off.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | switch_on.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | hero_idle.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | hero_portrait.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | hero_walk_a.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | hero_walk_b.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | hero_walk_cycle.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | idle.svg[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | walk_a.svg[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | walk_b.svg[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | hero_actions.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | hero_atlas.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | hero_portrait.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | workroom.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | map.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | pause.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | phone.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | map.svg[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | after-hours.wav[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | first-light.wav[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | phone_vibration.wav[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | CormorantGaramond.ttf[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | Oswald.ttf[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (45 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | Oswald.ttf[39m[0m
+[   2% ] [90m[1mreimport[22m | CormorantGaramond.ttf[39m[0m
+[   4% ] [90m[1mreimport[22m | Oswald.ttf[39m[0m
+[   6% ] [90m[1mreimport[22m | CormorantGaramond.ttf[39m[0m
+[   8% ] [90m[1mreimport[22m | selection_marker.png[39m[0m
+[  10% ] [90m[1mreimport[22m | switch_off.png[39m[0m
+[  13% ] [90m[1mreimport[22m | switch_on.png[39m[0m
+[  15% ] [90m[1mreimport[22m | hero_idle.png[39m[0m
+[  17% ] [90m[1mreimport[22m | hero_portrait.png[39m[0m
+[  19% ] [90m[1mreimport[22m | hero_walk_a.png[39m[0m
+[  21% ] [90m[1mreimport[22m | hero_walk_b.png[39m[0m
+[  23% ] [90m[1mreimport[22m | hero_walk_cycle.png[39m[0m
+[  26% ] [90m[1mreimport[22m | idle.svg[39m[0m
+[  28% ] [90m[1mreimport[22m | walk_a.svg[39m[0m
+[  30% ] [90m[1mreimport[22m | walk_b.svg[39m[0m
+[  32% ] [90m[1mreimport[22m | hero_actions.png[39m[0m
+[  34% ] [90m[1mreimport[22m | hero_atlas.png[39m[0m
+[  36% ] [90m[1mreimport[22m | hero_portrait.png[39m[0m
+[  39% ] [90m[1mreimport[22m | workroom.png[39m[0m
+[  41% ] [90m[1mreimport[22m | map.png[39m[0m
+[  43% ] [90m[1mreimport[22m | pause.png[39m[0m
+[  45% ] [90m[1mreimport[22m | phone.png[39m[0m
+[  47% ] [90m[1mreimport[22m | map.svg[39m[0m
+[  50% ] [90m[1mreimport[22m | apartment_painted.png[39m[0m
+[  52% ] [90m[1mreimport[22m | background.svg[39m[0m
+[  54% ] [90m[1mreimport[22m | bed.svg[39m[0m
+[  56% ] [90m[1mreimport[22m | bedroom.png[39m[0m
+[  58% ] [90m[1mreimport[22m | desk.svg[39m[0m
+[  60% ] [90m[1mreimport[22m | door.svg[39m[0m
+[  63% ] [90m[1mreimport[22m | foreground.svg[39m[0m
+[  65% ] [90m[1mreimport[22m | fridge.svg[39m[0m
+[  67% ] [90m[1mreimport[22m | hallway.png[39m[0m
+[  69% ] [90m[1mreimport[22m | hallway_panorama.png[39m[0m
+[  71% ] [90m[1mreimport[22m | kitchen.svg[39m[0m
+[  73% ] [90m[1mreimport[22m | kitchen_room.png[39m[0m
+[  76% ] [90m[1mreimport[22m | lighting.svg[39m[0m
+[  78% ] [90m[1mreimport[22m | rent.svg[39m[0m
+[  80% ] [90m[1mreimport[22m | workroom.png[39m[0m
+[  82% ] [90m[1mreimport[22m | bedroom.png[39m[0m
+[  84% ] [90m[1mreimport[22m | hallway.png[39m[0m
+[  86% ] [90m[1mreimport[22m | kitchen.png[39m[0m
+[  89% ] [90m[1mreimport[22m | background.png[39m[0m
+[  91% ] [90m[1mreimport[22m | Oswald.ttf[39m[0m
+[  93% ] [90m[1mreimport[22m | CormorantGaramond.ttf[39m[0m
+[  95% ] [90m[1mreimport[22m | selection_marker.png[39m[0m
+[  97% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (45 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+ERROR: Condition "_sock == -1" is true. Returning: FAILED
+   at: _inet_open (drivers/unix/net_socket_unix.cpp:288)
+ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+   at: listen (core/io/tcp_server.cpp:56)
+
+EXIT=0
+DURATION_SECONDS=4

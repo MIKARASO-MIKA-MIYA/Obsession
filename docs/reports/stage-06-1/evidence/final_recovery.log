@@ -1,0 +1,20 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=29e0c921c1fc010e7dc830a2eb1feac85826c89495d371e1558da94c9e80cc2f
+ff0731366abfbf50a5f0cc5e9e41d0008963613a0da2e6316cb3251ee4e992ce  tests/stage_06_1_test.gd
+TYPE=AUTOMATED TEST
+RESOLUTION=headless
+PROFILE=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/final_recovery/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/final_recovery/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/final_recovery/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/final_recovery/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/final_recovery/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/final_recovery/save DISPLAY= LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 100 godot --headless --audio-driver Dummy -s tests/final_recovery_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS accepted artist saved
+PASS second valid save preserves predecessor
+PASS corrupt primary recovers previous slot
+PASS accepted order retained in previous slot
+PASS next valid save repairs primary
+PASS legacy early finale fixture
+PASS Continue repairs an early finale and restores control without a manual return
+PASS repair persists through a second load without changing order
+
+EXIT=0
+DURATION_SECONDS=1

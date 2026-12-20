@@ -1,0 +1,159 @@
+BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b
+TRACKED_DIFF_SHA256=29e0c921c1fc010e7dc830a2eb1feac85826c89495d371e1558da94c9e80cc2f
+ff0731366abfbf50a5f0cc5e9e41d0008963613a0da2e6316cb3251ee4e992ce  tests/stage_06_1_test.gd
+TYPE=AUTOMATED TEST / local receipt fixtures
+RESOLUTION=headless
+PROFILE=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/critical/save
+COMMAND=env -i PATH=/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/home/adil/.codex/tmp/arg0-linux/codex-arg0yT3Dfi:/home/adil/.dotnetup:/home/adil/.local/share/dotnetup/dotnet:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adil/.dotnet/tools:/home/adil/.vscode/extensions/openai.chatgpt-26.1215.41732-linux-x64/bin/linux-x86_64 HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/critical/home XDG_DATA_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/critical/data XDG_CONFIG_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/critical/config XDG_CACHE_HOME=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/critical/cache ZBW_TEST_DATA_DIR=/tmp/obsession-stage061.3NQZUd/core-profiles.llJyeE/critical/save DISPLAY= LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 timeout 100 godot --headless --audio-driver Dummy -s tests/stage_06_1_test.gd 
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS AVAILABLE saved fixture
+PASS AVAILABLE opens the real door dialogue
+PASS AVAILABLE expected door lock
+PASS AVAILABLE shows next actionable step
+PASS AVAILABLE blocks end
+PASS AVAILABLE returns player control
+PASS ACCEPTED saved fixture
+PASS ACCEPTED opens the real door dialogue
+PASS ACCEPTED expected door lock
+PASS ACCEPTED shows next actionable step
+PASS ACCEPTED blocks end
+PASS ACCEPTED returns player control
+PASS COMPLETED saved fixture
+PASS COMPLETED opens the real door dialogue
+PASS COMPLETED expected door lock
+PASS COMPLETED shows next actionable step
+PASS COMPLETED blocks end
+PASS COMPLETED returns player control
+PASS SUBMITTED saved fixture
+PASS SUBMITTED opens the real door dialogue
+PASS SUBMITTED expected door lock
+PASS SUBMITTED shows next actionable step
+PASS SUBMITTED blocks end
+PASS SUBMITTED returns player control
+PASS APPROVED saved fixture
+PASS APPROVED opens the real door dialogue
+PASS APPROVED expected door lock
+PASS APPROVED offers exit and stay
+PASS APPROVED ends chapter
+PASS offline issuance does not advance approval
+PASS PAYMENT_PENDING saved fixture
+PASS PAYMENT_PENDING opens the real door dialogue
+PASS PAYMENT_PENDING expected door lock
+PASS PAYMENT_PENDING offers exit and stay
+PASS PAYMENT_PENDING ends chapter
+PASS restart saved fixture
+PASS old ending recovered automatically
+PASS art progress and portfolio are retained
+PASS paid saved fixture
+PASS paid opened fixture journal
+PASS correct pre-existing local receipt validates PAID offline
+PASS validated PAID opens the real door dialogue
+PASS validated PAID expected door lock
+PASS validated PAID offers exit and stay
+PASS validated PAID ends chapter
+PASS finale credits exactly one validated Testnet receipt
+PASS interrupted saved fixture
+PASS interrupted opened fixture journal
+PASS interrupted gameplay save recovers from the receipt journal
+PASS no-receipt saved fixture
+PASS no-receipt enters payment review
+PASS no-receipt preserves original identifiers
+PASS no-receipt cannot issue another payment request
+PASS no-receipt cannot report confirmation
+PASS review can be checked in the phone
+PASS review cannot export a repeat payout
+PASS no-receipt never replaces wallet data
+PASS no-receipt stays pending on repeat Continue
+PASS bad-journal saved fixture
+PASS bad-journal opened fixture journal
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+   at: parse_string (core/io/json.cpp:601)
+   GDScript backtrace (most recent call first):
+       [0] read (res://scripts/wallet/receipt_store.gd:37)
+       [1] unique_confirmed_receipt (res://scripts/wallet/wallet_adapter.gd:280)
+       [2] _verified_artist_receipt (res://scripts/core/game_state.gd:507)
+       [3] _read_artist_orders (res://scripts/core/game_state.gd:575)
+       [4] load_game (res://scripts/core/game_state.gd:238)
+       [5] _continue_game (res://scripts/menu/main_menu.gd:116)
+       [6] continue_slot (res://tests/stage_06_1_test.gd:65)
+       [7] frames (res://tests/stage_06_1_test.gd:29)
+PASS bad-journal enters payment review
+PASS bad-journal preserves original identifiers
+PASS bad-journal cannot issue another payment request
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+   at: parse_string (core/io/json.cpp:601)
+   GDScript backtrace (most recent call first):
+       [0] read (res://scripts/wallet/receipt_store.gd:37)
+       [1] receipt_request (res://scripts/wallet/wallet_adapter.gd:273)
+       [2] check_artist_payment (res://scripts/core/game_state.gd:464)
+       [3] _check_receipt_rejected (res://tests/stage_06_1_test.gd:109)
+       [4] continue_slot (res://tests/stage_06_1_test.gd:70)
+       [5] frames (res://tests/stage_06_1_test.gd:29)
+PASS bad-journal cannot report confirmation
+PASS bad-journal never replaces wallet data
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+   at: parse_string (core/io/json.cpp:601)
+   GDScript backtrace (most recent call first):
+       [0] read (res://scripts/wallet/receipt_store.gd:37)
+       [1] unique_confirmed_receipt (res://scripts/wallet/wallet_adapter.gd:280)
+       [2] _verified_artist_receipt (res://scripts/core/game_state.gd:507)
+       [3] _read_artist_orders (res://scripts/core/game_state.gd:575)
+       [4] load_game (res://scripts/core/game_state.gd:238)
+       [5] _continue_game (res://scripts/menu/main_menu.gd:116)
+       [6] continue_slot (res://tests/stage_06_1_test.gd:65)
+       [7] frames (res://tests/stage_06_1_test.gd:29)
+PASS bad-journal stays pending on repeat Continue
+PASS other-order saved fixture
+PASS other-order opened fixture journal
+PASS other-order enters payment review
+PASS other-order preserves original identifiers
+PASS other-order cannot issue another payment request
+PASS other-order cannot report confirmation
+PASS other-order never replaces wallet data
+PASS other-order stays pending on repeat Continue
+PASS wrong-amount saved fixture
+PASS wrong-amount opened fixture journal
+PASS wrong-amount enters payment review
+PASS wrong-amount preserves original identifiers
+PASS wrong-amount cannot issue another payment request
+PASS wrong-amount cannot report confirmation
+PASS wrong-amount never replaces wallet data
+PASS wrong-amount stays pending on repeat Continue
+PASS wrong-address saved fixture
+PASS wrong-address opened fixture journal
+PASS wrong-address enters payment review
+PASS wrong-address preserves original identifiers
+PASS wrong-address cannot issue another payment request
+PASS wrong-address cannot report confirmation
+PASS wrong-address never replaces wallet data
+PASS wrong-address stays pending on repeat Continue
+PASS wrong-depth saved fixture
+PASS wrong-depth opened fixture journal
+PASS wrong-depth enters payment review
+PASS wrong-depth preserves original identifiers
+PASS wrong-depth cannot issue another payment request
+PASS wrong-depth cannot report confirmation
+PASS wrong-depth never replaces wallet data
+PASS wrong-depth stays pending on repeat Continue
+PASS wrong-txid saved fixture
+PASS wrong-txid opened fixture journal
+PASS wrong-txid enters payment review
+PASS wrong-txid preserves original identifiers
+PASS wrong-txid cannot issue another payment request
+PASS wrong-txid cannot report confirmation
+PASS wrong-txid never replaces wallet data
+PASS wrong-txid stays pending on repeat Continue
+PASS duplicate-txid saved fixture
+PASS duplicate-txid opened fixture journal
+PASS duplicate-txid enters payment review
+PASS duplicate-txid preserves original identifiers
+PASS duplicate-txid cannot issue another payment request
+PASS duplicate-txid cannot report confirmation
+PASS duplicate-txid never replaces wallet data
+PASS duplicate-txid stays pending on repeat Continue
+PASS review completes after the matching journal is restored without a reward
+STAGE_06_1_FAILURES=0
+
+EXIT=0
+DURATION_SECONDS=4
