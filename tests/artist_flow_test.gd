@@ -85,7 +85,7 @@ func approach(id: String) -> void:
 func start_chapter() -> void:
 	change_scene_to_file("res://scenes/menu/main_menu.tscn")
 	await frames()
-	if phase in ["live_prepare", "functional", "layout", "final_prepare"]:
+	if phase in ["live_prepare", "functional", "layout", "final_prepare", "public_privacy"]:
 		current_scene.new_game_button.pressed.emit()
 		await frames()
 		var skip := InputEventKey.new()
@@ -95,6 +95,8 @@ func start_chapter() -> void:
 		await frames(10)
 		room = current_scene
 		await snapshot("01-apartment")
+		if phase == "public_privacy":
+			return
 		await approach("hall_door")
 		await action("interact")
 		await approach("workroom_door")
@@ -432,6 +434,10 @@ func _run() -> void:
 		state.update_setting("fullscreen", true)
 	wallet = root.get_node("WalletAdapter")
 	await start_chapter()
+	if room == null or room.scene_file_path != "res://scenes/locations/apartment.tscn":
+		check(false, "chapter opens in the apartment")
+		quit(1)
+		return
 	if phase == "final_prepare":
 		await final_prepare()
 	elif phase in ["final_paid", "final_replay"]:

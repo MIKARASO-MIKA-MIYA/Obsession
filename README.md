@@ -49,7 +49,15 @@ ZCASH_RPC_COOKIE_FILE=/absolute/path/to/testnet-wallet/.cookie \
 
 ## 6. Testing
 
-The tests use separate game profiles. The deterministic wallet tests use stub responses or local loopback fixtures. Historical live evidence and display-test commands are in the [Stage 06.1 run index](docs/reports/stage-06-1/evidence/RUN_INDEX.md).
+On Linux with Godot 4.8, Python 3.10 or newer, and a desktop session or `xvfb-run`, run:
+
+```bash
+tests/run_all.sh
+```
+
+The runner imports the project and creates temporary profiles and logs. The functional drawing and desktop input tests use a real display. The art redesign test checks playback through a native audio driver. Use `tests/run_all.sh --headless` for the display-free checks, including public privacy at a fresh start. Loopback fixtures cover RPC failures and the PC payment flow. The tests do not require a wallet or funds.
+
+Manual live tests require an isolated synced Testnet wallet and previously recorded payouts. See the [Testnet and operator guide](docs/reports/stage-04/SUMMARY.md) and [graphical verification](docs/reports/final/GRAPHICAL_TESTS.md).
 
 ## 7. Project Limitations
 
