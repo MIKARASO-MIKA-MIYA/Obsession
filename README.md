@@ -4,19 +4,26 @@ Zcash Build Weekend Kazakhstan 2026 · Games & Entertainment
 
 ## 1. Team
 
-TODO: Confirm the submission roster and each member’s role.
+| Team member | Role |
+| --- | --- |
+| Kabyken Zhanibek | Game developer, contributing to the implementation of Obsession. |
+| Ashimzhan Shapagat | Narrative writer, shaping the story and writing the in-game dialogue. |
+| Madiuli Adil | Game developer, contributing to the implementation of Obsession. |
+| Mikaraso | Narrative writer and game developer, contributing to the story, dialogue, and implementation. |
 
 ### Existing work and AI assistance
 
-The submission builds on the repository’s earlier prototype and RC2. The [release notes](docs/reports/release-candidate/SUMMARY.md) and [Stage 06.1 notes](docs/reports/stage-06-1/SUMMARY.md) describe prior work. Codex assisted with code, tests, documentation, and the original procedural music. The RC2 report identifies ImageGen as the source of the three finished commission illustrations. TODO: Confirm the event-window contribution breakdown and the remaining asset-level AI attribution. See [asset credits](ASSETS.md).
+The submission builds on the repository’s earlier prototype and RC2. Codex assisted with code, tests, documentation, and the original procedural music. The RC2 report identifies ImageGen as the source of the three finished commission illustrations. The breakdown of contributions during the event and some asset credits remain unconfirmed. [Release notes](docs/reports/release-candidate/SUMMARY.md) · [Stage 06.1 notes](docs/reports/stage-06-1/SUMMARY.md) · [Asset credits](ASSETS.md)
 
 ## 2. Project Description
 
-Obsession is a Russian-language 2D narrative game about an artist facing overdue rent. In the first chapter, the player explores the apartment, accepts an illustration commission, paints it, and submits it for approval. A Testnet payout is optional. The phone’s Privacy Monitor explores which transaction details are visible to a wallet holder and to someone looking at public chain data.
+- **Problem.** It can be hard to tell what a digital payment reveals to the recipient, the sender, and a public observer. Obsession illustrates those differences through an artist’s commission and payout.
+- **Audience.** Russian-speaking narrative game players and people exploring Zcash payment privacy for the first time.
+- **How it works.** After losing his job, an artist returns to freelance illustration. In the first chapter, the player explores the apartment, accepts one of three commissions, traces brush paths at the easel, and submits the finished work. A simulated client approves the illustration. An optional Zcash Testnet payout connects the order to the phone’s Privacy Monitor.
 
 ## 3. Zcash Integration
 
-The local Testnet wallet issues a Unified Address for an approved commission. The game checks the receiving address, a supported shielded pool, the exact amount in zatoshi, and at least 10 confirmations in a regular profile. It records the confirmed TXID in a local receipt journal and rejects crediting the same TXID to another request. A confirmed journal entry can restore the game’s `PAID` state after a restart. The receipt journal stores payment metadata and omits memos. The operator sends the payout from a separate wallet. [Receipt tests](tests/wallet_receipt_test.gd) · [Recovery test](tests/final_recovery_test.gd) · [Operator guide](docs/reports/stage-04/SUMMARY.md)
+The Godot game connects to a local `zecd` Testnet wallet through JSON-RPC over loopback. After client approval, the wallet issues a Unified Address with an Orchard receiver. The game checks the receiving address, a supported shielded pool, the exact amount in zatoshi, and at least 10 confirmations in a regular profile. It records the confirmed TXID in a local receipt journal and rejects crediting the same TXID to another request. A confirmed journal entry can restore the game’s `PAID` state after a restart. The receipt journal stores payment metadata and omits memos. A separate Testnet wallet sends the payout. [Receipt tests](tests/wallet_receipt_test.gd) · [Recovery test](tests/final_recovery_test.gd) · [Operator guide](docs/reports/stage-04/SUMMARY.md)
 
 Zcash shielded outputs protect the recipient and transferred amount from public chain inspection. The public chain can still expose the TXID, block and timing information, and any transparent components of a mixed transaction. The operator receives the order’s address and amount when the player shares the request. The receiving wallet and the local game profile can expose the assigned address, amount, TXID, and confirmation status. Screenshots, shared requests, and anyone with access to the profile can link those details. The local RPC service is trusted. The game reads its cookie from an external file and sends RPC to `127.0.0.1`. The Privacy Monitor can open public evidence in the system browser when the player explicitly clicks the source.
 
@@ -24,14 +31,21 @@ The Privacy Monitor compares wallet information against the bundled public Testn
 
 ## 4. Installation
 
-Install Godot 4.8 Stable and obtain the repository. Run these two commands from the project root to import the assets and launch without Zcash. Leave `ZCASH_RPC_COOKIE_FILE` and `ZCASH_RPC_PORT` unset for offline play.
+Install Git and [Godot 4.8 Stable](https://godotengine.org/download/). Make the Godot executable available as `godot` on your PATH or substitute its full path in the commands below. Offline play uses the engine and the assets bundled in this repository. The automated suite also uses Bash and Python 3.10 or newer. A synced `zecd` Testnet wallet is needed only for live payment verification.
 
 ```bash
+git clone https://github.com/MIKARASO-MIKA-MIYA/Obsession.git
+cd Obsession
 godot --headless --path . --import
-godot --path .
 ```
 
 ## 5. Running the Project
+
+For the offline demo, leave `ZCASH_RPC_COOKIE_FILE` and `ZCASH_RPC_PORT` unset and launch from the repository root.
+
+```bash
+godot --path .
+```
 
 1. Start **Новая игра**. Read the phone messages and inspect the rent notice in the hallway and the refrigerator in the kitchen.
 2. Approach the computer in the workroom and press **E**. Open the **Север** browser and choose **Obsidian Arts** → **Найти заказ** → **Подробнее** → **Принять заказ**.
@@ -39,6 +53,8 @@ godot --path .
 4. Return to the computer to submit the painting and read the client’s response. After the client approves the painting, approach the front door to end the chapter. You can finish while the wallet is offline. At the door you can also choose to end the chapter without an approved painting. The ending reflects whether an approved work has a confirmed payout.
 
 Use **A/D** or the arrow keys to move, **E** to interact, **Enter** to advance dialogue, **P** for the phone, **Q** for tasks, **M** for the map, and **Esc** to close an interface or skip the intro.
+
+To inspect public evidence offline, open the phone with **P**, select **Приватность** (Privacy), choose **Наблюдатель** (Observer), and select **Публичные данные Testnet** (Public Testnet Data). Compare the transparent transaction, which has public output addresses and values, with the Ironwood example, which has no public output addresses or values in the snapshot.
 
 For the live path, connect a synced `zecd` Testnet wallet and keep its cookie outside the repository. After client approval, issue a payout request from the order page, share it with the operator, and check the receipt on the computer or phone. [Node and wallet setup](docs/reports/stage-01/SUMMARY.md)
 
@@ -51,19 +67,27 @@ The normal game profile uses 10 confirmations. For an isolated demo or test prof
 
 ## 6. Testing
 
-On Linux with Godot 4.8, Python 3.10 or newer, and a desktop session or `xvfb-run`, run:
+On Linux with Godot 4.8 and Python 3.10 or newer, start with the headless suite from the repository root.
 
 ```bash
-tests/run_all.sh
+bash tests/run_all.sh --headless
 ```
 
-The runner imports the project and creates temporary profiles and logs. The functional drawing and desktop input tests use a real display. The art redesign test checks playback through a native audio driver. Use `tests/run_all.sh --headless` for the display-free checks, including public privacy at a fresh start. Loopback fixtures cover RPC failures and the PC payment flow. The tests do not require a wallet or funds.
+The runner imports the project and prints the location of its temporary profiles and logs. A successful run ends with `Failed runs: 0`. Expected results include completing the offline chapter, showing public privacy evidence in a fresh profile, keeping a simulated payment pending below its confirmation threshold, marking it paid at the threshold, and restoring that state on reload. The headless suite requires no wallet or funds.
+
+For graphical checks, use a desktop session or `xvfb-run` and run `bash tests/run_all.sh`. The functional drawing and desktop input tests use a display, and the art redesign test requires a native audio driver. The known graphical test issues below describe the latest documented analysis.
 
 Manual live tests require an isolated synced Testnet wallet and previously recorded payouts. See the [Testnet and operator guide](docs/reports/stage-04/SUMMARY.md) and [graphical verification](docs/reports/final/GRAPHICAL_TESTS.md).
 
 ## 7. Project Limitations
 
+### Incomplete features
+
 - The client’s approval is simulated. The chapter contains the apartment and workroom. The office, city centre, and functional calls are absent.
 - The game uses Testnet. The UI issues receiving addresses and checks receipts. Sending requires the operator’s separate Testnet wallet. Viewing keys are outside the current implementation.
 - The public snapshot is static. The role comparison uses hard-coded illustrations. Display mode hides wallet address and amount on screen. The disclosure choice simulates sharing and does not transmit a statement.
+
+### Known issues and constraints
+
 - Progress and the receipt journal are local files. A local user with filesystem access can read or alter them. A screenshot can capture any payment information shown on screen.
+- The graphical art redesign test still uses an outdated key sequence for the rent dialogue. The smoke test verifies the current dialogue and its two choices. The timed-order graphical test passed on an isolated rerun after an initial timeout check failed. The performance probe uses the Unix `ps` command for memory measurements. [Project context and verification results](docs/PROJECT_CONTEXT.md#проверено-при-подготовке-этого-контекста)
