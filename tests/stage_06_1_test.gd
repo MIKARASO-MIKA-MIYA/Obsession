@@ -204,6 +204,23 @@ func _run() -> void:
 		return label.text.contains(ADDRESS) and label.text.contains(TXID) \
 			and label.text.contains("9 / 10") and label.text.contains("Игрок") and label.text.contains("Оператор")),
 		"phone shows address, checked TXID, depth, and both next actions")
+	create_slot("privacy-match", "PAID", {"order": {"txid": TXID}, "journal": {
+		REQUEST: receipt({"confirmations": 10})}})
+	var privacy_room: Node = await continue_slot()
+	privacy_room._show_phone()
+	privacy_room.phone.show_section("privacy", false)
+	var apps = privacy_room.phone.apps
+	await apps._load_privacy_receipt(ORDER)
+	var missing: Label = privacy_room.phone.find_child("PublicComparison", true, false)
+	check(missing != null and missing.text.contains("Публичного снимка для этого TXID нет"),
+		"privacy never substitutes an unrelated public snapshot")
+	var same_txid: String = apps.public_examples.shielded.txid
+	var example := receipt({"txid": same_txid, "confirmations": 10})
+	apps._render_txid_comparison(example)
+	var matches: Array[Node] = privacy_room.phone.find_children("PublicComparison", "Label", true, false)
+	var same_text: String = matches.back().text if matches.size() > 1 else ""
+	check(same_text.contains(apps.public_examples.shielded.observed_at) and same_text.contains("нет в публичных выходах"),
+		"privacy reads date and shielded fields from the exact matching snapshot")
 	create_slot("interrupted", "PAYMENT_PENDING", {"journal": {REQUEST: receipt()}})
 	await continue_slot()
 	check(state.artist_order(ORDER).status == "PAID", "interrupted gameplay save recovers from the receipt journal")

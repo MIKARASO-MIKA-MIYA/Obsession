@@ -109,7 +109,7 @@ func render_privacy() -> void:
 	if audience == 2 and show_public_snapshot:
 		_card("Privacy Monitor · публичный Testnet", "Две подтверждённые операции из открытого обозревателя.")
 	else:
-		_card("Privacy Monitor · учебное сравнение", "Условные адреса и суммы. Выберите, кто смотрит на платёж.")
+		_card("Privacy Monitor · учебное сравнение", "Иллюстрация, не данные. Условные адреса и суммы для разных участников.")
 	var roles := UiStyle.hbox(8)
 	phone.body.add_child(roles)
 	for index in AUDIENCES.size():
@@ -119,19 +119,19 @@ func render_privacy() -> void:
 		role.pressed.connect(_set_audience.bind(index))
 		roles.add_child(role)
 	# Keep the original keyboard/test affordance as a separate next-role control.
-	var next := UiStyle.quiet_button("Следующая роль", 14)
+	var next := UiStyle.quiet_button("Режим отображения: следующая роль", 14)
 	next.name = "ToggleObserver"
 	next.pressed.connect(func(): _set_audience((audience + 1) % AUDIENCES.size()))
 	phone.body.add_child(next)
 	if audience == 2 and not public_examples.is_empty():
 		_button("TogglePublicEvidence", "Учебная модель" if show_public_snapshot else "Публичные данные Testnet",
 			func(): show_public_snapshot = not show_public_snapshot; _redraw("privacy"))
+	_render_privacy_wallet()
 	if audience == 2 and show_public_snapshot and not public_examples.is_empty():
 		_render_public_evidence()
 	else:
 		_render_privacy_model()
 	_card("Что может раскрыть связь", "IP, выписка или переписка. В смешанном переводе видны прозрачные входы и выходы. Публичный TXID позволяет отследить включение в блок.")
-	_render_privacy_wallet()
 
 
 func _render_privacy_model() -> void:
@@ -165,21 +165,79 @@ func _render_public_evidence() -> void:
 func _render_privacy_wallet() -> void:
 	for id in ArtistCatalog.ORDERS:
 		var order := GameState.artist_order(id)
-		if order.status != "PAID":
+		if order.status not in ["PAID", "PAYMENT_PENDING"]:
 			continue
-		_button("PrivacyLive_" + id, "LIVE TESTNET · " + ArtistCatalog.ORDERS[id].title, _load_privacy_receipt.bind(id))
+		var receipt := WalletAdapter.receipt_request(order.request_id)
+		if receipt.get("txid", "").is_empty() or order.get("payment_review", false):
+			continue
+		_button("PrivacyLive_" + id, "Сравнить TXID · " + ArtistCatalog.ORDERS[id].title, _load_privacy_receipt.bind(id))
 		if privacy_artist != id:
 			continue
-		if privacy_receipt.get("status") == "confirmed":
-			var details := "TXID · %s\nПодтверждений · %d" % [privacy_receipt.txid, privacy_receipt.confirmations]
-			if audience == 2:
-				details += "\nАдрес и сумма shielded-выхода публично не раскрыты. TXID и глубина здесь взяты из проверки кошелька; независимый наблюдатель не опрашивался."
-			else:
-				var receipt := WalletAdapter.receipt_request(order.request_id)
-				details += "\nПолучатель · %s\nСумма · %s" % [receipt.get("address", ""), ArtistCatalog.amount_text(id)]
-			_card("Факты о выплате", details)
+		_render_txid_comparison(receipt)
+
+
+func _snapshot_for(txid: String) -> Dictionary:
+	for snapshot in public_examples.values():
+		if snapshot.get("txid", "") == txid:
+			return snapshot
+	return {}
+
+
+func _render_txid_comparison(receipt: Dictionary) -> void:
+	var txid: String = receipt.txid
+	_card("Сравнение по одному TXID", txid)
+	var columns := UiStyle.hbox(8)
+	phone.body.add_child(columns)
+	columns.name = "ReceiptComparison"
+	var wallet_fields := PackedStringArray()
+	var fresh: bool = privacy_receipt.get("txid") == txid and privacy_receipt.has("outputs")
+	var depth: Variant = privacy_receipt.get("confirmations") if fresh else receipt.get("confirmations")
+	var depth_source := "локальный RPC" if fresh else "журнал квитанций"
+	if depth == null:
+		wallet_fields.append("Глубина · нет сохранённого измерения [журнал квитанций]")
+	else:
+		wallet_fields.append("Глубина · %s [%s]" % [depth, depth_source])
+	if audience == 2:
+		wallet_fields.append("Адрес и сумма скрыты этим режимом отображения.")
+	else:
+		var matched := 0
+		if fresh:
+			for output in privacy_receipt.outputs:
+				if output.shielded and output.address == receipt.address:
+					if output.amount_zat > receipt.amount_zat - matched:
+						matched = -1
+						break
+					matched += output.amount_zat
+		if matched == receipt.amount_zat:
+			wallet_fields.append("Адрес · %s [локальный RPC]" % receipt.address)
+			wallet_fields.append("Сумма · %d zatoshi [локальный RPC]" % matched)
 		else:
-			_card("Живая проверка недоступна", "Проверьте локальный RPC. Учебная модель остаётся доступной.")
+			wallet_fields.append("Адрес · %s [журнал квитанций]" % receipt.address)
+			wallet_fields.append("Сверенная сумма · %d zatoshi [журнал квитанций]" % receipt.amount_zat)
+	_comparison_column(columns, "Кошелёк", "\n".join(wallet_fields), "WalletComparison")
+	var snapshot := _snapshot_for(txid)
+	var public_text := "Публичного снимка для этого TXID нет."
+	if not snapshot.is_empty():
+		public_text = "Дата · %s [снимок]\nБлок · %s [снимок]\nГлубина · %d [на дату снимка]" % [
+			snapshot.observed_at, snapshot.blockHeight, int(snapshot.confirmations)]
+		if snapshot.outputs.is_empty():
+			public_text += "\nАдрес и сумма · нет в публичных выходах [снимок]"
+		else:
+			for output in snapshot.outputs:
+				public_text += "\nАдрес · %s [снимок]\nСумма · %s zatoshi [снимок]" % [output.address, output.value]
+	_comparison_column(columns, "Публика", public_text, "PublicComparison")
+
+
+func _comparison_column(row: HBoxContainer, title: String, description: String, id: String) -> void:
+	var pane := UiStyle.quiet_panel(0.55)
+	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(pane)
+	var stack := UiStyle.vbox(5)
+	pane.add_child(UiStyle.margin(stack, 8))
+	stack.add_child(UiStyle.wrapped_label(title, 16, UiStyle.TEAL))
+	var details := UiStyle.wrapped_label(description, 14)
+	details.name = id
+	stack.add_child(details)
 
 
 func _set_audience(index: int) -> void:
@@ -203,7 +261,8 @@ func _load_privacy_receipt(id: String) -> void:
 		return
 	busy = true
 	var order := GameState.artist_order(id)
-	privacy_receipt = await WalletAdapter.incoming_transaction(order.txid, GameState.ARTIST_CONFIRMATIONS)
+	var receipt := WalletAdapter.receipt_request(order.request_id)
+	privacy_receipt = await WalletAdapter.incoming_transaction(receipt.txid, int(receipt.min_confirmations))
 	privacy_artist = id
 	busy = false
 	_redraw("privacy")

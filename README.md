@@ -20,7 +20,7 @@ The local Testnet wallet issues a Unified Address for an approved commission. Th
 
 Zcash shielded outputs protect the recipient and transferred amount from public chain inspection. The public chain can still expose the TXID, block and timing information, and any transparent components of a mixed transaction. The operator receives the order’s address and amount when the player shares the request. The receiving wallet and the local game profile can expose the assigned address, amount, TXID, and confirmation status. Screenshots, shared requests, and anyone with access to the profile can link those details. The local RPC service is trusted. The game reads its cookie from an external file and sends RPC to `127.0.0.1`. The Privacy Monitor can open public evidence in the system browser when the player explicitly clicks the source.
 
-The Privacy Monitor displays wallet information, an illustrative role comparison, and a bundled public Testnet snapshot. The [RC2 payout report](docs/reports/release-candidate/SUMMARY.md#zcash) records a 100,000-zatoshi Ironwood receipt credited at 10 confirmations. Additional historical Testnet readback is recorded in [the regression log](docs/reports/art-redesign/evidence/regression/testnet-readonly.txt).
+The Privacy Monitor compares wallet information against the bundled public Testnet snapshot for the same TXID. It labels the sources and the snapshot date, and explicitly indicates when the selected TXID has no snapshot. The role comparison is illustrative. The [RC2 payout report](docs/reports/release-candidate/SUMMARY.md#zcash) records a 100,000-zatoshi Ironwood receipt credited at 10 confirmations. Additional historical Testnet readback is recorded in [the regression log](docs/reports/art-redesign/evidence/regression/testnet-readonly.txt).
 
 ## 4. Installation
 
@@ -63,5 +63,5 @@ Manual live tests require an isolated synced Testnet wallet and previously recor
 
 - The client’s approval is simulated. The chapter contains the apartment and workroom. The office, city centre, and functional calls are absent.
 - The game uses Testnet. The UI issues receiving addresses and checks receipts. Sending requires the operator’s separate Testnet wallet. Viewing keys are outside the current implementation.
-- The public snapshot is static. The role comparison uses hard-coded illustrations. The observer mode hides data on screen. The disclosure choice simulates sharing and does not transmit a statement.
+- The public snapshot is static. The role comparison uses hard-coded illustrations. Display mode hides wallet address and amount on screen. The disclosure choice simulates sharing and does not transmit a statement.
 - Progress and the receipt journal are local files. A local user with filesystem access can read or alter them. A screenshot can capture any payment information shown on screen.
