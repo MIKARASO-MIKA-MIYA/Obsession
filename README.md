@@ -1,105 +1,59 @@
 # Obsession
 
-Психологическое 2D-приключение о художнике, который потерял работу и не успевает заплатить за квартиру. Первая глава проходит в его квартире. Первый заказ даёт ему шанс заработать рисованием, а Privacy Monitor показывает, какие сведения о выплате видит каждый участник.
+Zcash Build Weekend Kazakhstan 2026 · Games & Entertainment
 
-**Zcash Build Weekend Kazakhstan 2026 · Games & Entertainment**
+## 1. Team
 
-![Мастерская утром, днём, вечером и ночью](docs/reports/time-and-dialogue/evidence/day-cycle.webp)
+TODO: Confirm the submission roster and each member’s role.
 
-[Экраны и отчёт первой главы](docs/reports/release-candidate/SUMMARY.md) · [Рабочий стол и браузер Stage 06.2](docs/reports/stage-06-2/SUMMARY.md) · [Исправление клавиатуры в RC2](docs/reports/release-candidate/KEYBOARD.md) · [Диалог с выбором](docs/reports/time-and-dialogue/evidence/03c-dialogue-choices.png)
+### Existing work and AI assistance
 
-## Быстрый запуск
+The submission builds on the repository’s earlier prototype and RC2. The [release notes](docs/reports/release-candidate/SUMMARY.md) and [Stage 06.1 notes](docs/reports/stage-06-1/SUMMARY.md) describe prior work. Codex assisted with code, tests, documentation, and the original procedural music. The RC2 report identifies ImageGen as the source of the three finished commission illustrations. TODO: Confirm the event-window contribution breakdown and the remaining asset-level AI attribution. See [asset credits](ASSETS.md).
 
-Сборка для Windows использует Godot 4.8 Stable и рендерер Compatibility. Инструкция подготовки операторского кошелька рассчитана на Ubuntu. Для пролога, исследования квартиры и рисования достаточно Godot. Для живых выплат нужен отдельный Zcash Testnet-кошелёк.
+## 2. Project Description
 
-Из корня проекта выполните `godot --path .` или откройте `project.godot` в редакторе и нажмите **F5**.
+Obsession is a Russian-language 2D narrative game about an artist facing overdue rent. In the first chapter, the player explores the apartment, accepts an illustration commission, paints it, and submits it for approval. A Testnet payout is optional. The phone’s Privacy Monitor explores which transaction details are visible to a wallet holder and to someone looking at public chain data.
 
-| Клавиша | Действие |
-|---|---|
-| A / D или ← / → | Движение |
-| E | Взаимодействие или следующая реплика |
-| Enter | Раскрыть текущую реплику или продолжить диалог |
-| F у мольберта | Портфолио |
-| P / Q / M | Телефон, задания, карта. Кнопки рядом с игровыми часами тоже работают |
-| Esc | Закрыть интерфейс, открыть паузу или пропустить пролог |
-| ЛКМ | Вести кисть по подсвеченному контуру |
+## 3. Zcash Integration
 
-## Как пройти игровой сценарий
+The local Testnet wallet issues a Unified Address for an approved commission. The game checks the receiving address, a supported shielded pool, the exact amount in zatoshi, and at least 10 confirmations. It records the confirmed TXID in a local receipt journal and rejects crediting the same TXID to another request. A confirmed journal entry can restore the game’s `PAID` state after a restart. The receipt journal stores payment metadata and omits memos. The operator sends the payout from a separate wallet. [Receipt tests](tests/wallet_receipt_test.gd) · [Recovery test](tests/final_recovery_test.gd) · [Operator guide](docs/reports/stage-04/SUMMARY.md)
 
-1. Начните новую игру, откройте «Сообщения» на телефоне, выйдите из спальни и осмотрите квартиру. Уведомление об аренде находится в прихожей, холодильник — на кухне.
-2. В кабинете подойдите к компьютеру и нажмите **E**. Дважды нажмите ярлык браузера «Север» или откройте его с панели задач. На стартовой странице выберите Obsidian Arts → «Найти заказ» → «Подробнее» → «Принять заказ». Нажмите **Esc** и подойдите к мольберту.
-3. Откройте редактор у мольберта. Ведите кисть по подсвеченным точкам, удерживая ЛКМ. После завершения вернитесь к ПК, отправьте работу и прочитайте ответ заказчика.
-4. Создайте запрос на оплату на странице принятого заказчиком заказа. Заявку можно скопировать с компьютера или из приложения Zcash на телефоне для передачи оператору. С подключённым Testnet-кошельком оба интерфейса показывают состояние запроса и позволяют проверить поступление. Во вкладке «Приватность» телефона можно сравнить, какие сведения видят участники транзакции и публичный наблюдатель.
+Zcash shielded outputs protect the recipient and transferred amount from public chain inspection. The public chain can still expose the TXID, block and timing information, and any transparent components of a mixed transaction. The operator receives the order’s address and amount when the player shares the request. The receiving wallet and the local game profile can expose the assigned address, amount, TXID, and confirmation status. Screenshots, shared requests, and anyone with access to the profile can link those details. The local RPC service is trusted. The game reads its cookie from an external file and sends RPC to `127.0.0.1`. The Privacy Monitor can open public evidence in the system browser when the player explicitly clicks the source.
 
-| Заказ | Сложность | Время | Выплата в Testnet |
-|---|---|---:|---:|
-| Горный пейзаж | Лёгкая | Без таймера | 0,001 TAZ |
-| Ночной город | Средняя | 60 с | 0,002 TAZ |
-| Эмоции | Высокая | 45 с | 0,003 TAZ |
+The Privacy Monitor displays wallet information, an illustrative role comparison, and a bundled public Testnet snapshot. The [RC2 payout report](docs/reports/release-candidate/SUMMARY.md#zcash) records a 100,000-zatoshi Ironwood receipt credited at 10 confirmations. Additional historical Testnet readback is recorded in [the regression log](docs/reports/art-redesign/evidence/regression/testnet-readonly.txt).
 
-Первый мазок запускает таймер срочного заказа. После истечения времени работу можно повторить, а выход с незавершённого холста сохраняет прогресс. Готовые картины появляются на мольберте, в приложении «Мои рисунки», в портфолио Obsidian Arts и при сдаче. Чтобы завершить эпизод, осмотрите уведомление об аренде и холодильник, дождитесь приёмки хотя бы одной работы заказчиком и вернитесь к входной двери. При недоступном кошельке эпизод остаётся проходимым, а принятую заказчиком работу можно оставить до подключения Testnet.
+## 4. Installation
 
-## Zcash Testnet
-
-Для демонстрации запустите синхронизированный **zecd 0.11.0-rc1** в сети Testnet с RPC на `127.0.0.1`. Инструкция по нативной настройке Ubuntu есть в [Stage 01](docs/reports/stage-01/SUMMARY.md).
+Install Godot 4.8 Stable and obtain the repository. Run these two commands from the project root to import the assets and launch without Zcash. Leave `ZCASH_RPC_COOKIE_FILE` and `ZCASH_RPC_PORT` unset for offline play.
 
 ```bash
-ZCASH_RPC_COOKIE_FILE=/path/to/testnet-wallet/.cookie \
-  ZCASH_RPC_PORT=18232 godot --path .
-```
-
-Если локальный Testnet RPC уже запущен и cookie доступна из Windows, задайте переменные в PowerShell перед запуском Godot или экспортированной игры.
-
-```powershell
-$env:ZCASH_RPC_COOKIE_FILE = 'C:\path\to\testnet-wallet\.cookie'
-$env:ZCASH_RPC_PORT = '18232'
+godot --headless --path . --import
 godot --path .
 ```
 
-Игра выдаёт отдельный Unified Address для заказа и сверяет входящий shielded-выход, точную сумму и десять подтверждений. Отправка выполняется оператором из отдельного тестового кошелька с явным подтверждением запроса. TAZ не имеют денежной стоимости. Cookie и данные кошелька хранятся вне проекта.
+## 5. Running the Project
 
-В Windows-сборке **0.1.0-rc2** за «Горный пейзаж» получено **0,001 TAZ** в пуле Ironwood. TXID `94f8a59c160e7b9636f9ea903c35b1f2a0c306829d46577d329a8b60e3d8fd57` включён в блок 4765159. Игра записала статус `PAID` при 10 подтверждениях. [Транзакция в обозревателе Testnet](https://api.testnet.zecblock.com/v1/transactions/94f8a59c160e7b9636f9ea903c35b1f2a0c306829d46577d329a8b60e3d8fd57)
+1. Start **Новая игра**. Read the phone messages and inspect the rent notice in the hallway and the refrigerator in the kitchen.
+2. Approach the computer in the workroom and press **E**. Open the **Север** browser and choose **Obsidian Arts** → **Найти заказ** → **Подробнее** → **Принять заказ**.
+3. Close the computer with **Esc**, approach the easel, and press **E**. Hold the left mouse button and follow the highlighted stroke path.
+4. Return to the computer to submit the painting and read the client’s response. After the client approves the painting, approach the front door to end the chapter. You can finish while the wallet is offline.
 
-После перезапуска через «Продолжить» сохранились статус `PAID` и тот же TXID. Повторная сверка вернула `newly_confirmed = false`, журнал и сохранение остались прежними. Кошелёк показал ровно одно поступление по запросу. Операторский инструмент отклонил повторную отправку до обращения к RPC отправителя. [Релизный отчёт и результаты проверок](docs/reports/release-candidate/SUMMARY.md#zcash) · [Инструкция оператора](docs/reports/stage-04/SUMMARY.md)
+Use **A/D** or the arrow keys to move, **E** to interact, **Enter** to advance dialogue, **P** for the phone, **Q** for tasks, **M** for the map, and **Esc** to close an interface or skip the intro.
 
-![Подтверждённая выплата в Obsession RC2 после перезапуска игры](docs/reports/release-candidate/evidence/testnet-live/paid-after-restart.png)
-
-Privacy Monitor разделяет данные кошелька, учебную модель и публичный снимок двух подтверждённых транзакций Testnet. Кошелёк получателя видит свой входящий выход. Публичный наблюдатель видит TXID и включение в блок, а финансовые детали shielded-выхода скрыты. Переписка, выписки и прозрачные части смешанных операций могут раскрывать дополнительную информацию. Прозрачный пример взят из публичной истории Testnet. Живые выплаты игре выполняются shielded.
-
-## Проверки
-
-После импорта запустите тесты в отдельных каталогах сохранений. Для визуальных проверок и живого RPC используйте команды из [Stage 04](docs/reports/stage-04/SUMMARY.md).
+For the live path, connect a synced `zecd` Testnet wallet and keep its cookie outside the repository. After client approval, issue a payout request from the order page, share it with the operator, and check the receipt on the computer or phone. [Node and wallet setup](docs/reports/stage-01/SUMMARY.md)
 
 ```bash
-godot --headless --import
-for test in smoke_test intro_test artist_state_test wallet_guard_test; do
-  env -u ZCASH_RPC_COOKIE_FILE -u ZCASH_RPC_PORT \
-    ZBW_TEST_DATA_DIR="$(mktemp -d)" godot --headless -s "tests/$test.gd" || break
-done
+ZCASH_RPC_COOKIE_FILE=/absolute/path/to/testnet-wallet/.cookie \
+  ZCASH_RPC_PORT=18232 godot --path .
 ```
 
-Логи, кадры и ограничения проверки приведены в [релизном отчёте](docs/reports/release-candidate/SUMMARY.md).
+## 6. Testing
 
-## Проект и ресурсы
+The tests use separate game profiles. The deterministic wallet tests use stub responses or local loopback fixtures. Historical live evidence and display-test commands are in the [Stage 06.1 run index](docs/reports/stage-06-1/evidence/RUN_INDEX.md).
 
-- [Участники репозитория](https://github.com/MIKARASO-MIKA-MIYA/Obsession/graphs/contributors)
-- [Архитектура и точки подключения авторских реплик](docs/ARCHITECTURE.md)
-- [Аудит](docs/reports/stage-00/AUDIT.md) · [Настройка Testnet](docs/reports/stage-01/SUMMARY.md) · [WalletAdapter](docs/reports/stage-02/SUMMARY.md) · [Первый живой сценарий](docs/reports/stage-03/SUMMARY.md) · [Мастерская](docs/reports/stage-04/SUMMARY.md)
-- [Лицензия Oswald](assets/fonts/oswald/OFL.txt) · [Лицензия Cormorant Garamond](assets/fonts/cormorant_garamond/OFL.txt)
+## 7. Project Limitations
 
-Фоны квартиры и спрайты героя созданы для Obsession. Группы мазков используются в мини-игре. Три отдельные финальные работы созданы для Obsession при помощи ImageGen. Фоновая музыка написана специально для проекта. [Происхождение новых ресурсов](docs/reports/release-candidate/SUMMARY.md#ресурсы) [Происхождение графики](docs/reports/art-redesign/ASSET_PROMPTS.md) · [Фоны вечерней квартиры](docs/reports/visual-evening/ASSET_PROMPTS.md) · [Диалоги и время суток](docs/reports/time-and-dialogue/SUMMARY.md)
-
-## Экспорт и финальная проверка
-
-Установите [шаблоны экспорта Godot 4.8 Stable](https://godotengine.org/download/archive/4.8-stable/) и создайте папки `build/windows` и `build/linux`.
-
-```sh
-godot --headless --export-release "Windows x86_64" build/windows/Obsession.exe
-godot --headless --export-release "Linux x86_64" build/linux/Obsession.x86_64
-```
-
-Запускайте исполняемый файл рядом с его `Obsession.pck`. После распаковки Linux-архива при необходимости установите право запуска командой `chmod +x Obsession.x86_64`. Отчёты, тесты и инструменты оператора исключены из пакета. На Windows используйте `Godot_v4.8-stable_win64_console.exe` вместо команды `godot`, если редактор не добавлен в PATH.
-
-## Вклад и происхождение
-
-В истории проекта видны работа над авторским эпизодом, квартирой и интерфейсом, затем интеграция Testnet и механика мастерской. При подготовке к хакатону использовался Codex для реализации и проверки частей Godot, тестирования Zcash и работы с документацией. Состав команды, написание имён, роли и права на исходные художественные ресурсы нужно сверить с участниками перед подачей. Ссылки на лицензии включённых шрифтов приведены выше.
+- The client’s approval is simulated. The chapter contains the apartment and workroom. The office, city centre, and functional calls are absent.
+- The game uses Testnet. The UI issues receiving addresses and checks receipts. Sending requires the operator’s separate Testnet wallet. Viewing keys are outside the current implementation.
+- The public snapshot is static. The role comparison uses hard-coded illustrations. The observer mode hides data on screen. The disclosure choice simulates sharing and does not transmit a statement.
+- Progress and the receipt journal are local files. A local user with filesystem access can read or alter them. A screenshot can capture any payment information shown on screen.
