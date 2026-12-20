@@ -367,3 +367,5 @@ func _show_result(id: String) -> void:
 		else:
 			page = "easel"
 			_render()
+
+
