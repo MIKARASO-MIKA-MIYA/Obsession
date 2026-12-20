@@ -104,7 +104,7 @@ func refresh_picture() -> void:
 	var completed_at := -1.0
 	for id in Catalog.ORDERS:
 		var order := GameState.artist_order(id)
-		if order.status in ["COMPLETED", "SUBMITTED", "APPROVED", "PAYMENT_PENDING", "PAID"]:
+		if order.status in Catalog.FINISHED:
 			var stamp := float(order.get("completed_at", 0))
 			if completed_at <= stamp:
 				completed_at = stamp

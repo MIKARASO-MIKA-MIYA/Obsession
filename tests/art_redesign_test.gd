@@ -47,6 +47,15 @@ func _run() -> void:
 	room = current_scene
 	check(room.clock_label.text.begins_with("17:"), "HUD shows fictional apartment time")
 	await snapshot("01-character-and-apartment")
+	var idle_rect: Rect2 = room.player.idle_sprite.region_rect
+	var idle_texture: Texture2D = room.player.idle_sprite.texture
+	var idle_scale: Vector2 = room.player.idle_sprite.scale
+	var stable := true
+	for _sample in range(16):
+		await create_timer(0.23).timeout
+		stable = stable and room.player.idle_sprite.region_rect == idle_rect \
+			and room.player.idle_sprite.texture == idle_texture and room.player.idle_sprite.scale == idle_scale
+	check(stable, "idle keeps the same artwork, crop and scale for a complete breathing cycle")
 	await approach("bed")
 	await action("interact")
 	await create_timer(0.44).timeout
@@ -94,6 +103,9 @@ func _run() -> void:
 	await approach("fridge")
 	check(state.apartment_room == "kitchen", "enters the kitchen")
 	await snapshot("03b-kitchen")
+	await action("interact")
+	check(state.has_flag("refrigerator_checked"), "fridge interaction records the inspection")
+	await action("pause_game")
 	await approach("hall_door")
 	await action("interact")
 	await approach("rent")
@@ -112,7 +124,8 @@ func _run() -> void:
 	for entry in [[7.0, "Утро", "morning"], [12.0, "День", "day"], [18.0, "Вечер", "evening"], [23.0, "Ночь", "night"]]:
 		state.apartment_minutes = entry[0] * 60.0
 		await frames()
-		check(room.period_label.text == entry[1], "day period " + entry[1])
+		check(room.period_label.text.ends_with("  " + entry[1]) and room.period_label.text.strip_edges() != entry[1],
+			"day period with icon " + entry[1])
 		await snapshot("04-" + entry[2])
 	state.apartment_minutes = 1439.95
 	await create_timer(0.12).timeout
@@ -201,6 +214,39 @@ func _run() -> void:
 	check(AudioServer.is_bus_mute(0), "zero game volume mutes the master bus")
 	state.update_setting("volume", 0.8)
 	check(not AudioServer.is_bus_mute(0), "restoring game volume unmutes the master bus")
+	state.update_setting("music_volume", 0.0)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music"))
+		and not AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "music can be muted independently")
+	state.update_setting("effects_volume", 0.0)
+	state.update_setting("music_volume", 0.5)
+	state.update_setting("show_controls", false)
+	state.settings.effects_volume = 1.0
+	state.settings.music_volume = 1.0
+	state.settings.show_controls = true
+	state.load_settings()
+	check(is_equal_approx(state.settings.music_volume, 0.5) and is_zero_approx(state.settings.effects_volume)
+		and not state.settings.show_controls, "audio and controls preferences survive settings reload")
+	check(AudioServer.get_driver_name() != "Dummy" and room.score.playing, "apartment soundtrack plays on the native audio driver")
+	state.update_setting("fullscreen", true)
+	await create_timer(0.5).timeout
+	check(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, "fullscreen settings apply on Windows")
+	await snapshot("12-fullscreen-pause")
+	state.update_setting("fullscreen", false)
+	await create_timer(0.3).timeout
+	check(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED, "windowed settings apply on Windows")
+	await action("pause_game")
+	await approach("hall_door")
+	await action("interact")
+	await approach("door")
+	await action("interact")
+	check(room.dialogue.actions.get_child_count() == 2, "chapter ending is available after the apartment tasks")
+	if room.dialogue.actions.get_child_count() > 0:
+		room.dialogue.actions.get_child(0).pressed.emit()
+	await frames()
+	check(room.episode.visible and state.has_flag("episode_completed")
+		and state.artist_order("mountains").status == "APPROVED",
+		"first chapter ends offline with the approved illustration retained")
+	await snapshot("13-chapter-end")
 	# Let AudioServer drain the room's looping buses before ending the test process.
 	room.queue_free()
 	await create_timer(0.15).timeout

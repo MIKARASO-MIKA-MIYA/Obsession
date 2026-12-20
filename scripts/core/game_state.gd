@@ -30,7 +30,7 @@ var game_cash := 0
 var work: Dictionary = {}
 var artist_orders: Dictionary = {}
 var _artist_dialogues: Array[String] = []
-var settings := {"fullscreen": false, "reduced_motion": false, "dialogue_speed": 40, "volume": 0.8}
+var settings := {"fullscreen": false, "reduced_motion": false, "dialogue_speed": 40, "volume": 0.8, "music_volume": 0.8, "effects_volume": 1.0, "show_controls": true}
 const ARRIVAL_MINUTES := 17.0 * 60.0 + 35.0
 var apartment_minutes := ARRIVAL_MINUTES
 var storage_directory := "user://"
@@ -245,6 +245,9 @@ func load_settings() -> void:
 		settings.fullscreen = bool(config.get_value("display", "fullscreen", false))
 		settings.reduced_motion = bool(config.get_value("accessibility", "reduced_motion", false))
 		settings.dialogue_speed = clampi(int(config.get_value("accessibility", "dialogue_speed", 40)), 0, 90)
+		settings.show_controls = bool(config.get_value("accessibility", "show_controls", true))
+		settings.music_volume = clampf(float(config.get_value("audio", "music_volume", 0.8)), 0.0, 1.0)
+		settings.effects_volume = clampf(float(config.get_value("audio", "effects_volume", 1.0)), 0.0, 1.0)
 		settings.volume = clampf(float(config.get_value("audio", "volume", 0.8)), 0.0, 1.0)
 
 
@@ -254,13 +257,16 @@ func update_setting(key: String, value: Variant) -> void:
 	settings[key] = value
 	if key == "fullscreen":
 		apply_display_settings()
-	if key == "volume":
+	if key in ["volume", "music_volume", "effects_volume"]:
 		_apply_volume()
 	if _ensure_storage():
 		var config := ConfigFile.new()
 		config.set_value("display", "fullscreen", settings.fullscreen)
 		config.set_value("accessibility", "reduced_motion", settings.reduced_motion)
 		config.set_value("accessibility", "dialogue_speed", settings.dialogue_speed)
+		config.set_value("accessibility", "show_controls", settings.show_controls)
+		config.set_value("audio", "music_volume", settings.music_volume)
+		config.set_value("audio", "effects_volume", settings.effects_volume)
 		config.set_value("audio", "volume", settings.volume)
 		config.save(_storage_path(SETTINGS_NAME))
 	settings_changed.emit()
@@ -270,6 +276,16 @@ func _apply_volume() -> void:
 	var volume := float(settings.volume)
 	AudioServer.set_bus_mute(0, volume <= 0.001)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.001)))
+	_set_audio_bus(&"Music", settings.music_volume, -8.0)
+	_set_audio_bus(&"Ambience", settings.effects_volume, -4.0)
+	_set_audio_bus(&"SFX", settings.effects_volume, 0.0)
+	_set_audio_bus(&"UI", settings.effects_volume, 0.0)
+
+
+func _set_audio_bus(name: StringName, volume: float, trim: float) -> void:
+	var index := AudioServer.get_bus_index(name)
+	AudioServer.set_bus_mute(index, volume <= 0.001)
+	AudioServer.set_bus_volume_db(index, trim + linear_to_db(maxf(volume, 0.001)))
 
 
 func apply_display_settings() -> void:

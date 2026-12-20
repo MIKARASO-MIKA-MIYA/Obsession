@@ -1,5 +1,9 @@
 extends Node2D
 
+const Score = preload("res://scripts/art/score.gd")
+var score: AudioStreamPlayer
+var score_fade: Tween
+
 const ApartmentTime = preload("res://scripts/art/apartment_time.gd")
 const ApartmentLight = preload("res://scripts/art/apartment_light.gd")
 const ArtistDesktop = preload("res://scripts/artist/desktop.gd")
@@ -47,6 +51,10 @@ var desktop: Control
 var workbench: Node2D
 var apartment_light: CanvasLayer
 var interaction_pill: PanelContainer
+var interaction_fade: Tween
+var controls_hint: Control
+var toast: Label
+var toast_version := 0
 var artist_dialogues: Array[String] = []
 
 
@@ -58,7 +66,7 @@ func _ready() -> void:
 	add_child(apartment_light)
 	_build_hud()
 	Sound.play(self, "room", "Ambience", -22.0)
-	Sound.play(self, "music", "Music", -25.0)
+	score = Score.play(self, Score.FIRST_LIGHT, -16.0)
 	workbench = ArtistWorkbench.new()
 	$Background.add_child(workbench)
 	if not _load_room(GameState.apartment_room, GameState.player_x):
@@ -71,9 +79,11 @@ func _ready() -> void:
 	phone.name = "Phone"
 	canvas.add_child(phone)
 	phone.close_requested.connect(close_overlay)
+	phone.payment_received.connect(_announce.bind("Получена оплата за заказ"))
 	desktop = ArtistDesktop.new()
 	canvas.add_child(desktop)
 	desktop.closed.connect(_close_artist_screen)
+	desktop.artwork_completed.connect(_announce.bind("Иллюстрация готова · в портфолио"))
 	desktop.world_occlusion_changed.connect(_set_desktop_world_occlusion)
 	city_map = CityMap.new()
 	city_map.name = "Map"
@@ -103,6 +113,8 @@ func _ready() -> void:
 	GameState.artist_dialogue_requested.connect(_consume_artist_dialogues)
 	_consume_artist_dialogues()
 	GameState.settings_changed.connect(_update_camera_motion)
+	GameState.settings_changed.connect(_update_controls_hint)
+	_update_controls_hint()
 	_update_task()
 	if GameState.has_flag("episode_completed"):
 		_show_episode()
@@ -117,30 +129,34 @@ func _build_hud() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(hud)
 	UiStyle.full_rect(hud)
-	var header := UiStyle.quiet_panel()
+	var header := PanelContainer.new()
+	header.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(header)
 	header.position = Vector2(28, 20)
-	var box := UiStyle.vbox(0)
+	var box := UiStyle.vbox(3)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(box)
-	room_label = MenuStyle.label("", 22, MenuStyle.PAPER, true)
+	room_label = MenuStyle.label("", 28, MenuStyle.PAPER, true)
 	box.add_child(room_label)
-	task_button = UiStyle.quiet_button("", 14)
+	box.add_child(MenuStyle.rule(Color("ad8f5e")))
+	task_button = UiStyle.quiet_button("", 15)
+	task_button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	task_button.name = "TasksButton"
 	task_button.tooltip_text = "Задания"
 	task_button.pressed.connect(_toggle_tasks)
 	box.add_child(task_button)
 	artist_hint = UiStyle.wrapped_label("", 15, UiStyle.TEAL)
-	artist_hint.custom_minimum_size.x = 245
+	artist_hint.custom_minimum_size.x = 285
 	box.add_child(artist_hint)
 	recovery_hint = UiStyle.wrapped_label("Восстановлено резервное сохранение", 14, UiStyle.AMBER)
 	recovery_hint.visible = GameState.loaded_backup
 	box.add_child(recovery_hint)
 	if recovery_hint.visible:
 		get_tree().create_timer(9.0).timeout.connect(recovery_hint.hide)
-	clock_panel = UiStyle.scene_panel(0.95)
+	clock_panel = PanelContainer.new()
 	clock_panel.name = "ApartmentClock"
+	clock_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	clock_panel.z_index = 8
 	clock_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(clock_panel)
@@ -169,9 +185,12 @@ func _build_hud() -> void:
 	clock_actions = UiStyle.hbox(4)
 	tray.add_child(clock_actions)
 	_add_hud_button(clock_actions, "P", "Телефон", PHONE_ICON, _show_phone)
+	_add_hud_button(clock_actions, "Q", "Задания", preload("res://scripts/ui/line_icons.gd").make("tasks"), _toggle_tasks)
 	_add_hud_button(clock_actions, "M", "Карта", MAP_ICON, _show_map)
 	_add_hud_button(clock_actions, "Esc", "Пауза", PAUSE_ICON, _show_pause)
-	var bottom := UiStyle.quiet_panel()
+	var bottom := PanelContainer.new()
+	bottom.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	controls_hint = bottom
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -191,21 +210,52 @@ func _build_hud() -> void:
 			arrival_shortcuts.add_child(UiStyle.key_hint(entry[0], entry[1]))
 		arrival_shortcuts.visibility_changed.connect(bottom.reset_size)
 		get_tree().create_timer(14.0).timeout.connect(arrival_shortcuts.hide)
-	interaction_pill = UiStyle.scene_panel(0.91)
+	interaction_pill = UiStyle.quiet_panel(0.79)
 	interaction_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(interaction_pill)
+	interaction_pill.modulate.a = 0.0
 	interaction_pill.hide()
 	var hint := UiStyle.hbox(12)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.add_child(MenuStyle.label("E", 21, UiStyle.AMBER, true))
-	hint.add_child(MenuStyle.rule(MenuStyle.LINE, true))
-	prompt = UiStyle.label("", 17, UiStyle.PAPER)
+	var key := UiStyle.key_hint("E", "", 22)
+	hint.add_child(key)
+	prompt = UiStyle.label("", 16, UiStyle.PAPER)
 	hint.add_child(prompt)
 	var choices := UiStyle.vbox(5)
 	interaction_pill.add_child(choices)
 	choices.add_child(hint)
 	portfolio_hint = UiStyle.key_hint("F", "Портфолио", 22)
 	choices.add_child(portfolio_hint)
+	for label in [room_label, artist_hint, period_label, clock_label]:
+		label.add_theme_color_override("font_shadow_color", Color(0.03, 0.04, 0.05, 0.95))
+		label.add_theme_constant_override("shadow_offset_x", 1)
+		label.add_theme_constant_override("shadow_offset_y", 2)
+	var notices := CenterContainer.new()
+	canvas.add_child(notices)
+	UiStyle.full_rect(notices)
+	notices.offset_top = 24
+	notices.offset_bottom = -625
+	notices.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast = UiStyle.label("", 20, UiStyle.PAPER)
+	toast.add_theme_color_override("font_outline_color", Color("151f20"))
+	toast.add_theme_constant_override("outline_size", 10)
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notices.add_child(toast)
+	toast.hide()
+
+
+func _announce(message: String) -> void:
+	toast_version += 1
+	var version := toast_version
+	toast.text = message
+	toast.show()
+	get_tree().create_timer(4.0).timeout.connect(func():
+		if toast_version == version:
+			toast.hide())
+
+
+func _update_controls_hint() -> void:
+	controls_hint.visible = GameState.settings.show_controls
 
 
 func _add_hud_button(container: HBoxContainer, shortcut: String, title: String, icon: Texture2D, handler: Callable) -> void:
@@ -218,13 +268,14 @@ func _add_hud_button(container: HBoxContainer, shortcut: String, title: String, 
 
 
 func _update_task() -> void:
-	artist_hint.text = GameState.active_artist_hint()
-	if artist_hint.text.is_empty() and GameState.artist_orders.is_empty():
-		artist_hint.text = "Кабинет · найти заказ за компьютером"
-	artist_hint.visible = not artist_hint.text.is_empty()
-	task_button.text = "Осмотреть квартиру (%d/2)  [Q]" % GameState.progress()
-	if GameState.has_flag("apartment_exit_unlocked"):
-		task_button.text = "Можно выйти из квартиры  [Q]"
+	var goal := GameState.active_artist_hint()
+	artist_hint.text = goal
+	artist_hint.visible = not goal.is_empty() and GameState.progress() < 2
+	task_button.text = "Осмотреть квартиру · %d/2" % GameState.progress()
+	if GameState.progress() == 2:
+		if goal.is_empty():
+			goal = "Найти заказ в Obsidian Arts" if GameState.artist_orders.is_empty() else "Завершить эпизод у входной двери"
+		task_button.text = goal
 
 
 func _load_room(id: String, spawn_x: float) -> bool:
@@ -250,6 +301,7 @@ func _load_room(id: String, spawn_x: float) -> bool:
 	room_art.scale = Vector2(room_width / art_size.x, vertical_scale)
 	room_label.text = str(room.name)
 	nearest = null
+	_fade_prompt(false)
 	prompt.text = ""
 	for item in items:
 		objects.remove_child(item)
@@ -280,7 +332,9 @@ func _update_clock() -> void:
 	var label := "%02d:%02d" % [floori(minutes / 60.0), minutes % 60]
 	if clock_label.text != label:
 		clock_label.text = label
-		period_label.text = ApartmentTime.label(GameState.apartment_minutes)
+		var period := ApartmentTime.label(GameState.apartment_minutes)
+		var icon: String = {"Ночь": "☾", "Утро": "◐", "День": "☀", "Вечер": "◒"}[period]
+		period_label.text = icon + "  " + period
 
 
 func _process(delta: float) -> void:
@@ -295,12 +349,12 @@ func _process(delta: float) -> void:
 		if item.in_range(player.position.x) and (next == null or item.distance_to(player.position.x) < next.distance_to(player.position.x)):
 			next = item
 	if nearest != next:
+		_fade_prompt(is_instance_valid(next))
 		if is_instance_valid(nearest):
 			nearest.set_highlight(false)
 		nearest = next
 		if nearest:
 			nearest.set_highlight(true)
-	interaction_pill.visible = is_instance_valid(nearest)
 	if nearest:
 		portfolio_hint.visible = nearest.config.get("easel", false)
 		prompt.text = str(nearest.config.name)
@@ -308,8 +362,22 @@ func _process(delta: float) -> void:
 		if not flag.is_empty() and GameState.has_flag(flag):
 			prompt.text += "  ✓"
 		_position_action()
-	else:
-		prompt.text = ""
+
+
+
+func _fade_prompt(present: bool) -> void:
+	if interaction_fade:
+		interaction_fade.kill()
+	if GameState.settings.reduced_motion:
+		interaction_pill.modulate.a = 1.0 if present else 0.0
+		interaction_pill.visible = present
+		return
+	if present:
+		interaction_pill.show()
+	interaction_fade = create_tween()
+	interaction_fade.tween_property(interaction_pill, "modulate:a", 1.0 if present else 0.0, 0.14)
+	if not present:
+		interaction_fade.tween_callback(interaction_pill.hide)
 
 
 func _actor_screen() -> Vector2:
@@ -317,17 +385,22 @@ func _actor_screen() -> Vector2:
 
 
 func _position_action() -> void:
-	var actor := _actor_screen()
-	var viewport_width := get_viewport_rect().size.x
-	var width := interaction_pill.get_combined_minimum_size().x
-	var side := actor.x + 75.0
-	if side + width > viewport_width - 24.0:
-		side = actor.x - 75.0 - width
-	interaction_pill.position = Vector2(clampf(side, 24.0, viewport_width - width - 24.0), actor.y - 216.0)
+	var marker := get_viewport().get_canvas_transform() * nearest.global_position
+	var viewport_size := get_viewport_rect().size
+	interaction_pill.reset_size()
+	var bounds := interaction_pill.get_combined_minimum_size()
+	interaction_pill.position = Vector2(
+		clampf(marker.x + 13, 16, viewport_size.x - bounds.x - 16),
+		clampf(marker.y - bounds.y - 10, 120, viewport_size.y - bounds.y - 86))
 
 
 func _set_overlay(value: String) -> void:
 	overlay = value
+	if score_fade:
+		score_fade.kill()
+	var level := -11.0 if value in ["easel", "episode"] else -22.0 if value == "dialogue" else -16.0
+	score_fade = create_tween()
+	score_fade.tween_property(score, "volume_db", level, 0.75)
 	player.controls_enabled = value.is_empty()
 	player.pose_hint = value
 	hud.visible = value.is_empty()

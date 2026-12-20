@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS legacy version 1 retains previous state
+PASS legacy version 2 retains previous state
+PASS accept once
+PASS reject repeated acceptance
+PASS reject premature submit
+PASS reject premature payout
+PASS hook waits until screen closes
+PASS author hook uses existing dialogue
+PASS begin a stored drawing attempt
+PASS direct checkpoint cannot skip anchors
+PASS save partial strokes
+PASS restore partial stroke anchors

@@ -1,7 +1,6 @@
 extends RefCounted
 
 const ArtistCatalog = preload("res://scripts/artist/catalog.gd")
-const FAUCET := "https://faucet.testnet.valargroup.dev/"
 const AUDIENCES := ["Владелец", "Участник", "Наблюдатель"]
 const STATUS := {"pending": "Ожидание", "confirmed": "Подтверждено",
 	"failed": "Отклонено", "unavailable": "Недоступно"}
@@ -9,7 +8,6 @@ const STATUS := {"pending": "Ожидание", "confirmed": "Подтвержд
 var phone: Control
 var busy := false
 var wallet_note := ""
-var work_note := ""
 var history: Dictionary = {}
 var audience := 0
 var selected_artist := ""
@@ -42,63 +40,9 @@ func _redraw(section: String) -> void:
 
 
 func render_work() -> void:
-	GameState.recover_work_receipt()
+	if GameState.artist_orders.is_empty():
+		_card("Нет принятых заказов", "Откройте Obsidian Arts на компьютере в кабинете, чтобы найти первый заказ.")
 	_render_artist_orders(false)
-	var work := GameState.work
-	_card("Работа · сверка выписки",
-		"Сообщение диспетчера: «Сверьте бумажный счёт на рабочем столе. После проверки получите тестовые 0,02 TAZ и отметку о выполнении».")
-	if not work_note.is_empty():
-		_card("Задание", work_note)
-	if work.is_empty():
-		if GameState.has_flag("rent_notice_read"):
-			_button("AcceptWork", "Взять задание", func():
-				work_note = "" if GameState.accept_work() else "Не удалось сохранить задание."
-				_redraw("work"))
-		else:
-			_card("Задание недоступно", "Сначала прочитайте уведомление у входной двери.")
-		return
-	if not work.reviewed:
-		_card("Задание принято", "Вернитесь к письменному столу в кабинете и осмотрите бумаги.")
-		return
-	var request := WalletAdapter.receipt_request(work.request_id)
-	if not work.rewarded:
-		_card("Бумаги сверены", "Ожидается 2 000 000 zatoshi · 10 подтверждений Testnet.")
-		if request.get("status") == "unavailable":
-			_card("Журнал недоступен", "Проверьте сохранение и повторите.")
-		elif not request.has("address"):
-			_button("IssueWorkAddress", "Создать адрес вознаграждения", _issue)
-		else:
-			_button("OpenWorkWallet", "Открыть Zcash Wallet", func(): phone.show_section("zcash"))
-		return
-	_card("Подтверждено · ответ диспетчера",
-		"«Работа принята. Для архива хватит номера заказа. Можно также приложить выписку целиком».\nВы выбираете, что покажет герой. Это внутриигровой ответ.")
-	match work.decision:
-		"":
-			_button("OpenPrivacy", "Проверить видимость данных", func(): phone.show_section("privacy"))
-			_button("ShareReference", "Передать только номер заказа", _choose.bind("reference"))
-			_button("ShareStatement", "Передать полную выписку", _choose.bind("statement"))
-		"reference":
-			_card("Раскрытие · номер заказа", "«Номер принят. Финансовые записи остаются у вас».
-Задание закрыто.")
-		"statement":
-			_card("Раскрытие · выписка", "«Выписка принята. Теперь архив увидит и остальные суммы из неё».
-Задание закрыто.")
-
-
-func _choose(choice: String) -> void:
-	work_note = "" if GameState.choose_work_disclosure(choice) else "Не удалось сохранить выбор."
-	_redraw("work")
-
-
-func _issue() -> void:
-	if busy:
-		return
-	busy = true
-	var id := str(GameState.work.request_id)
-	var result := await WalletAdapter.create_receipt_request(id, GameState.WORK_AMOUNT_ZAT, GameState.WORK_CONFIRMATIONS)
-	busy = false
-	work_note = "" if result.has("address") else _description(result)
-	_redraw("work")
 
 
 func render_wallet() -> void:
@@ -117,25 +61,6 @@ func render_wallet() -> void:
 		_card("Проверка поступления", wallet_note)
 	_render_artist_orders(true)
 	_card("Zcash Wallet · LIVE TESTNET", "TAZ — тестовые средства. Доступный баланс учитывает политику подтверждений. Получение не требует исходящего баланса.")
-	var id := str(GameState.work.get("request_id", ""))
-	var request := WalletAdapter.receipt_request(id) if not id.is_empty() else {}
-	if request.has("address"):
-		_card("Адрес задания · " + STATUS.get(request.status, request.status),
-			"Ожидается 0,02000000 TAZ · 10 подтверждений.
-" + request.address)
-		_button("CopyWorkAddress", "Копировать адрес", func(): DisplayServer.clipboard_set(request.address))
-		_button("OpenFaucet", "Valar Faucet", func(): OS.shell_open(FAUCET))
-		_card("Получение", "Faucet обычно выдаёт 0,125 TAZ. Для задания нужен перевод ровно 0,02 TAZ с пополненного тестового кошелька. Faucet можно использовать для пополнения кошелька отправителя.")
-		if request.status == "confirmed":
-			_card("TXID задания", request.txid)
-		else:
-			var input := LineEdit.new()
-			input.name = "ReceiptTxid"
-			input.placeholder_text = "TXID перевода"
-			input.text = request.txid
-			input.max_length = 64
-			phone.body.add_child(input)
-			_button("VerifyReceipt", "Проверить поступление", func(): _verify(id, input.text.strip_edges()))
 	if history.get("status") == "available":
 		if history.receipts.is_empty():
 			_card("История LIVE TESTNET", "Входящих операций пока нет.")
@@ -145,20 +70,6 @@ func render_wallet() -> void:
 				"%d zatoshi · %d подтверждений\n%s" % [amount, receipt.confirmations, receipt.txid])
 	elif not history.is_empty():
 		_card("История LIVE TESTNET", "Недоступна. Обновите после подключения и синхронизации.")
-
-
-func _verify(id: String, txid: String) -> void:
-	if busy:
-		return
-	busy = true
-	var result := await WalletAdapter.check_receipt_request(id, txid)
-	busy = false
-	wallet_note = _description(result)
-	if GameState.work.get("request_id") == id and result.status == "confirmed":
-		GameState.recover_work_receipt()
-		if not GameState.work.rewarded:
-			wallet_note += " Не удалось сохранить игровой результат. Повторите проверку."
-	_redraw("zcash")
 
 
 func _load_history() -> void:
@@ -204,7 +115,7 @@ func render_privacy() -> void:
 	var next := UiStyle.quiet_button("Следующая роль", 14)
 	next.name = "ToggleObserver"
 	next.pressed.connect(func(): _set_audience((audience + 1) % AUDIENCES.size()))
-	roles.add_child(next)
+	phone.body.add_child(next)
 	if audience == 2 and not public_examples.is_empty():
 		_button("TogglePublicEvidence", "Учебная модель" if show_public_snapshot else "Публичные данные Testnet",
 			func(): show_public_snapshot = not show_public_snapshot; _redraw("privacy"))
@@ -262,8 +173,6 @@ func _render_privacy_wallet() -> void:
 			_card("Факты о выплате", details)
 		else:
 			_card("Живая проверка недоступна", "Проверьте локальный RPC. Учебная модель остаётся доступной.")
-	if GameState.work.get("rewarded", false):
-		_button("ReturnToWork", "Вернуться к ответу диспетчера", func(): phone.show_section("work"))
 
 
 func _set_audience(index: int) -> void:
@@ -274,11 +183,11 @@ func _set_audience(index: int) -> void:
 func _privacy_column(row: HBoxContainer, title: String, values: Array) -> void:
 	var pane := UiStyle.quiet_panel(0.55)
 	pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pane.custom_minimum_size.x = 290
+	pane.custom_minimum_size.x = 0
 	row.add_child(pane)
 	var stack := UiStyle.vbox(5)
 	pane.add_child(UiStyle.margin(stack, 8))
-	stack.add_child(UiStyle.label(title, 16, UiStyle.TEAL))
+	stack.add_child(UiStyle.wrapped_label(title, 16, UiStyle.TEAL))
 	stack.add_child(UiStyle.wrapped_label("Отправитель · %s\nПолучатель · %s\nСумма · %s\nTXID · публичный\nСтатус · включена в блок" % values, 14))
 
 
@@ -306,7 +215,7 @@ func _render_artist_orders(wallet_view: bool) -> void:
 					if GameState.artist_order(id).status == "PAYMENT_PENDING":
 						selected_artist = id
 						break
-			var options := UiStyle.hbox(5)
+			var options := UiStyle.vbox(5)
 			phone.body.add_child(options)
 			for id in eligible:
 				var button := UiStyle.quiet_button(ArtistCatalog.ORDERS[id].title, 14)
@@ -322,12 +231,14 @@ func _render_artist_orders(wallet_view: bool) -> void:
 		var receipt := WalletAdapter.receipt_request(order.request_id)
 		var description: String = ArtistCatalog.amount_text(id) + " · " + ArtistCatalog.LABELS[order.status]
 		if order.status == "PAID":
-			description += "\nВыплата получена · не менее %d подтверждений\n%s" % [GameState.ARTIST_CONFIRMATIONS, order.txid]
+			description += "\nВыплата получена · не менее %d подтверждений\n%s" % [GameState.ARTIST_CONFIRMATIONS, _short(order.txid)]
 		elif wallet_view and receipt.has("address"):
-			description += "\n" + str(receipt.address)
+			description += "\n" + _short(receipt.address)
 			if not receipt.txid.is_empty():
-				description += "\nTXID · " + str(receipt.txid)
+				description += "\nTXID · " + _short(receipt.txid)
 		_card("Obsidian Arts · " + title, description)
+		if wallet_view and order.status == "PAID":
+			_button("CopyTxid_" + id, "Копировать TXID", func(): DisplayServer.clipboard_set(order.txid))
 		if wallet_view and order.status == "PAYMENT_PENDING" and receipt.has("address"):
 			_button("CopyArtist_" + id, "Копировать адрес", func(): DisplayServer.clipboard_set(receipt.address))
 			_button("ExportArtist_" + id, "Копировать заявку для заказчика", func():
@@ -360,6 +271,10 @@ func _check_artist(id: String, txid: String) -> void:
 	else:
 		wallet_note = _description(result)
 	_redraw("zcash")
+
+
+func _short(value: String) -> String:
+	return value.left(13) + "…" + value.right(9) if value.length() > 25 else value
 
 
 func _select_artist(id: String) -> void:

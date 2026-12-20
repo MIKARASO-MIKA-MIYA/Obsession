@@ -1,0 +1,5 @@
+PASS malformed and no credential in output
+PASS wrong-id and no credential in output
+PASS wrong-network and no credential in output
+PASS timeout and no credential in output
+PASS connection refused and no credential in output

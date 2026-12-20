@@ -1,6 +1,7 @@
 extends Control
 
 signal closed
+signal artwork_completed
 signal world_occlusion_changed(occluded: bool)
 
 const Catalog = preload("res://scripts/artist/catalog.gd")
@@ -22,6 +23,9 @@ var at_easel := false
 var easel_thought := ""
 var header_actions: Array[Button] = []
 var header_title: Label
+var browser_bar: Label
+var browser_frame: PanelContainer
+var desktop_time: Label
 var computer_hum: AudioStreamPlayer
 var backdrop: ColorRect
 var wash: TextureRect
@@ -55,7 +59,9 @@ func _ready() -> void:
 	header_title = MenuStyle.label("Obsidian Arts", 27, MenuStyle.PAPER, true)
 	header_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	header.add_child(header_title)
-	for option in [["DesktopHome", "Рабочий стол", "desktop"], ["Orders", "Заказы", "orders"], ["OrderHistory", "История", "history"], ["Portfolio", "Портфолио", "portfolio"], ["ArtistMessages", "Сообщения", "artist_messages"]]:
+	desktop_time = UiStyle.label("", 17, UiStyle.TEAL)
+	header.add_child(desktop_time)
+	for option in [["DesktopHome", "Рабочий стол", "desktop"], ["Orders", "Заказы", "orders"], ["OrderHistory", "История", "history"], ["Portfolio", "Портфолио", "portfolio"], ["ArtistMessages", "Сообщения", "artist_messages"], ["ArtistPayments", "Выплаты", "payments"]]:
 		var button := UiStyle.quiet_button(option[1], 16)
 		button.name = option[0]
 		button.toggle_mode = true
@@ -67,6 +73,10 @@ func _ready() -> void:
 	close.pressed.connect(close_desktop)
 	header.add_child(close)
 	shell.add_child(MenuStyle.rule())
+	browser_frame = UiStyle.quiet_panel(0.84)
+	shell.add_child(browser_frame)
+	browser_bar = UiStyle.label("", 15, UiStyle.MUTED)
+	browser_frame.add_child(UiStyle.margin(browser_bar, 5))
 	body = UiStyle.vbox(9)
 	body.size_flags_vertical = SIZE_EXPAND_FILL
 	shell.add_child(body)
@@ -84,7 +94,7 @@ func open_desktop(easel: bool = false, initial_page: String = "") -> void:
 	backdrop.color = Color(0.055, 0.073, 0.09, 0.69) if easel else Color("151d25")
 	wash.visible = not easel
 	page = initial_page if not initial_page.is_empty() else ("easel" if easel else "desktop")
-	header_title.text = "Мастерская · мольберт" if easel else "Obsidian Arts"
+	header_title.text = "Мастерская · мольберт" if easel else "Мастерская"
 	note = ""
 	for button in header_actions:
 		button.visible = not easel
@@ -163,7 +173,12 @@ func _text(parent: Control, message: String, size_hint: int = 17) -> void:
 
 func _render() -> void:
 	var section := "orders" if page == "detail" else page
-	var sections := ["desktop", "orders", "history", "portfolio", "artist_messages"]
+	var sections := ["desktop", "orders", "history", "portfolio", "artist_messages", "payments"]
+	browser_frame.visible = not at_easel and page != "desktop"
+	browser_bar.text = "Obsidian Arts     /     obsidian.local/" + section
+	desktop_time.visible = not at_easel
+	var minutes := int(GameState.apartment_minutes)
+	desktop_time.text = "%02d:%02d" % [floori(minutes / 60.0), minutes % 60]
 	for index in header_actions.size():
 		header_actions[index].set_pressed_no_signal(section == sections[index])
 	for child in body.get_children():
@@ -185,6 +200,8 @@ func _render() -> void:
 			_draw_portfolio()
 		"artist_messages":
 			_draw_messages()
+		"payments":
+			_draw_payments()
 		"easel":
 			_draw_easel()
 		"detail":
@@ -211,7 +228,7 @@ func _draw_home() -> void:
 	var paid := 0
 	for id in Catalog.ORDERS:
 		var state := GameState.artist_order(id)
-		if state.status in ["COMPLETED", "SUBMITTED", "APPROVED", "PAYMENT_PENDING", "PAID"]:
+		if state.status in Catalog.FINISHED:
 			featured = id
 			completed += 1
 			if state.status == "PAID":
@@ -270,6 +287,9 @@ func _draw_orders() -> void:
 		if status in ["FAILED", "PAYMENT_PENDING"]:
 			ink = UiStyle.DANGER.lightened(0.47) if status == "FAILED" else UiStyle.AMBER
 		column.add_child(UiStyle.wrapped_label(Catalog.LABELS[status], 16, ink))
+		var filler := Control.new()
+		filler.size_flags_vertical = SIZE_EXPAND_FILL
+		column.add_child(filler)
 		var buttons := UiStyle.hbox(8)
 		column.add_child(buttons)
 		var detail := _button(buttons, "Order_" + id, "Бриф", _open_order.bind(id))
@@ -329,7 +349,7 @@ func _draw_portfolio() -> void:
 	var row := UiStyle.hbox(12)
 	body.add_child(row)
 	for id in Catalog.ORDERS:
-		if GameState.artist_order(id).status not in ["COMPLETED", "SUBMITTED", "APPROVED", "PAYMENT_PENDING", "PAID"]:
+		if GameState.artist_order(id).status not in Catalog.FINISHED:
 			continue
 		var entry := UiStyle.vbox(8)
 		entry.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -338,6 +358,7 @@ func _draw_portfolio() -> void:
 		image.custom_minimum_size.y = 176
 		image.configure(id, {}, true)
 		entry.add_child(image)
+		_text(entry, Catalog.LABELS[GameState.artist_order(id).status], 15)
 		_button(entry, "Portfolio_" + id, Catalog.ORDERS[id].title, _open_order.bind(id))
 	if row.get_child_count() == 0:
 		_text(body, "Завершённые иллюстрации появятся здесь.")
@@ -356,12 +377,25 @@ func _draw_messages() -> void:
 		_text(body, "Ответы появятся после сдачи работ.")
 
 
+func _draw_payments() -> void:
+	_text(body, "Выплаты · Zcash Testnet", 27)
+	var found := false
+	for id in Catalog.ORDERS:
+		var state := GameState.artist_order(id)
+		if state.status in ["APPROVED", "PAYMENT_PENDING", "PAID"]:
+			found = true
+			_button(body, "Payout_" + id, "%s · %s · %s" % [
+				Catalog.ORDERS[id].title, Catalog.amount_text(id), Catalog.LABELS[state.status]], _open_order.bind(id))
+	if not found:
+		_text(body, "Выплата становится доступна после приёмки работы заказчиком.")
+
+
 func _draw_detail() -> void:
 	var order := GameState.artist_order(active)
 	var spec: Dictionary = Catalog.ORDERS[active]
 	_text(body, spec.title + " · " + Catalog.LABELS[order.status], 27)
 	_text(body, spec.brief + "  " + Catalog.amount_text(active))
-	if order.status in ["COMPLETED", "SUBMITTED", "APPROVED", "PAYMENT_PENDING", "PAID"]:
+	if order.status in Catalog.FINISHED:
 		var artwork := ArtCanvas.new()
 		artwork.name = "CompletedArtwork"
 		artwork.custom_minimum_size.y = 195
@@ -445,7 +479,11 @@ func _draw_editor() -> void:
 	pigment_swatch.mouse_filter = MOUSE_FILTER_IGNORE
 	pigment_swatch.tooltip_text = "Цвет текущего мазка"
 	brush.add_child(pigment_swatch)
-	_text(notes, "Начните со светлого кольца. Удерживайте ЛКМ и ведите кисть по контуру. Между группами отпустите ЛКМ.", 17)
+	var instructions := UiStyle.wrapped_label("Удерживайте ЛКМ и ведите кисть к светлому кольцу. Между группами отпускайте кнопку.", 16)
+	instructions.visible = int(order.group) == 0
+	notes.add_child(instructions)
+	editor.checkpoint.connect(func(group: int, _point: int, _seconds: float, _started: bool):
+		instructions.visible = group == 0)
 	var feedback := UiStyle.wrapped_label("Esc — вернуться к мольберту.", 16, UiStyle.MUTED)
 	feedback.custom_minimum_size.y = 42
 	notes.add_child(feedback)
@@ -508,6 +546,7 @@ func _show_result(id: String) -> void:
 	if active == id and page == "editor":
 		if GameState.artist_order(id).status == "COMPLETED":
 			Sound.play(self, "finish", "UI", -13.0)
+			artwork_completed.emit()
 			close_desktop()
 		else:
 			page = "easel"

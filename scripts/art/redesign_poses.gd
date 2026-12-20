@@ -26,6 +26,7 @@ static func standing_pose(sprite: Sprite2D, index: int) -> void:
 
 
 const ACTIONS := preload("res://assets/art/redesign/hero_actions.png")
+const ACTION_SCALE := 0.89
 const REST := 0
 const LOWER := 1
 const SEATED := 2

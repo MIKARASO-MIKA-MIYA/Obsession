@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS legacy save accepts the archived job
+PASS desk inspection completes job
+PASS offline job stays recoverable without an address or reward
+PASS privacy model works without RPC
+PHASE=offline FAILURES=0

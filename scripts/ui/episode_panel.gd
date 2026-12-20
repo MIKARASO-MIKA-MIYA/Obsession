@@ -6,6 +6,7 @@ signal resume_artist_requested
 var resume_artist: Button
 var resume_note: Label
 var work_summary: Label
+var ending: Label
 
 func _ready() -> void:
 	UiStyle.full_rect(self)
@@ -21,7 +22,8 @@ func _ready() -> void:
 	var box := UiStyle.vbox(16)
 	panel.add_child(UiStyle.margin(box))
 	box.add_child(UiStyle.label("Эпизод завершён", 32))
-	box.add_child(UiStyle.wrapped_label("Квартира осмотрена. Дальнейшая история появится в следующей версии.", 22))
+	ending = UiStyle.wrapped_label("", 22)
+	box.add_child(ending)
 	work_summary = UiStyle.wrapped_label("", 16, UiStyle.TEAL)
 	box.add_child(work_summary)
 	resume_note = UiStyle.wrapped_label("", 15)
@@ -45,6 +47,9 @@ func show_episode(hint: String) -> void:
 			approved += 1
 		if order.status == "PAID":
 			paid += 1
+	ending.text = "Когда-то я зарабатывал деньги, чтобы жить. А потом начал жить только ради денег." if paid > 0 else (
+		"Первая работа принята. Завтра снова придётся думать об аренде." if approved > 0 else
+		"Холодильник почти пуст. У двери лежит счёт. В кабинете ещё горит экран.")
 	work_summary.visible = not GameState.artist_orders.is_empty()
 	work_summary.text = "Мастерская · принято работ %d · подтверждено выплат %d\nTAZ предназначены для Testnet. Аренда остаётся отдельным вопросом." % [approved, paid]
 	resume_note.text = hint

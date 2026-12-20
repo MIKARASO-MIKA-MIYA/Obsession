@@ -1,5 +1,7 @@
 extends Control
 
+const Score = preload("res://scripts/art/score.gd")
+
 const SettingsPanel = preload("res://scripts/ui/settings_panel.gd")
 const NewGamePanel = preload("res://scripts/ui/new_game_panel.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -23,6 +25,7 @@ var marker_tween: Tween
 
 
 func _ready() -> void:
+	Score.play(self, Score.AFTER_HOURS, -11.0)
 	menu_buttons = [new_game_button, continue_button, settings_button, exit_button]
 	new_game_button.pressed.connect(_new_game)
 	continue_button.pressed.connect(_continue_game)

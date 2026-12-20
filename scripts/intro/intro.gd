@@ -1,5 +1,7 @@
 extends Control
 
+const Score = preload("res://scripts/art/score.gd")
+
 const APARTMENT := "res://scenes/locations/apartment.tscn"
 const ApartmentReveal = preload("res://scripts/intro/apartment_reveal.gd")
 
@@ -29,6 +31,7 @@ var timeline: Tween
 
 
 func _ready() -> void:
+	Score.play(self, Score.FIRST_LIGHT, -18.0)
 	var content := StoryContent.read_dictionary("res://data/intro.json")
 	lines = content.get("lines", [])
 	dramatic_pause_after = int(content.get("dramatic_pause_after", 6))

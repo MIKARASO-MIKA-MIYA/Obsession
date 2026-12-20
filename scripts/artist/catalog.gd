@@ -9,6 +9,13 @@ const ORDERS := {
 		"brief": "Абстрактная иллюстрация о тревоге. Соберите напряжённые контуры и пересекающиеся цветовые акценты."}
 }
 
+const ARTWORK := {
+	"mountains": preload("res://assets/art/commissions/mountains.webp"),
+	"city": preload("res://assets/art/commissions/city.webp"),
+	"emotion": preload("res://assets/art/commissions/emotion.webp"),
+}
+const FINISHED := ["COMPLETED", "SUBMITTED", "APPROVED", "PAYMENT_PENDING", "PAID"]
+
 const LABELS := {
 	"AVAILABLE": "Доступен", "ACCEPTED": "Принят", "DRAWING": "Рисование",
 	"COMPLETED": "Готово к сдаче", "SUBMITTED": "На рассмотрении", "APPROVED": "Принят заказчиком",

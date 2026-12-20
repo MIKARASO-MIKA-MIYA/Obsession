@@ -7,6 +7,9 @@ var reduced_motion: CheckButton
 var back_button: Button
 var dialogue_speed: OptionButton
 var volume: HSlider
+var music: HSlider
+var effects: HSlider
+var controls_hint: CheckButton
 
 
 func _ready() -> void:
@@ -52,13 +55,12 @@ func _ready() -> void:
 	dialogue_speed.item_selected.connect(func(index: int):
 		GameState.update_setting("dialogue_speed", dialogue_speed.get_item_id(index)))
 	left.add_child(dialogue_speed)
-	left.add_child(UiStyle.label("Общая громкость", 16, UiStyle.MUTED))
-	volume = HSlider.new()
-	volume.min_value = 0.0
-	volume.max_value = 1.0
-	volume.step = 0.05
-	volume.value_changed.connect(func(value: float): GameState.update_setting("volume", value))
-	left.add_child(volume)
+	controls_hint = UiStyle.quiet_switch("Подсказки управления", GameState.settings.show_controls)
+	controls_hint.toggled.connect(func(value: bool): GameState.update_setting("show_controls", value))
+	left.add_child(controls_hint)
+	volume = _volume_slider(left, "Общая громкость", "volume")
+	music = _volume_slider(left, "Музыка", "music_volume")
+	effects = _volume_slider(left, "Звуки и окружение", "effects_volume")
 
 	columns.add_child(MenuStyle.rule(MenuStyle.LINE, true))
 	var right := UiStyle.vbox(5)
@@ -81,7 +83,7 @@ func _ready() -> void:
 	back_button.pressed.connect(func(): close_requested.emit())
 	footer.add_child(back_button)
 
-	var controls: Array[Control] = [fullscreen, reduced_motion, dialogue_speed, volume, back_button]
+	var controls: Array[Control] = [fullscreen, reduced_motion, dialogue_speed, controls_hint, volume, music, effects, back_button]
 	for index in controls.size():
 		var control := controls[index]
 		var previous := controls[posmod(index - 1, controls.size())]
@@ -100,5 +102,18 @@ func _sync_settings() -> void:
 	fullscreen.set_pressed_no_signal(GameState.settings.fullscreen)
 	reduced_motion.set_pressed_no_signal(GameState.settings.reduced_motion)
 	dialogue_speed.select(maxi(0, dialogue_speed.get_item_index(GameState.settings.dialogue_speed)))
+	controls_hint.set_pressed_no_signal(GameState.settings.show_controls)
 	volume.set_value_no_signal(GameState.settings.volume)
+	music.set_value_no_signal(GameState.settings.music_volume)
+	effects.set_value_no_signal(GameState.settings.effects_volume)
 	fullscreen.grab_focus()
+
+
+func _volume_slider(column: VBoxContainer, title: String, key: String) -> HSlider:
+	column.add_child(UiStyle.label(title, 16, UiStyle.MUTED))
+	var slider := HSlider.new()
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value_changed.connect(func(value: float): GameState.update_setting(key, value))
+	column.add_child(slider)
+	return slider

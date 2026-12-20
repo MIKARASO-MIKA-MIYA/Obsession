@@ -90,7 +90,7 @@ func scenario(phase: String, profile: String) -> void:
 		await action("phone")
 		await snap("02-phone")
 		await press(button("Tab_work"))
-		await press(button("AcceptWork"))
+		check(state.accept_work(), "legacy save accepts the archived job")
 		await snap("03-work")
 		await action("phone")
 		await item("workroom_door")
@@ -101,13 +101,14 @@ func scenario(phase: String, profile: String) -> void:
 		await action("phone")
 		if room.phone.section != "work":
 			await press(button("Tab_work"))
-		await press(button("IssueWorkAddress"))
+		await wallet.create_receipt_request(state.work.request_id, state.WORK_AMOUNT_ZAT, state.WORK_CONFIRMATIONS)
 		await settled()
 		var request: Dictionary = wallet.receipt_request(state.work.request_id)
 		if phase == "offline":
 			check(wallet.status == "unconfigured" and not request.has("address") \
 				and state.game_cash == 0 and not state.work.rewarded,
 				"offline job stays recoverable without an address or reward")
+			await press(button("PhoneHome"))
 			await press(button("Tab_privacy"))
 			check(button("ToggleObserver") != null, "privacy model works without RPC")
 			return
@@ -119,9 +120,11 @@ func scenario(phase: String, profile: String) -> void:
 		var file := FileAccess.open(profile.path_join("receive.json"), FileAccess.WRITE)
 		file.store_string(JSON.stringify(request.address))
 		file.close()
-		await press(button("OpenWorkWallet"))
+		await press(button("PhoneHome"))
+		await press(button("Tab_zcash"))
 		await settled()
 		await snap("04-wallet-pending")
+		await press(button("PhoneHome"))
 		await press(button("Tab_privacy"))
 		await snap("05-privacy-shielded")
 		await press(button("PrivacyRole2"))
@@ -137,15 +140,10 @@ func scenario(phase: String, profile: String) -> void:
 	if phase in ["observe", "interrupt"]:
 		var request: Dictionary = wallet.receipt_request(state.work.request_id)
 		check(request.status == "pending" and state.game_cash == 0, "unrewarded before verification")
-		var tx_input: LineEdit = room.phone.find_child("ReceiptTxid", true, false)
-		if tx_input == null:
-			check(false, "receipt field")
-			return
-		tx_input.text = txid
 		var blocked_path := profile.path_join("progress.json.tmp")
 		if phase == "interrupt":
 			check(DirAccess.make_dir_absolute(blocked_path) == OK, "inject save interruption")
-		await press(button("VerifyReceipt"))
+		await wallet.check_receipt_request(state.work.request_id, txid)
 		await settled()
 		request = wallet.receipt_request(state.work.request_id)
 		if phase == "interrupt":
@@ -163,12 +161,10 @@ func scenario(phase: String, profile: String) -> void:
 	await press(button("RefreshHistory"))
 	await settled()
 	await snap("08-wallet-confirmed")
-	await press(button("Tab_work"))
-	check((button("ShareReference") != null) == (phase != "replay"),
-		"employer response opens once and choice stays finalized")
-	await snap("09-event-opened")
+	check(state.work.decision.is_empty() == (phase != "replay"),
+		"archived choice stays finalized")
 	if phase != "replay":
-		await press(button("ShareReference"))
+		check(state.choose_work_disclosure("reference"), "legacy disclosure can be recovered")
 	check(state.work.decision == "reference" and state.game_cash == 1,
 		"privacy choice changes response without crediting again")
 	await snap("10-digital-exposure")

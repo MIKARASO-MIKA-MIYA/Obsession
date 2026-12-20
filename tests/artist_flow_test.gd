@@ -47,6 +47,8 @@ func action(name: String) -> void:
 
 
 func press(id: String) -> void:
+	if id.begins_with("Tab_") and room.phone.section != "home":
+		await press("PhoneHome")
 	var button := room.find_child(id, true, false) as Button
 	if button == null or not button.is_visible_in_tree() or button.disabled:
 		check(false, "button unavailable " + id)
@@ -287,7 +289,7 @@ func payment() -> void:
 				"real wallet history contains payout")
 			await snapshot("12-paid-wallet")
 			await press("Tab_work")
-			check(room.phone.tabs.work.text.contains("1"), "phone shows paid notification count")
+			check(room.phone.find_child("Tab_work", true, false).text.contains("1"), "phone shows paid notification count")
 			await snapshot("13-phone-notification")
 			await press("Tab_privacy")
 			await press("ToggleObserver")
@@ -362,7 +364,7 @@ func final_paid() -> void:
 			"confirmed history " + id)
 	await snapshot("wallet-three-paid")
 	await press("Tab_work")
-	check(room.phone.tabs.work.text.contains("3"), "phone notifies three payouts")
+	check(room.phone.find_child("Tab_work", true, false).text.contains("3"), "phone notifies three payouts")
 	await snapshot("work-three-paid")
 	await press("Tab_privacy")
 	await press("PrivacyRole2")

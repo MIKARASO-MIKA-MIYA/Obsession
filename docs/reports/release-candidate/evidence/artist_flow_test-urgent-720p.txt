@@ -1,0 +1,42 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4050 Laptop GPU
+
+PASS capture 01-apartment
+PASS walk to hall_door
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+PASS fullscreen layout has design dimensions
+PASS capture 04-orders
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS timer waits for first brush
+PASS capture 05-drawing-urgent
+PASS capture 06-partial-city
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-city
+PASS walk to artist_computer
+PASS capture 02-workspace
+PASS hero sits and desktop locks movement
+PASS capture 03-desktop
+PASS capture 04-orders
+PASS accepted without opening editor
+PASS PC does not offer drawing
+PASS Esc stands up and unlocks walking
+PASS walk to artist_easel
+PASS easel locks movement separately
+PASS starts drawing at easel
+PASS a stationary click does not start the timer
+PASS urgent timer started
+PASS urgent order expires in real time
+PASS retry resets only failed attempt
+PASS capture 06-partial-emotion
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-emotion
+PHASE=functional FAILURES=0

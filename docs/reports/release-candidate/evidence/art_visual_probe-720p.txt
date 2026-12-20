@@ -1,0 +1,50 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4050 Laptop GPU
+
+PASS capture 01-character-and-apartment
+PASS capture walk-00
+WALK_SAMPLE index=0 x=255.5 frame_rect=[P: (887.0, 0.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-01
+WALK_SAMPLE index=1 x=290.7 frame_rect=[P: (443.0, 443.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-02
+WALK_SAMPLE index=2 x=330.7 frame_rect=[P: (0.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-03
+WALK_SAMPLE index=3 x=369.7 frame_rect=[P: (887.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-04
+WALK_SAMPLE index=4 x=407.0 frame_rect=[P: (1330.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-05
+WALK_SAMPLE index=5 x=443.9 frame_rect=[P: (443.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-06
+WALK_SAMPLE index=6 x=483.4 frame_rect=[P: (887.0, 0.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-07
+WALK_SAMPLE index=7 x=524.5 frame_rect=[P: (443.0, 443.0), S: (444.0, 443.0)] state=Walk
+PASS capture walk-08
+WALK_SAMPLE index=8 x=563.7 frame_rect=[P: (887.0, 443.0), S: (443.0, 443.0)] state=Walk
+PASS capture walk-09
+WALK_SAMPLE index=9 x=602.9 frame_rect=[P: (1330.0, 0.0), S: (444.0, 443.0)] state=Walk
+PASS capture 02-stop
+PASS walk to hall_door
+PASS capture 03-hallway
+PASS walk to workroom_door
+PASS walk to artist_computer
+PASS capture 04-workspace
+PASS capture seating before the computer covers it
+PASS capture 05-desktop
+PASS capture 06-orders
+PASS walk to artist_easel
+PASS capture 07-easel
+PASS capture 08-drawing
+PASS capture 06-partial-mountains
+PASS finished work displayed on easel and player walks
+PASS capture 07-finished-room-mountains
+PASS capture 09-finished
+PASS walk to artist_computer
+PASS capture 09b-handoff
+PASS capture 09c-portfolio
+PASS painted work submitted and approved
+PASS offline payment request never advances the order
+PASS standing transition returns movement and world visibility
+PASS capture 10-phone
+PASS capture 11-privacy
+PASS capture 11b-public-testnet
+VISUAL_FAILURES=0

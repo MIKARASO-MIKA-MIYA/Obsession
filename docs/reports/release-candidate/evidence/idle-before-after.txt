@@ -1,0 +1,12 @@
+Baseline d205d95
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+idle t=2.7 texture=res://assets/art/redesign/hero_atlas.png scale=(1.04, 1.04)
+idle t=2.9 texture=res://assets/art/redesign/hero_actions.png scale=(0.9256, 0.9256)
+idle t=0.01 texture=res://assets/art/redesign/hero_atlas.png scale=(1.04, 1.04)
+Release candidate
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+idle t=2.7 texture=res://assets/art/redesign/hero_atlas.png scale=(1.04, 1.04)
+idle t=2.9 texture=res://assets/art/redesign/hero_atlas.png scale=(1.04, 1.04)
+idle t=0.01 texture=res://assets/art/redesign/hero_atlas.png scale=(1.04, 1.04)

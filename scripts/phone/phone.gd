@@ -1,20 +1,32 @@
 extends Control
 
 signal close_requested
+signal payment_received
 const Sound = preload("res://scripts/art/redesign_sound.gd")
 const WorkApps = preload("res://scripts/phone/phone_work_apps.gd")
 var apps: RefCounted
 var phone_data: Dictionary
 var body: VBoxContainer
 var scroll: ScrollContainer
-var section := "messages"
+var section := "home"
 var balance_label: Label
 var status_label: Label
 var refresh_button: Button
-var tabs: Dictionary = {}
+const APPS := [
+	["messages", "Сообщения", "message"], ["contacts", "Контакты", "person"],
+	["calls", "Звонки", "call"], ["finance", "Финансы", "finance"],
+	["zcash", "Zcash", "cash"], ["work", "Obsidian Arts", "work"],
+	["privacy", "Приватность", "lock"],
+]
+var tiles: GridContainer
+var app_title: Label
+var time_label: Label
+var home_button: Button
+var handset: PanelContainer
 var _entrance: Tween
 var _notification_sound: AudioStreamPlayer
-var _paid_badge := -1
+var _paid_orders: Dictionary = {}
+var _observing_payments := false
 
 
 func _ready() -> void:
@@ -24,48 +36,52 @@ func _ready() -> void:
 	var dimmer := UiStyle.screen_dimmer(0.39)
 	add_child(dimmer)
 	UiStyle.full_rect(dimmer)
-	var center := CenterContainer.new()
-	add_child(center)
-	UiStyle.full_rect(center)
-	var panel := UiStyle.quiet_panel(0.965)
-	var frame := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-	frame.bg_color = Color("232926")
-	frame.border_color = Color("746c5b")
-	frame.set_corner_radius_all(12)
-	frame.shadow_color = Color(0.035, 0.028, 0.023, 0.45)
-	frame.shadow_size = 14
-	panel.add_theme_stylebox_override("panel", frame)
-	panel.custom_minimum_size = Vector2(730, 540)
-	center.add_child(panel)
-	var content := UiStyle.vbox(12)
-	panel.add_child(UiStyle.margin(content, 13))
-	var header := UiStyle.hbox(12)
-	content.add_child(header)
-	var title := MenuStyle.label("Телефон", 27, MenuStyle.PAPER, true)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	var close := UiStyle.quiet_button("Закрыть  P", 14)
-	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var dock := HBoxContainer.new()
+	dock.alignment = BoxContainer.ALIGNMENT_END
+	add_child(dock)
+	UiStyle.full_rect(dock)
+	dock.offset_right = -32
+	handset = UiStyle.quiet_panel()
+	handset.custom_minimum_size = Vector2(436, 618)
+	handset.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dock.add_child(handset)
+	var frame := handset.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	frame.bg_color = Color("121e20")
+	frame.border_color = Color("59655e")
+	frame.set_border_width_all(3)
+	frame.set_corner_radius_all(27)
+	frame.shadow_color = Color(0.02, 0.03, 0.03, 0.65)
+	frame.shadow_size = 18
+	handset.add_theme_stylebox_override("panel", frame)
+	var content := UiStyle.vbox(11)
+	handset.add_child(UiStyle.margin(content, 17))
+	var status := UiStyle.hbox(10)
+	content.add_child(status)
+	time_label = UiStyle.label("", 16, UiStyle.PAPER)
+	time_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status.add_child(time_label)
+	var close := UiStyle.quiet_button("Закрыть · P", 14)
 	close.pressed.connect(func(): close_requested.emit())
-	header.add_child(close)
-	var navigation := UiStyle.hbox(3)
-	content.add_child(navigation)
-	for entry in [["contacts", "Контакты"], ["calls", "Звонки"], ["messages", "Сообщения"], ["finance", "Финансы"], ["zcash", "Zcash"], ["work", "Работа"], ["privacy", "Приватность"]]:
-		var button := UiStyle.quiet_button(entry[1], 14)
-		button.name = "Tab_" + entry[0]
-		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var selected_style := button.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
-		selected_style.bg_color = Color(0.88, 0.84, 0.74, 0.08)
-		selected_style.border_color = Color(0.81, 0.73, 0.59, 0.60)
-		selected_style.set_border_width_all(0)
-		selected_style.border_width_bottom = 1
-		button.add_theme_stylebox_override("disabled", selected_style)
-		button.add_theme_color_override("font_disabled_color", UiStyle.PAPER)
-		button.pressed.connect(show_section.bind(entry[0]))
-		navigation.add_child(button)
-		tabs[entry[0]] = button
+	status.add_child(close)
 	content.add_child(MenuStyle.rule())
+	app_title = MenuStyle.label("", 30, MenuStyle.PAPER, true)
+	content.add_child(app_title)
+	tiles = GridContainer.new()
+	tiles.columns = 3
+	tiles.add_theme_constant_override("h_separation", 8)
+	tiles.add_theme_constant_override("v_separation", 9)
+	content.add_child(tiles)
+	for entry in APPS:
+		var tile := UiStyle.quiet_button(entry[1], 14)
+		tile.name = "Tab_" + entry[0]
+		tile.custom_minimum_size = Vector2(0, 76)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tile.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tile.icon = preload("res://scripts/ui/line_icons.gd").make(entry[2])
+		tile.pressed.connect(show_section.bind(entry[0]))
+		tiles.add_child(tile)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -85,6 +101,10 @@ func _ready() -> void:
 	body = UiStyle.vbox(8)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
+	home_button = UiStyle.quiet_button("⌂   Домой", 16)
+	home_button.name = "PhoneHome"
+	home_button.pressed.connect(show_section.bind("home"))
+	content.add_child(home_button)
 	WalletAdapter.state_changed.connect(_update_wallet)
 	_notification_sound = AudioStreamPlayer.new()
 	_notification_sound.stream = preload("res://assets/audio/phone_vibration.wav")
@@ -99,14 +119,28 @@ func _ready() -> void:
 func open_phone() -> void:
 	show()
 	Sound.play(self, "click")
-	show_section(section)
+	tiles.get_node("Tab_messages").text = "Сообщения" if GameState.has_flag("phone_messages_read") else "Сообщения •"
+	show_section("home")
+	_process(0.0)
 	if _entrance:
 		_entrance.kill()
 	modulate.a = 1.0
+	handset.scale = Vector2.ONE
 	if not GameState.settings.reduced_motion:
 		modulate.a = 0.0
 		_entrance = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		handset.pivot_offset = handset.size * 0.5
+		handset.scale = Vector2.ONE * 0.985
+		_entrance.set_parallel(true)
 		_entrance.tween_property(self, "modulate:a", 1.0, 0.16)
+		_entrance.tween_property(handset, "scale", Vector2.ONE, 0.16)
+
+
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	var minutes := int(GameState.apartment_minutes)
+	time_label.text = "%02d:%02d" % [floori(minutes / 60.0), minutes % 60]
 
 
 func show_section(id: String, refresh_balance: bool = true) -> void:
@@ -118,8 +152,12 @@ func show_section(id: String, refresh_balance: bool = true) -> void:
 	balance_label = null
 	status_label = null
 	refresh_button = null
-	for key in tabs:
-		tabs[key].disabled = key == section
+	tiles.visible = id == "home"
+	home_button.visible = not tiles.visible
+	app_title.text = "Приложения"
+	for entry in APPS:
+		if entry[0] == id:
+			app_title.text = entry[1]
 	match id:
 		"contacts":
 			for contact in phone_data.get("contacts", []):
@@ -131,6 +169,9 @@ func show_section(id: String, refresh_balance: bool = true) -> void:
 				for call in phone_data.calls:
 					_card(str(call.get("name", "")), str(call.get("description", "")))
 		"messages":
+			if not GameState.has_flag("phone_messages_read"):
+				GameState.set_flag("phone_messages_read")
+				GameState.save_game()
 			for message in phone_data.get("messages", []):
 				_card(str(message.sender) + "  ·  " + str(message.time), str(message.text))
 		"finance":
@@ -188,13 +229,14 @@ func _update_wallet() -> void:
 
 
 func _update_work_badge() -> void:
-	var paid := 0
-	for order in GameState.artist_orders.values():
-		if order.status == "PAID":
-			paid += 1
-	tabs.work.text = "Работа · %d" % paid if paid > 0 else "Работа"
-	tabs.work.add_theme_color_override("font_color", UiStyle.AMBER if paid > 0 else UiStyle.PAPER)
-	if _paid_badge >= 0 and paid > _paid_badge and is_visible_in_tree():
-		_notification_sound.play()
-		Sound.play(self, "paid", "UI", -18)
-	_paid_badge = paid
+	var current := {}
+	for id in GameState.artist_orders:
+		if GameState.artist_order(id).status == "PAID":
+			current[id] = true
+			if _observing_payments and not _paid_orders.has(id):
+				_notification_sound.play()
+				payment_received.emit()
+	var count := current.size()
+	tiles.get_node("Tab_work").text = "Obsidian Arts · %d" % count if count > 0 else "Obsidian Arts"
+	_paid_orders = current
+	_observing_payments = true

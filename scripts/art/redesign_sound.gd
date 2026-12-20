@@ -3,7 +3,7 @@ extends RefCounted
 const RATE := 16000
 const DURATIONS := {"door": 0.32, "chair": 0.26, "click": 0.047, "key": 0.056,
 	"interact": 0.09, "finish": 0.47, "message": 0.22, "paid": 0.65,
-	"room": 4.0, "music": 8.0, "computer": 2.0}
+	"room": 4.0, "computer": 2.0}
 static var cache: Dictionary = {}
 
 
@@ -31,10 +31,6 @@ static func make(kind: String) -> AudioStreamWAV:
 				value = seams * (noise * 0.20 + raw * 0.028) + sin(t * TAU * 52.0) * 0.024
 			"computer":
 				value = sin(t * TAU * 60.0) * 0.12 + sin(t * TAU * 180.0) * 0.011
-			"music":
-				var swell := 0.45 - 0.45 * cos(percent * TAU)
-				value = (sin(t * TAU * 110.0) * 0.22 + sin(t * TAU * 164.75) * 0.12
-					+ sin(t * TAU * 221.0) * 0.045) * swell
 			"door":
 				var latch := exp(-pow((t - 0.20) * 40.0, 2.0))
 				value = window * (0.5 * noise + 0.21 * sin(t * TAU * 93.0)) + latch * raw * 0.18
@@ -54,7 +50,7 @@ static func make(kind: String) -> AudioStreamWAV:
 	cue.format = AudioStreamWAV.FORMAT_16_BITS
 	cue.mix_rate = RATE
 	cue.data = pcm
-	if kind in ["room", "music", "computer"]:
+	if kind in ["room", "computer"]:
 		cue.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		cue.loop_end = size
 	cache[kind] = cue

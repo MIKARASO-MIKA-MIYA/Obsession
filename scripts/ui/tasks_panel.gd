@@ -30,7 +30,7 @@ func _ready() -> void:
 	content.add_child(fridge_task)
 	rent_task = MenuStyle.label("", 16)
 	content.add_child(rent_task)
-	exit_task = MenuStyle.label("Выйти через входную дверь", 16, UiStyle.AMBER)
+	exit_task = UiStyle.wrapped_label("", 16, UiStyle.AMBER)
 	content.add_child(exit_task)
 	close_button = UiStyle.quiet_button("Закрыть", 16)
 	close_button.pressed.connect(func(): close_requested.emit())
@@ -42,7 +42,10 @@ func open_tasks() -> void:
 	summary.text = "Осмотреть квартиру (%d/2)" % GameState.progress()
 	_set_task(fridge_task, "Проверить холодильник на кухне", GameState.has_flag("refrigerator_checked"))
 	_set_task(rent_task, "Прочитать уведомление в прихожей", GameState.has_flag("rent_notice_read"))
-	exit_task.visible = GameState.has_flag("apartment_exit_unlocked")
+	var hint := GameState.active_artist_hint()
+	if hint.is_empty():
+		hint = "Кабинет · найти заказ в Obsidian Arts" if GameState.artist_orders.is_empty() else "Прихожая · завершить эпизод у двери"
+	exit_task.text = hint
 	show()
 	close_button.grab_focus()
 

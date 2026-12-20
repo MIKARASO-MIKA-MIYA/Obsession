@@ -106,14 +106,12 @@ func _update_pose(delta: float) -> void:
 		requested_pose = Poses.PHONE
 	elif pose_hint == "easel":
 		requested_pose = Poses.PAINT
-	elif _gesture < 0.33 and (_pose_time < WALK_TRANSITION_TIME or breath_time > 2.8):
-		requested_pose = Poses.REST
 	var standing := Poses.INTERACT if _gesture >= 0.33 else Poses.STANDING
 	var pose_key := requested_pose if requested_pose >= 0 else -standing - 2
 	if not _walking and pose_key != _pose_on_screen:
 		if requested_pose >= 0:
 			Poses.action_pose(idle_sprite, requested_pose)
-			idle_sprite.scale = Vector2.ONE * 0.89 * ART_SCALE
+			idle_sprite.scale = Vector2.ONE * Poses.ACTION_SCALE * ART_SCALE
 		else:
 			Poses.standing_pose(idle_sprite, standing)
 			idle_sprite.scale = Vector2.ONE * ART_SCALE

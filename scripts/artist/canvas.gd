@@ -150,10 +150,19 @@ func _set_off_track(value: bool) -> void:
 
 
 func _stroke(from: Vector2, to: Vector2, pigment: Color) -> void:
-	draw_line(from, to, pigment.darkened(0.17), 11, true)
-	draw_line(from, to, pigment, 7, true)
-	draw_line(from + Vector2.UP, to + Vector2.UP, Color(pigment.lightened(0.38), 0.48), 2, true)
-	draw_circle(to, 3.6, pigment, true, -1, true)
+	var distance := from.distance_to(to)
+	if distance < 0.1:
+		return
+	var across := (to - from).normalized().orthogonal()
+	var count := ceili(distance / 5.0)
+	for index in range(count + 1):
+		var fraction := float(index) / count
+		var center := from.lerp(to, fraction)
+		var grain := sin(center.x * 1.19 + center.y * 0.79)
+		var width := 2.6 + sin(fraction * PI) * 2.4 + grain * 0.7
+		draw_circle(center, width + 1.5, Color(pigment, 0.20), true, -1, true)
+		draw_circle(center + across * grain, width, Color(pigment, 0.65), true, -1, true)
+		draw_circle(center + across * width * 0.55, 0.8, Color(pigment.lightened(0.24), 0.36), true, -1, true)
 
 
 func _vector(pair: Array) -> Vector2:
@@ -174,6 +183,14 @@ func _wash_paper(base: Color) -> void:
 
 func _draw() -> void:
 	if paths.is_empty() or _paper_scale() <= 0:
+		return
+	if preview:
+		var artwork: Texture2D = Catalog.ARTWORK[id]
+		var fit := minf(size.x / artwork.get_width(), size.y / artwork.get_height())
+		var picture := artwork.get_size() * fit
+		var area := Rect2((size - picture) * 0.5, picture)
+		draw_rect(area.grow(2), Color("232724"))
+		draw_texture_rect(artwork, area, false)
 		return
 	draw_set_transform(_paper_origin(), 0, Vector2.ONE * _paper_scale())
 	var base := Color("d4b594") if id == "mountains" else Color("1d2538") if id == "city" else Color("c9ad91")
@@ -203,25 +220,26 @@ func _draw() -> void:
 					shape.append(Vector2(points[-1].x, 420 if id == "mountains" else 340))
 					shape.append(Vector2(points[0].x, 420 if id == "mountains" else 340))
 				draw_colored_polygon(shape, tint)
-			draw_polyline(points, tint.lightened(0.14), 9 if id != "city" else 6, true)
+			for mark in range(1, points.size()):
+				_stroke(points[mark - 1], points[mark], tint.lightened(0.14))
 			if id == "city" and index == 3:
 				for window in points:
 					draw_rect(Rect2(window - Vector2(7, 9), Vector2(14, 18)), tint)
 		elif index == group:
-			draw_polyline(points, Color("d7cdb8") if id == "city" else Color("877368"), 2, true)
+			if point > 0:
+				draw_line(points[point - 1], points[point], Color(0.84, 0.77, 0.65, 0.37), 1.4, true)
+			if point + 1 < points.size():
+				draw_circle(points[point + 1], 3, Color(0.84, 0.77, 0.65, 0.64), true, -1, true)
 			if point >= 2:
 				for mark in range(1, point):
 					_stroke(points[mark - 1], points[mark], tint)
-			for mark in range(point, points.size()):
-				draw_circle(points[mark], 4, Color("d7cdb8"))
 			draw_arc(points[point], HIT * 0.67, 0, TAU, 32, Color("eaa58c") if off_track else Color("f7e0a8"), 3, true)
 			draw_circle(points[point], 4, Color("f7e0a8"))
 			if dragging and not off_track and point > 0:
 				var anchor := points[point - 1]
 				var tip := Geometry2D.get_closest_point_to_segment(cursor, anchor, points[point])
 				if anchor.distance_squared_to(tip) > 1.0:
-					draw_line(anchor, tip, tint, 8, true)
-					draw_circle(tip, 4, tint)
+					_stroke(anchor, tip, tint)
 			if Rect2(Vector2.ZERO, PAPER).has_point(cursor):
 				draw_circle(cursor, 7 if dragging else 4, tint.lightened(0.35))
 	draw_rect(Rect2(Vector2.ONE, PAPER - Vector2(2, 2)), Color("e3c99e"), false, 2)
