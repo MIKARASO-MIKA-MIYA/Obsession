@@ -16,7 +16,7 @@ Obsession is a Russian-language 2D narrative game about an artist facing overdue
 
 ## 3. Zcash Integration
 
-The local Testnet wallet issues a Unified Address for an approved commission. The game checks the receiving address, a supported shielded pool, the exact amount in zatoshi, and at least 10 confirmations. It records the confirmed TXID in a local receipt journal and rejects crediting the same TXID to another request. A confirmed journal entry can restore the game’s `PAID` state after a restart. The receipt journal stores payment metadata and omits memos. The operator sends the payout from a separate wallet. [Receipt tests](tests/wallet_receipt_test.gd) · [Recovery test](tests/final_recovery_test.gd) · [Operator guide](docs/reports/stage-04/SUMMARY.md)
+The local Testnet wallet issues a Unified Address for an approved commission. The game checks the receiving address, a supported shielded pool, the exact amount in zatoshi, and at least 10 confirmations in a regular profile. It records the confirmed TXID in a local receipt journal and rejects crediting the same TXID to another request. A confirmed journal entry can restore the game’s `PAID` state after a restart. The receipt journal stores payment metadata and omits memos. The operator sends the payout from a separate wallet. [Receipt tests](tests/wallet_receipt_test.gd) · [Recovery test](tests/final_recovery_test.gd) · [Operator guide](docs/reports/stage-04/SUMMARY.md)
 
 Zcash shielded outputs protect the recipient and transferred amount from public chain inspection. The public chain can still expose the TXID, block and timing information, and any transparent components of a mixed transaction. The operator receives the order’s address and amount when the player shares the request. The receiving wallet and the local game profile can expose the assigned address, amount, TXID, and confirmation status. Screenshots, shared requests, and anyone with access to the profile can link those details. The local RPC service is trusted. The game reads its cookie from an external file and sends RPC to `127.0.0.1`. The Privacy Monitor can open public evidence in the system browser when the player explicitly clicks the source.
 
@@ -46,6 +46,8 @@ For the live path, connect a synced `zecd` Testnet wallet and keep its cookie ou
 ZCASH_RPC_COOKIE_FILE=/absolute/path/to/testnet-wallet/.cookie \
   ZCASH_RPC_PORT=18232 godot --path .
 ```
+
+The normal game profile uses 10 confirmations. For an isolated demo or test profile selected with `ZBW_TEST_DATA_DIR`, use `ZCASH_MIN_CONFIRMATIONS` to select an integer from 1 to 1000 when creating a request. The default is 10, including for invalid values. Existing requests retain their original threshold. Use the normal profile and 10 confirmations for real wallet payout verification.
 
 ## 6. Testing
 

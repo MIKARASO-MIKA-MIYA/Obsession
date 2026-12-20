@@ -168,6 +168,19 @@ func _run() -> void:
 			check(room.episode.ending.text.contains("ещё не подтверждена"), "offline ending identifies approved unpaid work")
 			check((await state.issue_artist_payment(ORDER)).get("status") == "unavailable"
 				and state.artist_order(ORDER).status == "APPROVED", "offline issuance does not advance approval")
+	OS.set_environment("ZCASH_MIN_CONFIRMATIONS", "3")
+	check(state.configured_artist_confirmations() == 3, "isolated demo profile can configure a threshold")
+	OS.unset_environment("ZBW_TEST_DATA_DIR")
+	check(state.configured_artist_confirmations() == 10, "normal profiles always require ten confirmations")
+	OS.set_environment("ZBW_TEST_DATA_DIR", profile_root)
+	for invalid in ["", "0", "-2", "2.5", "1001", "bad"]:
+		OS.set_environment("ZCASH_MIN_CONFIRMATIONS", invalid)
+		check(state.configured_artist_confirmations() == 10, "invalid threshold keeps ten confirmations: " + invalid)
+	OS.unset_environment("ZCASH_MIN_CONFIRMATIONS")
+	create_slot("demo-threshold", "PAID", {"order": {"txid": TXID, "payment_confirmations": 3},
+		"journal": {REQUEST: receipt({"min_confirmations": 3, "confirmations": 3})}})
+	await continue_slot()
+	check(state.artist_order(ORDER).status == "PAID", "existing demo receipt retains its original threshold")
 	create_slot("left-without-approval", "ACCEPTED")
 	var unfinished: Node = await continue_slot()
 	unfinished._interact()

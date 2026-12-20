@@ -444,6 +444,26 @@ func _artist_anchor_count(paths: Array, group: int, point: int) -> int:
 	return point
 
 
+func _demo_receipt_profile() -> bool:
+	return not OS.get_environment("ZBW_TEST_DATA_DIR").is_empty()
+
+
+func configured_artist_confirmations() -> int:
+	if not _demo_receipt_profile():
+		return ARTIST_CONFIRMATIONS
+	var value := OS.get_environment("ZCASH_MIN_CONFIRMATIONS").strip_edges()
+	if value.is_valid_int() and value.to_int() >= 1 and value.to_int() <= 1000:
+		return value.to_int()
+	return ARTIST_CONFIRMATIONS
+
+
+func artist_receipt_threshold(order: Dictionary) -> int:
+	var depth: Variant = order.get("payment_confirmations")
+	if _demo_receipt_profile() and WalletReceiptRules.whole(depth, 1, 1000):
+		return int(depth)
+	return ARTIST_CONFIRMATIONS
+
+
 func issue_artist_payment(id: String) -> Dictionary:
 	var order := artist_order(id)
 	if order.get("payment_review", false):
@@ -453,13 +473,15 @@ func issue_artist_payment(id: String) -> Dictionary:
 	if order.status != "APPROVED":
 		return {"status": "failed", "reason": "order_not_approved"}
 	var result := await WalletAdapter.create_receipt_request(order.request_id,
-		ArtistCatalog.ORDERS[id].amount, ARTIST_CONFIRMATIONS)
+		ArtistCatalog.ORDERS[id].amount, configured_artist_confirmations())
 	var current := artist_order(id)
 	if current.get("request_id") != order.request_id:
 		return {"status": "unavailable", "reason": "order_changed"}
 	if result.has("address") and current.status == "APPROVED":
 		current.status = "PAYMENT_PENDING"
 		current.payment_address = result.address
+		if result.min_confirmations != ARTIST_CONFIRMATIONS:
+			current.payment_confirmations = result.min_confirmations
 		if not _save_artist(id, current):
 			return {"status": "unavailable", "reason": "storage"}
 	return result
@@ -507,7 +529,7 @@ func check_artist_payment(id: String, txid: String = "") -> Dictionary:
 
 func _artist_receipt_matches(id: String, order: Dictionary, receipt: Dictionary) -> bool:
 	return receipt.has("address") and receipt.get("amount_zat") == ArtistCatalog.ORDERS[id].amount \
-		and receipt.get("min_confirmations") == ARTIST_CONFIRMATIONS \
+		and receipt.get("min_confirmations") == artist_receipt_threshold(order) \
 		and order.get("payment_address", receipt.address) == receipt.address
 
 

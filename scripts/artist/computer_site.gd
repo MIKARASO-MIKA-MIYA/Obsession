@@ -119,7 +119,7 @@ func _status(id: String) -> String:
 	if order.status == "PAYMENT_PENDING":
 		var receipt := WalletAdapter.receipt_request(order.request_id)
 		if not str(receipt.get("txid", "")).is_empty():
-			return "Ожидает подтверждений" if not confirmations.has(id) else "%d / %d подтверждений при проверке" % [confirmations[id], GameState.ARTIST_CONFIRMATIONS]
+			return "Ожидает подтверждений" if not confirmations.has(id) else "%d / %d подтверждений при проверке" % [confirmations[id], receipt.min_confirmations]
 	return Catalog.LABELS[order.status]
 
 
@@ -339,7 +339,7 @@ func _draw_payment(parent: Control, id: String, order: Dictionary) -> void:
 	var receipt := WalletAdapter.receipt_request(order.request_id)
 	var needs_review: bool = order.get("payment_review", false)
 	if order.status == "PAID":
-		parent.add_child(Style.label("Оплачено · не менее %d подтверждений" % GameState.ARTIST_CONFIRMATIONS, 16, Color("367359"), true))
+		parent.add_child(Style.label("Оплачено · не менее %d подтверждений" % GameState.artist_receipt_threshold(order), 16, Color("367359"), true))
 		parent.add_child(Style.label("TXID · " + _short(str(order.txid)), 15, Style.MUTED, true))
 		_button(parent, "PcCopyTxid", "Копировать TXID", func(): DisplayServer.clipboard_set(str(order.txid)))
 	elif needs_review:
@@ -402,7 +402,7 @@ func _check_payment(id: String, txid: String) -> void:
 	if result.status == "confirmed" and GameState.artist_order(id).status == "PAID":
 		notes[id] = "Выплата подтверждена."
 	elif result.status == "pending":
-		notes[id] = "Ожидается поступление." if count < 0 else "Подтверждений: %d / %d" % [count, GameState.ARTIST_CONFIRMATIONS]
+		notes[id] = "Ожидается поступление." if count < 0 else "Подтверждений: %d / %d" % [count, result.min_confirmations]
 	else:
 		var explanations := {"wrong_amount": "Сумма не совпадает с заказом.", "wrong_recipient": "Адрес не совпадает с запросом.",
 			"receipt_review": "Проверьте прежнюю квитанцию и журнал.", "ambiguous_history": "Найдено несколько поступлений. Укажите TXID.",

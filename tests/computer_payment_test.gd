@@ -9,6 +9,7 @@ func _run() -> void:
 	if OS.get_environment("ZBW_TEST_DATA_DIR").is_empty() or OS.get_environment("ZBW_PC_RPC_FIXTURE") != "1":
 		quit(2)
 		return
+	var threshold := OS.get_environment("ZBW_PC_FIXTURE_THRESHOLD").to_int()
 	state.settings.reduced_motion = true
 	state.begin_new_game()
 	state.complete_intro()
@@ -31,18 +32,18 @@ func _run() -> void:
 	await _wait_wallet()
 	var order: Dictionary = state.artist_order("mountains")
 	var request: Dictionary = wallet.receipt_request(order.request_id)
-	check(order.status == "PAYMENT_PENDING" and request.get("amount_zat") == 100000 and request.get("min_confirmations") == 10,
+	check(order.status == "PAYMENT_PENDING" and request.get("amount_zat") == 100000 and request.get("min_confirmations") == threshold,
 		"PC creates the exact local Testnet fixture request")
 	check(room.desktop.pc.find_child("PcCopyAddress", true, false) != null and room.desktop.pc.find_child("PcCopyRequest", true, false) != null,
 		"PC shows the payment address and export actions")
 	await press("PcCheckPayment")
 	await _wait_wallet()
-	check(state.artist_order("mountains").status == "PAYMENT_PENDING" and room.desktop.pc.browser.site.confirmations.get("mountains") == 9,
-		"nine confirmations displayed without marking paid")
+	check(state.artist_order("mountains").status == "PAYMENT_PENDING" and room.desktop.pc.browser.site.confirmations.get("mountains") == threshold - 1,
+		"one confirmation short is displayed without marking paid")
 	await press("PcCheckPayment")
 	await _wait_wallet()
 	order = state.artist_order("mountains")
-	check(order.status == "PAID" and order.txid == FIXTURE_TXID, "ten confirmations mark the matching fixture paid")
+	check(order.status == "PAID" and order.txid == FIXTURE_TXID, "the configured threshold marks the matching fixture paid")
 	check(room.desktop.pc.find_child("PcCopyTxid", true, false) != null and room.desktop.pc.find_child("IssueArtistPayment", true, false) == null,
 		"paid page displays TXID action and cannot create another request")
 	await press("ArtistPayments")
