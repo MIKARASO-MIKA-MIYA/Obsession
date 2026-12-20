@@ -136,7 +136,7 @@ func _run() -> void:
 	await press("Order_mountains")
 	await press("AcceptOrder")
 	await action("pause_game")
-	await create_timer(0.40).timeout
+	await read_artist_dialogue("order_accepted")
 	await approach("artist_easel")
 	await snapshot("07-easel")
 	key(KEY_F, true)

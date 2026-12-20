@@ -116,6 +116,28 @@ func progress() -> int:
 	return completed
 
 
+func chapter_summary() -> Dictionary:
+	var approved := 0
+	var paid := 0
+	for order in artist_orders.values():
+		if order.status in ["APPROVED", "PAYMENT_PENDING", "PAID"]:
+			approved += 1
+		if order.status == "PAID":
+			paid += 1
+	var earnings := "Аренда остаётся открытым вопросом. Подтверждённого заработка пока нет."
+	var reflection := ""
+	if paid > 0:
+		earnings = "Первая работа оплачена приватным (shielded) переводом в Testnet."
+		reflection = "Оплаченный заказ даёт надежду выбраться из долгов. Но я уже думаю о следующей выплате больше, чем о следующей картине."
+	elif approved > 0:
+		earnings = "Заказчик принял работу. Подтверждённого поступления в Testnet пока нет."
+	var rent := "Я прочитал уведомление. К вопросу об аренде ещё предстоит вернуться."
+	match flags.get("rent_resolve_choice"):
+		true: rent = "Я решил разобраться с арендой."
+		false: rent = "Я пока отложил уведомление об аренде."
+	return {"approved": approved, "paid": paid, "earnings": earnings, "rent": rent, "reflection": reflection}
+
+
 func _storage_path(file_name: String) -> String:
 	return storage_directory.path_join(file_name)
 

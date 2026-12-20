@@ -120,6 +120,9 @@ func _render() -> void:
 		_mode_title.text = "Разговор"
 		speaker.add_theme_color_override("font_color", UiStyle.TEAL)
 	line_label.text = str(current.get("text", ""))
+	if current.get("chapter_summary", false):
+		var summary := GameState.chapter_summary()
+		line_label.text += "\n%s\n%s" % [summary.earnings, summary.rent]
 	_reveal_progress = 0
 	var instant: bool = GameState.settings.reduced_motion or _text_speed() <= 0
 	line_label.visible_characters = -1 if instant else 0

@@ -2,6 +2,7 @@ extends RefCounted
 
 const ArtistCatalog = preload("res://scripts/artist/catalog.gd")
 const FAUCET := "https://faucet.testnet.valargroup.dev/"
+const PUBLIC_SNAPSHOT_PATH := "res://data/privacy_testnet.json"
 const AUDIENCES := ["Владелец", "Участник", "Наблюдатель"]
 const STATUS := {"pending": "Ожидание", "confirmed": "Подтверждено",
 	"failed": "Отклонено", "unavailable": "Недоступно"}
@@ -15,7 +16,7 @@ var audience := 0
 var selected_artist := ""
 var privacy_artist := ""
 var show_public_snapshot := false
-var public_examples := StoryContent.read_dictionary("res://data/privacy_testnet.json")
+var public_examples := StoryContent.read_dictionary(PUBLIC_SNAPSHOT_PATH)
 var privacy_receipt: Dictionary = {}
 
 
@@ -189,9 +190,9 @@ func _description(result: Dictionary) -> String:
 
 func render_privacy() -> void:
 	if audience == 2 and show_public_snapshot:
-		_card("Privacy Monitor · публичный Testnet", "Две подтверждённые операции из открытого обозревателя.")
+		_card("Privacy Monitor · публичный Testnet", "Сохранённый снимок двух подтверждённых операций из открытого обозревателя.")
 	else:
-		_card("Privacy Monitor · учебное сравнение", "Условные адреса и суммы. Выберите, кто смотрит на платёж.")
+		_card("Privacy Monitor", "Выберите, кто смотрит на платёж.")
 	var roles := UiStyle.hbox(8)
 	phone.body.add_child(roles)
 	for index in AUDIENCES.size():
@@ -208,15 +209,16 @@ func render_privacy() -> void:
 	if audience == 2 and not public_examples.is_empty():
 		_button("TogglePublicEvidence", "Учебная модель" if show_public_snapshot else "Публичные данные Testnet",
 			func(): show_public_snapshot = not show_public_snapshot; _redraw("privacy"))
+	_render_privacy_wallet()
 	if audience == 2 and show_public_snapshot and not public_examples.is_empty():
 		_render_public_evidence()
 	else:
 		_render_privacy_model()
-	_card("Что может раскрыть связь", "IP, выписка или переписка. В смешанном переводе видны прозрачные входы и выходы. Публичный TXID позволяет отследить включение в блок.")
-	_render_privacy_wallet()
+	_card("Границы приватности", "Экранирование защищает данные внутри транзакции. Публичный TXID позволяет отследить включение в блок. Переписка, выписки и данные, оставленные в сервисах, могут раскрыть связь. Абсолютной анонимности это не даёт.")
 
 
 func _render_privacy_model() -> void:
+	_card("Учебная модель ролей", "Адреса и суммы условны. Модель не получает данные из RPC.")
 	var columns := UiStyle.hbox(10)
 	phone.body.add_child(columns)
 	_privacy_column(columns, "Полностью прозрачная",
@@ -229,7 +231,7 @@ func _render_privacy_model() -> void:
 
 
 func _render_public_evidence() -> void:
-	_card("Публичный снимок · Zcash Testnet", "Источник ZecBlock REST. Только открытые данные, без viewing key и доступа к кошельку.")
+	_card("Публичный снимок · Zcash Testnet", "Данные ZecBlock сохранены в data/privacy_testnet.json. Экран читает статический снимок без запроса к обозревателю.")
 	for kind in ["transparent", "shielded"]:
 		var entry: Dictionary = public_examples[kind]
 		var observed := str(entry.observed_at)
@@ -244,26 +246,67 @@ func _render_public_evidence() -> void:
 		_button("PublicSource_" + kind, "Открыть источник", func(): OS.shell_open(entry.source))
 
 
+func _public_snapshot_for(txid: String) -> Dictionary:
+	for entry in public_examples.values():
+		if entry.get("txid") == txid:
+			return entry
+	return {}
+
+
 func _render_privacy_wallet() -> void:
 	for id in ArtistCatalog.ORDERS:
 		var order := GameState.artist_order(id)
 		if order.status != "PAID":
 			continue
-		_button("PrivacyLive_" + id, "LIVE TESTNET · " + ArtistCatalog.ORDERS[id].title, _load_privacy_receipt.bind(id))
+		_button("PrivacyLive_" + id, "Проверить выплату · " + ArtistCatalog.ORDERS[id].title, _load_privacy_receipt.bind(id))
 		if privacy_artist != id:
 			continue
-		if privacy_receipt.get("status") == "confirmed":
-			var details := "TXID · %s\nПодтверждений · %d" % [privacy_receipt.txid, privacy_receipt.confirmations]
-			if audience == 2:
-				details += "\nАдрес и сумма shielded-выхода публично не раскрыты. TXID и глубина здесь взяты из проверки кошелька; независимый наблюдатель не опрашивался."
-			else:
-				var receipt := WalletAdapter.receipt_request(order.request_id)
-				details += "\nПолучатель · %s\nСумма · %s" % [receipt.get("address", ""), ArtistCatalog.amount_text(id)]
-			_card("Факты о выплате", details)
-		else:
-			_card("Живая проверка недоступна", "Проверьте локальный RPC. Учебная модель остаётся доступной.")
+		_render_payout_comparison(order)
 	if GameState.work.get("rewarded", false):
 		_button("ReturnToWork", "Вернуться к ответу диспетчера", func(): phone.show_section("work"))
+
+
+func _render_payout_comparison(order: Dictionary) -> void:
+	var txid: String = order.txid
+	var hash_lines := "%s\n%s" % [txid.left(32), txid.substr(32)]
+	var snapshot := _public_snapshot_for(txid)
+	var pair: BoxContainer = UiStyle.hbox(8) if phone.body.size.x >= 650 else UiStyle.vbox(8)
+	phone.body.add_child(pair)
+	if snapshot.is_empty():
+		_comparison_card(pair, "Публичный снимок сети Testnet", "Публичный снимок для этого TXID отсутствует.")
+	else:
+		var observed := str(snapshot.observed_at).substr(0, 19).replace("T", " ")
+		_comparison_card(pair, "Публичный снимок сети Testnet", "Доступно · тот же TXID\n%s\n" % hash_lines
+			+ "Подтверждено · блок %d · подтверждений на снимке: %d\n" % [int(snapshot.blockHeight), int(snapshot.confirmations)]
+			+ "Скрыто · адрес получателя и сумма shielded-выхода\n"
+			+ "Статический снимок ZecBlock · %s UTC\ndata/privacy_testnet.json" % observed)
+
+	var details := "Доступно · TXID\n%s" % hash_lines
+	var receipt := WalletAdapter.receipt_request(order.request_id)
+	var saved: bool = receipt.get("status") == "confirmed" and receipt.get("txid") == txid
+	if privacy_receipt.get("txid") == txid and privacy_receipt.has("confirmations"):
+		details += "\n%s · локальный RPC · подтверждений: %d" % [
+			STATUS.get(privacy_receipt.status, privacy_receipt.status), privacy_receipt.confirmations]
+	elif saved:
+		details += "\nПодтверждено · локальный журнал · не менее %d подтверждений при зачёте. Текущая глубина недоступна." % receipt.min_confirmations
+	else:
+		details += "\nНедоступно · локальная проверка поступления"
+	if audience == 2:
+		details += "\nСкрыто в режиме наблюдателя · адрес получателя и сумма"
+	elif saved:
+		details += "\nДоступно · адрес получателя из журнала\n%s\nДоступно · сумма из журнала: %d zatoshi" % [
+			receipt.address, receipt.amount_zat]
+	_comparison_card(pair, "Shielded-кошелёк художника", details)
+
+
+func _comparison_card(pair: BoxContainer, title: String, details: String) -> void:
+	var card := UiStyle.quiet_panel(0.35)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pair.add_child(card)
+	var stack := UiStyle.vbox(5)
+	card.add_child(UiStyle.margin(stack, 4))
+	stack.add_child(UiStyle.wrapped_label(title, 15, UiStyle.TEAL))
+	stack.add_child(UiStyle.wrapped_label(details, 15))
 
 
 func _set_audience(index: int) -> void:

@@ -38,15 +38,11 @@ func _ready() -> void:
 
 
 func show_episode(hint: String) -> void:
-	var approved := 0
-	var paid := 0
-	for order in GameState.artist_orders.values():
-		if order.status in ["APPROVED", "PAYMENT_PENDING", "PAID"]:
-			approved += 1
-		if order.status == "PAID":
-			paid += 1
-	work_summary.visible = not GameState.artist_orders.is_empty()
-	work_summary.text = "Мастерская · принято работ %d · подтверждено выплат %d\nTAZ предназначены для Testnet. Аренда остаётся отдельным вопросом." % [approved, paid]
+	var summary := GameState.chapter_summary()
+	work_summary.text = "Мастерская · принято работ %d · подтверждено выплат %d\n\n%s\n%s" % [
+		summary.approved, summary.paid, summary.earnings, summary.rent]
+	if summary.paid > 0:
+		work_summary.text += "\nTAZ — тестовая выплата. Долг за квартиру остаётся.\n" + summary.reflection
 	resume_note.text = hint
 	resume_note.visible = not hint.is_empty()
 	resume_artist.visible = not hint.is_empty()

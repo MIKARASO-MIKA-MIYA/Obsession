@@ -21,7 +21,7 @@
         "notice": {"speaker": "Уведомление", "kind": "speech", "text": "Напоминание об оплате аренды. Срок оплаты подходит к концу.", "events": [{"type": "set_flag", "key": "rent_notice_read"}], "next": "reaction"},
         "reaction": {"speaker": "Герой", "kind": "thought", "text": "Опять. Где взять деньги?", "choices": [
           {"text": "Нужно разобраться с этим.", "next": "resolve", "events": [{"type": "set_flag", "key": "rent_resolve_choice"}]},
-          {"text": "Отложить уведомление.", "next": "delay"}
+          {"text": "Отложить уведомление.", "next": "delay", "events": [{"type": "set_flag", "key": "rent_resolve_choice", "value": false}]}
         ]},
         "resolve": {"speaker": "Герой", "kind": "thought", "text": "Сначала нужно понять, что делать дальше."},
         "delay": {"speaker": "Герой", "kind": "thought", "text": "Положу обратно. Я уже прочитал его."}
@@ -44,12 +44,34 @@
     "door_ready": {
       "start": "first",
       "nodes": {
-        "first": {"speaker": "Герой", "kind": "thought", "text": "Я проверил всё необходимое. Можно выходить.", "conditions": {"apartment_exit_unlocked": true}, "fallback": "locked", "choices": [
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Можно выходить.", "chapter_summary": true, "conditions": {"apartment_exit_unlocked": true}, "fallback": "locked", "choices": [
           {"text": "Выйти из квартиры", "events": [{"type": "set_flag", "key": "episode_completed"}]},
           {"text": "Остаться пока", "next": "stay"}
         ]},
         "locked": {"speaker": "Герой", "kind": "thought", "text": "Ещё есть что осмотреть."},
         "stay": {"speaker": "Герой", "kind": "thought", "text": "Ещё пару минут."}
+      }
+    },
+    "order_accepted": {
+      "start": "first",
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Заказ взял. Надо уложиться в срок. Счета уже ждут.", "next": "second"},
+        "second": {"speaker": "Герой", "kind": "thought", "text": "Я ещё кисть не взял, а уже прикидываю, где взять следующий."}
+      }
+    },
+    "drawing_failed": {
+      "start": "first",
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Время вышло. Столько сил, а сдавать пока нечего.", "next": "second"},
+        "second": {"speaker": "Герой", "kind": "thought", "text": "Пальцы затекли. Дам руке отдохнуть и попробую ещё раз."}
+      }
+    },
+    "payment_received": {
+      "start": "first",
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Можно выдохнуть. Тестовая выплата подтверждена.", "next": "second"},
+        "second": {"speaker": "Герой", "kind": "thought", "text": "Хорошо, что сумму и адрес выплаты вижу в кошельке, а в публичных данных их нет.", "next": "third"},
+        "third": {"speaker": "Герой", "kind": "thought", "text": "Думал, закончу и отдохну. Уже хочется открыть список заказов."}
       }
     }
   }

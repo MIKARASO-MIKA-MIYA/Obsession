@@ -113,7 +113,23 @@ func accept_at_pc(id: String) -> void:
 		"accepted without opening editor")
 	check(room.desktop.find_child("StartDrawing", true, false) == null, "PC does not offer drawing")
 	await action("pause_game")
+	await read_artist_dialogue("order_accepted")
 	check(room.overlay == "" and room.player.controls_enabled and room.player.visible, "Esc stands up and unlocks walking")
+
+
+func read_artist_dialogue(id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 1500
+	while room.overlay in ["computer", "easel"] and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await frames()
+	var conversation: Dictionary = room.dialogue.conversations[id]
+	check(room.dialogue.active and room.dialogue.current == conversation.nodes[conversation.start],
+		"artist dialogue opens: " + id)
+	for _i in conversation.nodes.size() * 2:
+		if not room.dialogue.active:
+			break
+		await action("interact")
+	check(not room.dialogue.active and room.player.controls_enabled, "artist dialogue restores movement: " + id)
 
 
 func open_easel(id: String) -> void:
@@ -240,6 +256,10 @@ func functional() -> void:
 	check(canvas.started and canvas.seconds <= 45.0, "urgent timer started")
 	await create_timer(46).timeout
 	check(state.artist_order("emotion").status == "FAILED", "urgent order expires in real time")
+	await action("pause_game")
+	await read_artist_dialogue("drawing_failed")
+	await approach("artist_easel")
+	await action("interact")
 	await press("Paint_emotion")
 	check(room.desktop.editor.point == 0 and not room.desktop.editor.started, "retry resets only failed attempt")
 	await finish_art("emotion", false)
