@@ -46,6 +46,7 @@ func _ready() -> void:
 	_apply_volume()
 	for entry in [["move_left", KEY_LEFT], ["move_right", KEY_RIGHT]]:
 		var arrow := InputEventKey.new()
+		arrow.device = -1
 		arrow.physical_keycode = entry[1]
 		if not InputMap.action_has_event(entry[0], arrow):
 			InputMap.action_add_event(entry[0], arrow)

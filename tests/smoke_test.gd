@@ -1,5 +1,15 @@
 extends SceneTree
 
+const WORLD_KEYS := {
+	"move_left": KEY_A,
+	"move_right": KEY_D,
+	"interact": KEY_E,
+	"phone": KEY_P,
+	"city_map": KEY_M,
+	"tasks": KEY_Q,
+	"pause_game": KEY_ESCAPE,
+}
+
 var failures := 0
 var state: Node
 var wallet: Node
@@ -22,17 +32,24 @@ func frames(count: int = 3) -> void:
 		await process_frame
 
 
+func press_world_key(action: String, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.device = 0
+	event.physical_keycode = WORLD_KEYS[action]
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
 func key(action: String) -> void:
-	var event := InputEventAction.new()
-	event.action = action
-	event.pressed = true
-	Input.parse_input_event(event)
-	await frames()
-	event = InputEventAction.new()
-	event.action = action
-	event.pressed = false
-	Input.parse_input_event(event)
-	await frames()
+	for pressed in [true, false]:
+		if WORLD_KEYS.has(action):
+			press_world_key(action, pressed)
+		else:
+			var event := InputEventAction.new()
+			event.action = action
+			event.pressed = pressed
+			Input.parse_input_event(event)
+		await frames()
 
 
 func go_to_x(room: Node, x: float) -> void:
@@ -58,6 +75,12 @@ func _run() -> void:
 		printerr("Set ZBW_TEST_DATA_DIR to a fresh directory.")
 		quit(2)
 		return
+	for binding in [["move_left", KEY_LEFT], ["move_right", KEY_RIGHT]]:
+		var arrow := InputEventKey.new()
+		arrow.device = 0
+		arrow.physical_keycode = binding[1]
+		arrow.pressed = true
+		check(arrow.is_action_pressed(binding[0]), "physical arrow triggers " + binding[0])
 	state.settings.reduced_motion = true
 	change_scene_to_file("res://scenes/menu/main_menu.tscn")
 	await frames()
@@ -112,25 +135,25 @@ func _run() -> void:
 	await key("pause_game")
 	check(not room.tasks.visible and not room.pause.visible, "Esc closes tasks without pausing")
 	var x: float = room.player.position.x
-	Input.action_press("move_right")
+	press_world_key("move_right", true)
 	await create_timer(0.22).timeout
-	Input.action_release("move_right")
+	press_world_key("move_right", false)
 	await frames()
 	check(room.player.position.x > x and room.player.facing == 1, "movement right")
-	Input.action_press("move_left")
+	press_world_key("move_left", true)
 	await create_timer(0.12).timeout
-	Input.action_release("move_left")
+	press_world_key("move_left", false)
 	await frames()
 	check(room.player.facing == -1 and room.player.animation_state == "Idle", "movement left and idle")
 	await go_to_x(room, 1190)
-	Input.action_press("move_right")
+	press_world_key("move_right", true)
 	await create_timer(0.1).timeout
-	Input.action_release("move_right")
+	press_world_key("move_right", false)
 	check(is_equal_approx(room.player.position.x, 1190), "right boundary")
 	await go_to_x(room, 85)
-	Input.action_press("move_left")
+	press_world_key("move_left", true)
 	await create_timer(0.1).timeout
-	Input.action_release("move_left")
+	press_world_key("move_left", false)
 	check(is_equal_approx(room.player.position.x, 85), "left boundary")
 	await go_to_x(room, 205)
 	await key("interact")
@@ -138,9 +161,9 @@ func _run() -> void:
 	await key("tasks")
 	check(room.overlay == "dialogue" and not room.tasks.visible, "task hotkey leaves dialogue open")
 	x = room.player.position.x
-	Input.action_press("move_right")
+	press_world_key("move_right", true)
 	await create_timer(0.15).timeout
-	Input.action_release("move_right")
+	press_world_key("move_right", false)
 	check(is_equal_approx(room.player.position.x, x), "dialogue blocks movement")
 	await key("interact")
 	check(room.dialogue.current.text.contains("Матрас"), "sequential dialogue")
@@ -149,15 +172,15 @@ func _run() -> void:
 	await key("interact")
 	check(state.apartment_room == "hallway" and room.nearest.config.id == "bedroom_door", "bedroom door leads to hallway")
 	await go_to_x(room, 1190)
-	Input.action_press("move_right")
+	press_world_key("move_right", true)
 	await create_timer(0.2).timeout
-	Input.action_release("move_right")
+	press_world_key("move_right", false)
 	await frames()
 	check(room.player.position.x > 1190 and room.camera.get_screen_center_position().x > 640, "hallway scrolls beyond one screen")
 	await go_to_x(room, room.player.right_limit)
-	Input.action_press("move_right")
+	press_world_key("move_right", true)
 	await create_timer(0.1).timeout
-	Input.action_release("move_right")
+	press_world_key("move_right", false)
 	check(is_equal_approx(room.player.position.x, room.player.right_limit), "hallway stops at the far edge")
 	check(is_equal_approx(room.camera.get_screen_center_position().x, room.camera.limit_right - 640.0), "camera stays inside the hallway")
 	await go_to_item(room, "bedroom_door")

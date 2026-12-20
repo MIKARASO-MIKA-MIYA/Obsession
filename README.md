@@ -6,11 +6,11 @@
 
 ![Мастерская утром, днём, вечером и ночью](docs/reports/time-and-dialogue/evidence/day-cycle.webp)
 
-[Экраны и проверка RC1](docs/reports/release-candidate/SUMMARY.md) · [Диалог с выбором](docs/reports/time-and-dialogue/evidence/03c-dialogue-choices.png)
+[Экраны и отчёт первой главы](docs/reports/release-candidate/SUMMARY.md) · [Исправление клавиатуры в RC2](docs/reports/release-candidate/KEYBOARD.md) · [Диалог с выбором](docs/reports/time-and-dialogue/evidence/03c-dialogue-choices.png)
 
 ## Быстрый запуск
 
-RC1 проверен на Windows с Godot 4.8 Stable и рендерером Compatibility. Инструкция подготовки операторского кошелька рассчитана на Ubuntu. Для пролога, исследования квартиры и рисования достаточно Godot. Для живых выплат нужен отдельный Zcash Testnet-кошелёк.
+Сборка для Windows использует Godot 4.8 Stable и рендерер Compatibility. Инструкция подготовки операторского кошелька рассчитана на Ubuntu. Для пролога, исследования квартиры и рисования достаточно Godot. Для живых выплат нужен отдельный Zcash Testnet-кошелёк.
 
 Из корня проекта выполните `godot --path .` или откройте `project.godot` в редакторе и нажмите **F5**.
 
