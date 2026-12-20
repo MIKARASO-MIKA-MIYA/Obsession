@@ -36,18 +36,18 @@ func _run() -> void:
 	check(state.has_save() and state.load_game() and state.loaded_backup, "corrupt primary recovers previous slot")
 	check(state.artist_order("mountains").status == "ACCEPTED", "accepted order retained in previous slot")
 	check(state.save_game() and state.load_game() and not state.loaded_backup, "next valid save repairs primary")
-	state.set_flag("episode_completed")
-	state.save_game()
-	change_scene_to_file("res://scenes/locations/apartment.tscn")
+	state.set_flag("rent_notice_read")
+	state.set_flag("refrigerator_checked")
+	# Write the historical flag directly so the fixture can represent a pre-fix save.
+	state.flags.episode_completed = true
+	check(state.save_game(), "legacy early finale fixture")
+	change_scene_to_file("res://scenes/menu/main_menu.tscn")
+	await frames()
+	current_scene.continue_button.pressed.emit()
 	await frames()
 	var apartment := current_scene
-	var resume := apartment.find_child("EpisodeResumeArtist", true, false) as Button
-	check(apartment.episode.visible and resume != null and resume.visible, "episode offers return for active work")
-	if resume != null:
-		resume.pressed.emit()
-	await frames()
-	check(apartment.overlay.is_empty() and apartment.player.controls_enabled and not state.has_flag("episode_completed"),
-		"return restores movement and saves cleared finale")
+	check(not apartment.episode.visible and apartment.overlay.is_empty() and apartment.player.controls_enabled,
+		"Continue repairs an early finale and restores control without a manual return")
 	check(state.load_game() and not state.has_flag("episode_completed") and state.artist_order("mountains").status == "ACCEPTED",
-		"return remains after load without changing order")
+		"repair persists through a second load without changing order")
 	quit(0 if failures == 0 else 1)

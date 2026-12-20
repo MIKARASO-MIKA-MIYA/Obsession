@@ -1,0 +1,21 @@
+extends "res://tests/artist_flow_test.gd"
+
+func _run() -> void:
+	state = root.get_node("GameState")
+	if OS.get_environment("ZBW_TEST_DATA_DIR").is_empty():
+		quit(2)
+		return
+	state.begin_new_game()
+	state.complete_intro()
+	state.apartment_room = "workroom"
+	state.player_x = 442.33
+	state.settings.reduced_motion = true
+	change_scene_to_file("res://scenes/locations/apartment.tscn")
+	await frames()
+	room = current_scene
+	print("STRESS_RESOLUTION=", root.size, " INITIAL_X=", room.player.position.x)
+	await approach("artist_computer")
+	await action("interact")
+	check(room.overlay == "computer" and room.desktop.visible and not room.player.controls_enabled,
+		"real movement and PC interaction remain functional across slow frames")
+	quit(0 if failures == 0 else 1)

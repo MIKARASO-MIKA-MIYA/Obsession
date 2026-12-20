@@ -42,10 +42,7 @@ func open_tasks() -> void:
 	summary.text = "Осмотреть квартиру (%d/2)" % GameState.progress()
 	_set_task(fridge_task, "Проверить холодильник на кухне", GameState.has_flag("refrigerator_checked"))
 	_set_task(rent_task, "Прочитать уведомление в прихожей", GameState.has_flag("rent_notice_read"))
-	var hint := GameState.active_artist_hint()
-	if hint.is_empty():
-		hint = "Кабинет · найти заказ в Obsidian Arts" if GameState.artist_orders.is_empty() else "Прихожая · завершить эпизод у двери"
-	exit_task.text = hint
+	exit_task.text = GameState.chapter_goal()
 	show()
 	close_button.grab_focus()
 

@@ -276,6 +276,20 @@ func receipt_request(request_id: String) -> Dictionary:
 	return ledger.requests.get(request_id, {"status": "failed", "reason": "unknown_request"})
 
 
+func unique_confirmed_receipt(request_id: String) -> Dictionary:
+	var ledger: Dictionary = _store().read()
+	if not ledger.ok:
+		return {}
+	var receipt: Dictionary = ledger.requests.get(request_id, {})
+	if receipt.get("status") != "confirmed":
+		return {}
+	for other_id in ledger.requests:
+		var other: Dictionary = ledger.requests[other_id]
+		if other_id != request_id and other.status == "confirmed" and other.txid.to_lower() == receipt.txid.to_lower():
+			return {}
+	return receipt
+
+
 func create_receipt_request(request_id: String, amount_zat: int, min_confirmations: int = 10) -> Dictionary:
 	if request_id.is_empty() or request_id.length() > 128 \
 			or not Receipts.whole(amount_zat, 1, Receipts.MAX_AMOUNT_ZAT) \
@@ -361,7 +375,7 @@ func _record_receipt(requests: Dictionary, request_id: String, request: Dictiona
 		return {"status": "unavailable", "reason": "request_changed"}
 	for other_id in requests:
 		if other_id != request_id and requests[other_id].status == "confirmed" \
-				and requests[other_id].txid == receipt.txid:
+				and requests[other_id].txid.to_lower() == receipt.txid.to_lower():
 			return {"status": "failed", "reason": "txid_already_used"}
 	var confirmed: bool = receipt.status == "confirmed"
 	current.txid = receipt.txid

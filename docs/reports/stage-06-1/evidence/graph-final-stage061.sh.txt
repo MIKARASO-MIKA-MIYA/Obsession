@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -u
+task_root=$(cat /tmp/obsession-stage061-path)
+project=/home/adil/Projects/Obsession-RC2
+source "$task_root/run-stage061.sh" source
+resolution=$1
+export STAGE061_DISPLAY=$2
+export STAGE061_PROFILE_ROOT="$(mktemp -d "$task_root/graph-final-$resolution.XXXXXX")"
+x=/tmp/obsession-xvfb.qogN0m/extracted/usr/bin/Xvfb
+"$x" "$STAGE061_DISPLAY" -screen 0 2200x1250x24 -nolisten tcp -ac > "$task_root/graph-final-$resolution.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+timeout 4 bash -c 'until DISPLAY="$STAGE061_DISPLAY" xrandr --current >/dev/null 2>&1; do sleep .2; done' || exit 1
+cd "$project" || exit 2
+if [[ "$resolution" == 1920x1080 ]]; then
+    run precise-walk-fixed "GRAPHICAL TEST / forced slow frames" "$resolution" godot --audio-driver Dummy --resolution "$resolution" --max-fps 5 -s "$task_root/approach_stress.gd"
+fi
+for phase in layout functional; do
+    name="artist-flow-$phase-$resolution"
+    pictures="$task_root/final-frames/$name"
+    mkdir -p "$pictures"
+    STAGE061_TIMEOUT=180 run "$name" "GRAPHICAL TEST / Xvfb and Dummy" "$resolution" env ZBW_ARTIST_PHASE="$phase" ZBW_ARTIST_RESOLUTION="$resolution" ZBW_SCREENSHOT_DIR="$pictures" godot --audio-driver Dummy --resolution "$resolution" -s tests/artist_flow_test.gd
+done

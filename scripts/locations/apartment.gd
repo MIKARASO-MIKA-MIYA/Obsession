@@ -273,9 +273,7 @@ func _update_task() -> void:
 	artist_hint.visible = not goal.is_empty() and GameState.progress() < 2
 	task_button.text = "Осмотреть квартиру · %d/2" % GameState.progress()
 	if GameState.progress() == 2:
-		if goal.is_empty():
-			goal = "Найти заказ в Obsidian Arts" if GameState.artist_orders.is_empty() else "Завершить эпизод у входной двери"
-		task_button.text = goal
+		task_button.text = GameState.chapter_goal()
 
 
 func _load_room(id: String, spawn_x: float) -> bool:
@@ -435,6 +433,8 @@ func _interact() -> void:
 			workbench.animate_seat(true, func(): desktop.open_desktop(false))
 		return
 	var id := nearest.dialogue_id()
+	if id == "door_locked" and GameState.apartment_inspected():
+		id = "door_work"
 	if id.is_empty():
 		return
 	_set_overlay("dialogue")

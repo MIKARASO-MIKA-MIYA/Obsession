@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -e -o pipefail
+project=/home/adil/Projects/Obsession-RC2
+old=/home/adil/Projects/Obsession
+t=$(cat /tmp/obsession-stage061-path)
+base=$(cat /tmp/obsession-stage06-path)
+cd "$project"
+e=$PWD/docs/reports/stage-06-1/evidence
+out=$PWD/build/stage-06-1-linux
+p=$(mktemp -d "$t/export.XXXXXX")
+mkdir -p "$out" "$p/data/godot/export_templates/4.8.stable"
+template="$p/data/godot/export_templates/4.8.stable/linux_release.x86_64"
+cp "$old/build/final-linux/Obsession.x86_64" "$template"
+{
+    printf 'BASE_SHA=%s\n' "$(git rev-parse HEAD)"
+    printf 'TRACKED_DIFF_SHA256=%s\n' "$(git diff --binary | sha256sum | cut -d' ' -f1)"
+    printf 'TYPE=EXPORT\nRESOLUTION=headless\n'
+    printf 'ENGINE_TEMPLATE_SOURCE=%s\n' "$old/build/final-linux/Obsession.x86_64"
+    sha256sum "$template"
+    printf 'COMMAND=env -i HOME=%q XDG_DATA_HOME=%q PATH=<system path> timeout 90s godot --headless --export-release "Linux x86_64" %q\n' "$p" "$p/data" "$out/Obsession.x86_64"
+    start=$SECONDS
+    rc=0
+    env -i HOME="$p" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" PATH="$PATH" timeout 90s godot --headless --export-release "Linux x86_64" "$out/Obsession.x86_64" || rc=$?
+    printf '\nEXIT=%s\nDURATION_SECONDS=%s\n' "$rc" "$((SECONDS-start))"
+    test "$rc" = 0
+    sha256sum "$out/Obsession.x86_64" "$out/Obsession.pck"
+} > "$e/linux-export.log" 2>&1
+source "$t/run-stage061.sh" source
+run linux-package-headless "AUTOMATED TEST / Linux package" headless "$out/Obsession.x86_64" --headless --audio-driver Dummy --quit-after 60
+cp "$base/native_keyboard_retry.py" "$e/native-keyboard.py.txt"
+x=/tmp/obsession-xvfb.qogN0m/extracted/usr/bin/Xvfb
+"$x" :83 -screen 0 1280x720x24 -nolisten tcp -ac > "$t/native-xvfb.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+export STAGE061_DISPLAY=:83
+timeout 4 bash -c 'until DISPLAY=:83 xrandr --current >/dev/null 2>&1; do sleep .2; done'
+profile=$(mktemp -d "$t/linux-native.XXXXXX")
+run linux-package-keyboard "GRAPHICAL TEST / native Linux export + X11 keyboard" 1280x720 python3 "$base/native_keyboard_retry.py" "$out/Obsession.x86_64" "$profile" "$e/linux-native"

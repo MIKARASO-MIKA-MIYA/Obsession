@@ -8,6 +8,7 @@ var room: Node
 var screenshots := ""
 var failures := 0
 var phase := ""
+var pointer_position := Vector2.ZERO
 
 
 func _initialize() -> void:
@@ -63,9 +64,16 @@ func approach(id: String) -> void:
 			continue
 		var x := float(object.config.interaction_x)
 		var action_name := "move_right" if x > room.player.position.x else "move_left"
-		Input.action_press(action_name)
 		var limit := Time.get_ticks_msec() + 6500
 		while absf(room.player.position.x - x) > 12 and Time.get_ticks_msec() < limit:
+			var distance := x - float(room.player.position.x)
+			var toward_target := "move_right" if distance > 0 else "move_left"
+			if toward_target != action_name:
+				Input.action_release(action_name)
+				action_name = toward_target
+			# A slow frame can move more than the entire 24 px acceptance interval.
+			# Taper the simulated input near the target and steer back after overshoot.
+			Input.action_press(action_name, minf(1.0, absf(distance) / 40.0))
 			await process_frame
 		Input.action_release(action_name)
 		await frames()
@@ -127,18 +135,19 @@ func open_easel(id: String) -> void:
 
 
 func pointer(canvas: Control, point: Vector2, kind: String) -> void:
-	var location: Vector2 = root.get_stretch_transform() * canvas.get_global_transform_with_canvas() \
-		* (canvas._paper_origin() + point * canvas._paper_scale())
+	if is_instance_valid(canvas):
+		pointer_position = root.get_stretch_transform() * canvas.get_global_transform_with_canvas() \
+			* (canvas._paper_origin() + point * canvas._paper_scale())
 	if kind == "move":
 		var move := InputEventMouseMotion.new()
-		move.position = location
-		move.global_position = location
+		move.position = pointer_position
+		move.global_position = pointer_position
 		move.button_mask = MOUSE_BUTTON_MASK_LEFT
 		Input.parse_input_event(move)
 	else:
 		var click := InputEventMouseButton.new()
-		click.position = location
-		click.global_position = location
+		click.position = pointer_position
+		click.global_position = pointer_position
 		click.button_index = MOUSE_BUTTON_LEFT
 		click.pressed = kind == "down"
 		Input.parse_input_event(click)
@@ -158,8 +167,7 @@ func finish_art(id: String, test_slip: bool) -> void:
 		for i in range(1, group.size()):
 			var p := Vector2(group[i][0], group[i][1])
 			await pointer(canvas, p, "move")
-		if is_instance_valid(canvas) and room.overlay == "easel":
-			await pointer(canvas, Vector2(group[-1][0], group[-1][1]), "up")
+		await pointer(canvas, Vector2(group[-1][0], group[-1][1]), "up")
 		if canvas != null and is_instance_valid(canvas) and canvas.group == 1:
 			await snapshot("06-partial-" + id)
 	await frames()
@@ -186,15 +194,7 @@ func prepare(create_request: bool = true) -> void:
 	await snapshot("05-drawing-normal")
 	check(not room.desktop.editor.timed, "untimed landscape")
 	await finish_art("mountains", true)
-	await open_pc()
-	await press("Orders")
-	await press("Order_mountains")
-	await snapshot("08-finished-preview")
-	await press("SubmitOrder")
-	check(state.artist_order("mountains").status == "SUBMITTED", "artist explicitly submits")
-	await snapshot("09-submitted")
-	await press("ReadApproval")
-	check(state.artist_order("mountains").status == "APPROVED", "client approval read")
+	await submit_art("mountains", true)
 	if not create_request:
 		return
 	await press("IssueArtistPayment")
@@ -213,6 +213,20 @@ func prepare(create_request: bool = true) -> void:
 	await snapshot("10-payment-pending")
 
 
+func submit_art(id: String, capture_handoff: bool = false) -> void:
+	await open_pc()
+	await press("Orders")
+	await press("Order_" + id)
+	if capture_handoff:
+		await snapshot("08-finished-preview")
+	await press("SubmitOrder")
+	check(state.artist_order(id).status == "SUBMITTED", "artist explicitly submits " + id)
+	if capture_handoff:
+		await snapshot("09-submitted")
+	await press("ReadApproval")
+	check(state.artist_order(id).status == "APPROVED", "client approval read " + id)
+
+
 func functional() -> void:
 	await open_pc()
 	check_layout()
@@ -224,6 +238,8 @@ func functional() -> void:
 	await finish_art("city", false)
 	if state.artist_order("city").status != "COMPLETED":
 		return
+	await submit_art("city")
+	await action("pause_game")
 	await open_pc()
 	await accept_at_pc("emotion")
 	await open_easel("emotion")
@@ -245,6 +261,8 @@ func functional() -> void:
 	await press("Paint_emotion")
 	check(room.desktop.editor.point == 0 and not room.desktop.editor.started, "retry resets only failed attempt")
 	await finish_art("emotion", false)
+	if state.artist_order("emotion").status == "COMPLETED":
+		await submit_art("emotion")
 
 
 func payment() -> void:

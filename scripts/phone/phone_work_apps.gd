@@ -230,7 +230,10 @@ func _render_artist_orders(wallet_view: bool) -> void:
 		var title: String = ArtistCatalog.ORDERS[id].title
 		var receipt := WalletAdapter.receipt_request(order.request_id)
 		var description: String = ArtistCatalog.amount_text(id) + " · " + ArtistCatalog.LABELS[order.status]
-		if order.status == "PAID":
+		var needs_review: bool = order.get("payment_review", false)
+		if needs_review:
+			description += "\nВыплата требует проверки. Восстановите прежнюю квитанцию и проверьте поступление. Повторно отправлять средства не нужно."
+		elif order.status == "PAID":
 			description += "\nВыплата получена · не менее %d подтверждений\n%s" % [GameState.ARTIST_CONFIRMATIONS, _short(order.txid)]
 		elif wallet_view and receipt.has("address"):
 			description += "\n" + _short(receipt.address)
@@ -239,7 +242,9 @@ func _render_artist_orders(wallet_view: bool) -> void:
 		_card("Obsidian Arts · " + title, description)
 		if wallet_view and order.status == "PAID":
 			_button("CopyTxid_" + id, "Копировать TXID", func(): DisplayServer.clipboard_set(order.txid))
-		if wallet_view and order.status == "PAYMENT_PENDING" and receipt.has("address"):
+		if wallet_view and needs_review:
+			_button("CheckArtist_" + id, "Проверить прежнюю выплату", func(): _check_artist(id, ""))
+		elif wallet_view and order.status == "PAYMENT_PENDING" and receipt.has("address"):
 			_button("CopyArtist_" + id, "Копировать адрес", func(): DisplayServer.clipboard_set(receipt.address))
 			_button("ExportArtist_" + id, "Копировать заявку для заказчика", func():
 				DisplayServer.clipboard_set(JSON.stringify({"request_id": order.request_id,
@@ -264,6 +269,8 @@ func _check_artist(id: String, txid: String) -> void:
 		wallet_note = "Выплата получена." if GameState.artist_order(id).status == "PAID" else "Запись не сохранена. Обновите выплату."
 	elif result.status == "pending" and count >= 0:
 		wallet_note = "Ожидание · %d / %d подтверждений" % [count, GameState.ARTIST_CONFIRMATIONS]
+	elif result.get("reason") == "receipt_review":
+		wallet_note = "Не удалось сверить квитанцию с заказом. Проверьте прежний журнал и TXID."
 	elif result.get("reason") == "ambiguous_history":
 		wallet_note = "Найдено несколько поступлений. Укажите TXID из квитанции заказчика."
 	elif result.get("reason") == "wrong_amount":

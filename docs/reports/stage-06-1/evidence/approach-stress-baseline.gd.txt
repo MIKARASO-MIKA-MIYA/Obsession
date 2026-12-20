@@ -1,0 +1,50 @@
+extends "res://tests/artist_flow_test.gd"
+
+func approach(id: String) -> void:
+	for object in room.items:
+		if object.config.id != id:
+			continue
+		var x := float(object.config.interaction_x)
+		var initial := float(room.player.position.x)
+		var direction := signf(x - initial)
+		var action_name := "move_right" if direction > 0 else "move_left"
+		Input.action_press(action_name)
+		var limit := Time.get_ticks_msec() + 6500
+		var minimum := absf(x - initial)
+		var previous := initial
+		var crossed := false
+		while absf(room.player.position.x - x) > 12 and Time.get_ticks_msec() < limit:
+			await process_frame
+			var current_x := float(room.player.position.x)
+			minimum = minf(minimum, absf(x - current_x))
+			if not crossed and direction * (current_x - x) > 0:
+				crossed = true
+				print("BASELINE_CROSS id=", id, " target=", x, " previous=", previous,
+					" actual=", current_x, " in_range=", object.in_range(current_x))
+			previous = current_x
+		Input.action_release(action_name)
+		await frames()
+		print("BASELINE_APPROACH id=", id, " target=", x, " closest=", minimum, " crossed=", crossed,
+			" final=", room.player.position.x, " elapsed_ms=", Time.get_ticks_msec() - (limit - 6500))
+		check(room.nearest == object and absf(room.player.position.x - x) <= 12, "walk to " + id)
+		return
+	check(false, "interaction missing " + id)
+func _run() -> void:
+	state = root.get_node("GameState")
+	if OS.get_environment("ZBW_TEST_DATA_DIR").is_empty():
+		quit(2)
+		return
+	state.begin_new_game()
+	state.complete_intro()
+	state.apartment_room = "workroom"
+	state.player_x = 442.33
+	state.settings.reduced_motion = true
+	change_scene_to_file("res://scenes/locations/apartment.tscn")
+	await frames()
+	room = current_scene
+	print("STRESS_RESOLUTION=", root.size, " INITIAL_X=", room.player.position.x)
+	await approach("artist_computer")
+	await action("interact")
+	check(room.overlay == "computer" and room.desktop.visible and not room.player.controls_enabled,
+		"real movement and PC interaction remain functional across slow frames")
+	quit(0 if failures == 0 else 1)

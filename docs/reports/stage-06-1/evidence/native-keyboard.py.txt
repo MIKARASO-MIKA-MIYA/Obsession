@@ -1,0 +1,104 @@
+import ctypes as c
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+from PIL import ImageGrab
+
+binary, profile, pictures = map(Path, sys.argv[1:])
+profile.mkdir(exist_ok=True)
+pictures.mkdir(exist_ok=True)
+env = {
+    "PATH": os.environ["PATH"],
+    "HOME": str(profile),
+    "XDG_DATA_HOME": str(profile / "data"),
+    "ZBW_TEST_DATA_DIR": str(profile),
+    "DISPLAY": os.environ["DISPLAY"],
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+}
+command = [str(binary), "--audio-driver", "Dummy", "--resolution", "1280x720"]
+print("GAME COMMAND=", command, flush=True)
+x = c.CDLL("libX11.so.6")
+xt = c.CDLL("libXtst.so.6")
+x.XOpenDisplay.argtypes = [c.c_char_p]
+x.XOpenDisplay.restype = c.c_void_p
+x.XSetInputFocus.argtypes = [c.c_void_p, c.c_ulong, c.c_int, c.c_ulong]
+x.XKeysymToKeycode.argtypes = [c.c_void_p, c.c_ulong]
+x.XStringToKeysym.argtypes = [c.c_char_p]
+x.XStringToKeysym.restype = c.c_ulong
+x.XFlush.argtypes = [c.c_void_p]
+xt.XTestFakeKeyEvent.argtypes = [c.c_void_p, c.c_uint, c.c_int, c.c_ulong]
+display = x.XOpenDisplay(None)
+assert display
+
+game = subprocess.Popen(command, cwd=binary.parent, env=env)
+try:
+    deadline = time.monotonic() + 12
+    window = None
+    while window is None and time.monotonic() < deadline:
+        listing = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
+        window = re.search(r'^\s+(0x[0-9a-f]+) "Obsession[^"]*":.*?\s(\d+)x(\d+)\+\d+\+\d+\s+\+(\d+)\+(\d+)', listing, re.M)
+        if window is None:
+            time.sleep(0.25)
+    assert window, "native window unavailable"
+    window_id, width, height, left, top = window.groups()
+    width, height, left, top = map(int, (width, height, left, top))
+    print("WINDOW=", width, height, flush=True)
+    x.XSetInputFocus(display, int(window_id, 16), 2, 0)
+    x.XFlush(display)
+
+    def key(name, duration=0.07):
+        code = x.XKeysymToKeycode(display, x.XStringToKeysym(name.encode()))
+        assert code
+        xt.XTestFakeKeyEvent(display, code, 1, 0)
+        x.XFlush(display)
+        time.sleep(duration)
+        xt.XTestFakeKeyEvent(display, code, 0, 0)
+        x.XFlush(display)
+        time.sleep(0.25)
+
+    def screenshot(name):
+        image = ImageGrab.grab(xdisplay=os.environ["DISPLAY"])
+        image.crop((left, top, left + width, top + height)).save(pictures / (name + ".png"))
+
+    time.sleep(1)
+    screenshot("01-menu")
+    key("Return")
+    time.sleep(1)
+    screenshot("02-intro")
+    key("Escape")
+    time.sleep(2)
+    progress = json.loads((profile / "progress.json").read_text())
+    assert progress["location"] == "apartment", progress.get("location")
+    print("PASS keyboard entered apartment from native menu", flush=True)
+    screenshot("03-apartment")
+    key("d", 0.8)
+    screenshot("04-after-d")
+    key("p", 0.14)
+    time.sleep(1.4)
+    screenshot("05-phone")
+    key("p", 0.14)
+    time.sleep(0.4)
+    key("q", 0.14)
+    time.sleep(0.8)
+    screenshot("06-tasks")
+    key("Escape", 0.14)
+    time.sleep(0.4)
+    key("m", 0.14)
+    time.sleep(0.8)
+    screenshot("07-map")
+    key("Escape", 0.14)
+    time.sleep(0.4)
+    key("Escape", 0.14)
+    time.sleep(0.8)
+    screenshot("08-pause")
+    assert game.poll() is None, "native game terminated before evidence"
+    print("PASS native game alive after movement and phone key", flush=True)
+finally:
+    if game.poll() is None:
+        game.terminate()
+    print("GAME_EXIT=", game.wait(timeout=5), "(runner terminates the open window)", flush=True)

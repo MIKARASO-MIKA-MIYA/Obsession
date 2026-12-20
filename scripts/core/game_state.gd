@@ -17,7 +17,9 @@ const SAVE_NAME := "progress.json"
 const SAVE_BACKUP := "progress.previous.json"
 const SETTINGS_NAME := "settings.cfg"
 const ArtistCatalog = preload("res://scripts/artist/catalog.gd")
+const WalletReceiptRules = preload("res://scripts/wallet/wallet_receipts.gd")
 const ARTIST_CONFIRMATIONS := 10
+const APPROVED_ARTIST_STATUSES := ["APPROVED", "PAYMENT_PENDING", "PAID"]
 const WORK_AMOUNT_ZAT := 2_000_000
 const WORK_CONFIRMATIONS := 10
 
@@ -77,14 +79,17 @@ func complete_intro() -> void:
 
 
 func has_flag(key: String) -> bool:
+	if key == "apartment_exit_unlocked":
+		return apartment_inspected() and has_approved_artwork()
 	return bool(flags.get(key, false))
 
 
 func set_flag(key: String, value: bool = true) -> void:
+	if key == "episode_completed" and value and not has_flag("apartment_exit_unlocked"):
+		return
 	if has_flag(key) == value and flags.has(key):
 		return
 	flags[key] = value
-	flags["apartment_exit_unlocked"] = has_flag("rent_notice_read") and has_flag("refrigerator_checked")
 	state_changed.emit()
 
 
@@ -110,6 +115,24 @@ func apply_events(events: Array) -> void:
 
 func location_available(id: String, initial: bool = false) -> bool:
 	return initial or id == location or has_flag("location_%s_unlocked" % id)
+
+
+func apartment_inspected() -> bool:
+	return progress() == 2
+
+
+func has_approved_artwork() -> bool:
+	for order in artist_orders.values():
+		if order.status in APPROVED_ARTIST_STATUSES:
+			return true
+	return false
+
+
+func chapter_goal() -> String:
+	if has_approved_artwork():
+		return "Прихожая · завершить главу у входной двери"
+	var hint := active_artist_hint()
+	return hint if not hint.is_empty() else "Кабинет · найти заказ в Obsidian Arts"
 
 
 func progress() -> int:
@@ -213,10 +236,13 @@ func load_game() -> bool:
 	work = _read_work(saved.get("work", {}))
 	_artist_dialogues.clear()
 	artist_orders = _read_artist_orders(saved.get("artist_orders"))
-	for id in artist_orders.keys():
-		recover_artist_payment(id)
+	flags.erase("apartment_exit_unlocked")
+	var reopened := has_flag("episode_completed") and not has_flag("apartment_exit_unlocked")
+	if reopened:
+		flags["episode_completed"] = false
+	if (reopened or artist_orders != saved.get("artist_orders", {})) and not loaded_backup:
+		save_game()
 	recover_work_receipt()
-	flags["apartment_exit_unlocked"] = has_flag("rent_notice_read") and has_flag("refrigerator_checked")
 	state_changed.emit()
 	return true
 
@@ -412,7 +438,11 @@ func _artist_anchor_count(paths: Array, group: int, point: int) -> int:
 
 func issue_artist_payment(id: String) -> Dictionary:
 	var order := artist_order(id)
-	if order.status not in ["APPROVED", "PAYMENT_PENDING"]:
+	if order.get("payment_review", false):
+		return {"status": "unavailable", "reason": "receipt_review"}
+	if order.status == "PAYMENT_PENDING":
+		return WalletAdapter.receipt_request(order.request_id)
+	if order.status != "APPROVED":
 		return {"status": "failed", "reason": "order_not_approved"}
 	var result := await WalletAdapter.create_receipt_request(order.request_id,
 		ArtistCatalog.ORDERS[id].amount, ARTIST_CONFIRMATIONS)
@@ -421,6 +451,7 @@ func issue_artist_payment(id: String) -> Dictionary:
 		return {"status": "unavailable", "reason": "order_changed"}
 	if result.has("address") and current.status == "APPROVED":
 		current.status = "PAYMENT_PENDING"
+		current.payment_address = result.address
 		if not _save_artist(id, current):
 			return {"status": "unavailable", "reason": "storage"}
 	return result
@@ -431,6 +462,13 @@ func check_artist_payment(id: String, txid: String = "") -> Dictionary:
 	if order.status not in ["PAYMENT_PENDING", "PAID"]:
 		return {"status": "failed", "reason": "order_not_pending"}
 	var receipt := WalletAdapter.receipt_request(order.request_id)
+	if not _artist_receipt_matches(id, order, receipt):
+		return {"status": "unavailable", "reason": "receipt_review"}
+	if order.get("payment_review", false):
+		var expected: Variant = order.get("txid")
+		if not WalletReceiptRules.hex_string(expected, 64) or (not txid.is_empty() and txid.to_lower() != expected.to_lower()):
+			return {"status": "unavailable", "reason": "receipt_review"}
+		txid = expected.to_lower()
 	if txid.is_empty() and receipt.get("status") == "pending" and receipt.get("txid", "").is_empty():
 		var history := await WalletAdapter.incoming_transactions(100)
 		if history.status != "available":
@@ -449,18 +487,46 @@ func check_artist_payment(id: String, txid: String = "") -> Dictionary:
 		return {"status": "unavailable", "reason": "order_changed"}
 	var result := await WalletAdapter.check_receipt_request(order.request_id, txid)
 	if result.status == "confirmed":
-		recover_artist_payment(id)
+		current = artist_order(id)
+		if current.get("request_id") != order.request_id:
+			return {"status": "unavailable", "reason": "order_changed"}
+		if _verified_artist_receipt(id, current).is_empty():
+			return {"status": "unavailable", "reason": "receipt_review"}
+		if current.status != "PAID" and not recover_artist_payment(id):
+			return {"status": "unavailable", "reason": "storage"}
 	return result
+
+
+func _artist_receipt_matches(id: String, order: Dictionary, receipt: Dictionary) -> bool:
+	return receipt.has("address") and receipt.get("amount_zat") == ArtistCatalog.ORDERS[id].amount \
+		and receipt.get("min_confirmations") == ARTIST_CONFIRMATIONS \
+		and order.get("payment_address", receipt.address) == receipt.address
+
+
+func _verified_artist_receipt(id: String, order: Dictionary) -> Dictionary:
+	var receipt := WalletAdapter.unique_confirmed_receipt(order.request_id)
+	if not _artist_receipt_matches(id, order, receipt):
+		return {}
+	if order.status == "PAID" or order.get("payment_review", false):
+		var expected: Variant = order.get("txid")
+		if not WalletReceiptRules.hex_string(expected, 64) or expected.to_lower() != receipt.txid.to_lower():
+			return {}
+	return receipt
+
+
+func _apply_artist_receipt(order: Dictionary, receipt: Dictionary) -> void:
+	order.merge({"status": "PAID", "txid": receipt.txid, "payment_address": receipt.address}, true)
+	order.erase("payment_review")
 
 
 func recover_artist_payment(id: String) -> bool:
 	var order := artist_order(id)
 	if order.status not in ["APPROVED", "PAYMENT_PENDING"]:
 		return false
-	var receipt := WalletAdapter.receipt_request(order.request_id)
-	if receipt.get("status") != "confirmed" or receipt.get("amount_zat") != ArtistCatalog.ORDERS[id].amount:
+	var receipt := _verified_artist_receipt(id, order)
+	if receipt.is_empty():
 		return false
-	order.merge({"status": "PAID", "txid": receipt.txid}, true)
+	_apply_artist_receipt(order, receipt)
 	return _save_artist(id, order)
 
 
@@ -488,6 +554,7 @@ func _read_artist_orders(value: Variant) -> Dictionary:
 		var entry: Variant = value.get(id)
 		if not entry is Dictionary:
 			continue
+		entry = entry.duplicate()
 		var request_id: Variant = entry.get("request_id")
 		var prefix: String = "art-" + id + "-"
 		if not request_id is String or not request_id.begins_with(prefix) \
@@ -504,10 +571,13 @@ func _read_artist_orders(value: Variant) -> Dictionary:
 					or not (seconds is int or seconds is float) or not is_finite(seconds) \
 					or seconds < 0 or seconds > ArtistCatalog.ORDERS[id].seconds or not entry.get("started") is bool:
 				continue
-		if entry.status == "PAID":
-			var hash: Variant = entry.get("txid")
-			if not hash is String or hash.length() != 64 or not hash.is_valid_hex_number(false):
-				continue
+		if entry.status in APPROVED_ARTIST_STATUSES:
+			var receipt := _verified_artist_receipt(id, entry)
+			if not receipt.is_empty():
+				_apply_artist_receipt(entry, receipt)
+			elif entry.status == "PAID":
+				entry.status = "PAYMENT_PENDING"
+				entry.payment_review = true
 		restored[id] = entry
 	return restored
 

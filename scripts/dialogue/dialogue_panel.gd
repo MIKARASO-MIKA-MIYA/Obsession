@@ -64,6 +64,8 @@ func _ready() -> void:
 	line_label = UiStyle.wrapped_label("", 21)
 	line_label.custom_minimum_size.y = 38
 	content.add_child(line_label)
+	# Wrapped text can shrink after the container assigns the label its real width.
+	line_label.minimum_size_changed.connect(_sheet.reset_size, CONNECT_DEFERRED)
 	actions = UiStyle.vbox(4)
 	content.add_child(actions)
 	portrait = TextureRect.new()
@@ -120,6 +122,8 @@ func _render() -> void:
 		_mode_title.text = "Разговор"
 		speaker.add_theme_color_override("font_color", UiStyle.TEAL)
 	line_label.text = str(current.get("text", ""))
+	if current.get("show_chapter_goal", false):
+		line_label.text += "\n" + GameState.chapter_goal()
 	_reveal_progress = 0
 	var instant: bool = GameState.settings.reduced_motion or _text_speed() <= 0
 	line_label.visible_characters = -1 if instant else 0

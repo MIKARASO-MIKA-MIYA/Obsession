@@ -41,6 +41,12 @@
         "unused": {"speaker": "Герой", "kind": "thought", "text": "Пора идти.", "conditions": {"apartment_exit_unlocked": true}}
       }
     },
+    "door_work": {
+      "start": "first",
+      "nodes": {
+        "first": {"speaker": "Герой", "kind": "thought", "text": "Сначала нужно, чтобы заказчик принял работу.", "show_chapter_goal": true}
+      }
+    },
     "door_ready": {
       "start": "first",
       "nodes": {

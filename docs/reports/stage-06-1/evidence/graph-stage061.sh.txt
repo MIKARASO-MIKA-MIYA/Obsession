@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -u
+task_root=$(cat /tmp/obsession-stage061-path)
+base_root=$(cat /tmp/obsession-stage06-path)
+project=/home/adil/Projects/Obsession-RC2
+e="$project/docs/reports/stage-06-1/evidence"
+source "$task_root/run-stage061.sh" source
+export STAGE061_DISPLAY=:82
+x=/tmp/obsession-xvfb.qogN0m/extracted/usr/bin/Xvfb
+"$x" :82 -screen 0 2200x1250x24 -nolisten tcp -ac > "$task_root/graph-xvfb.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+timeout 4 bash -c 'until DISPLAY=:82 xrandr --current >/dev/null 2>&1; do sleep .2; done' || exit 1
+cd "$base_root/C" || exit 2
+mkdir -p "$task_root/stress-before/profile"
+{
+    printf 'BASE_SHA=4b6b6e00124e399c9daa28e4d8384db973355e8b\nTYPE=GRAPHICAL TEST / RC2 plus positional diagnostics\nRESOLUTION=1920x1080\n'
+    printf 'COMMAND=DISPLAY=:82 timeout 25s godot --audio-driver Dummy --resolution 1920x1080 --max-fps 5 -s %q (isolated profile %s)\n' "$task_root/approach_stress_baseline.gd" "$task_root/stress-before/profile"
+    start=$SECONDS
+    rc=0
+    env -i PATH="$PATH" HOME="$task_root/stress-before" ZBW_TEST_DATA_DIR="$task_root/stress-before/profile" DISPLAY=:82 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 timeout 25s godot --audio-driver Dummy --resolution 1920x1080 --max-fps 5 -s "$task_root/approach_stress_baseline.gd" || rc=$?
+    printf '\nEXIT=%s\nDURATION_SECONDS=%s\n' "$rc" "$((SECONDS-start))"
+} > "$e/precise-walk-baseline.log" 2>&1
+cd "$project" || exit 2
+run precise-walk-fixed "GRAPHICAL TEST / forced slow frames" 1920x1080 godot --audio-driver Dummy --resolution 1920x1080 --max-fps 5 -s "$task_root/approach_stress.gd"
+for resolution in 1920x1080 1280x720; do
+    for phase in layout functional; do
+        name="artist-flow-$phase-$resolution"
+        pictures="$task_root/frames/$name"
+        mkdir -p "$pictures"
+        STAGE061_TIMEOUT=155 run "$name" "GRAPHICAL TEST / Xvfb and Dummy" "$resolution" env ZBW_ARTIST_PHASE="$phase" ZBW_ARTIST_RESOLUTION="$resolution" ZBW_SCREENSHOT_DIR="$pictures" godot --audio-driver Dummy --resolution "$resolution" -s tests/artist_flow_test.gd
+    done
+done

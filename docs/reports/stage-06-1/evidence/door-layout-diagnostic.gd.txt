@@ -1,0 +1,40 @@
+extends "res://tests/stage_06_1_test.gd"
+
+var pictures: String
+
+func snapshot(name: String) -> void:
+	await frames()
+	await RenderingServer.frame_post_draw
+	check(root.get_texture().get_image().save_png(pictures.path_join(name + ".png")) == OK, "captured " + name)
+
+func _run() -> void:
+	profile_root = OS.get_environment("ZBW_TEST_DATA_DIR")
+	pictures = OS.get_environment("ZBW_SCREENSHOT_DIR")
+	if profile_root.is_empty() or pictures.is_empty():
+		quit(2)
+		return
+	state = root.get_node("GameState")
+	create_slot("locked", "ACCEPTED")
+	var room: Node = await continue_slot()
+	room._interact()
+	await snapshot("01-door-points-to-easel")
+	print("INITIAL LABEL ", room.dialogue.line_label.get_global_rect(), " SHEET ", room.dialogue._sheet.get_global_rect(), " TEXT_VISIBLE ", room.dialogue.line_label.visible_characters, " LABEL_MIN ", room.dialogue.line_label.get_combined_minimum_size())
+	await create_timer(0.75).timeout
+	await snapshot("01-door-settled")
+	print("SETTLED LABEL ", room.dialogue.line_label.get_global_rect(), " SHEET ", room.dialogue._sheet.get_global_rect(), " TEXT_VISIBLE ", room.dialogue.line_label.visible_characters, " LABEL_MIN ", room.dialogue.line_label.get_combined_minimum_size())
+	check(root.get_visible_rect().encloses(room.dialogue.line_label.get_global_rect()), "door guidance is within the viewport")
+	check(room.dialogue.line_label.text.contains("мольберту") and not room.episode.visible,
+		"accepted work is blocked and the dialogue points to the easel")
+	create_slot("approved", "APPROVED")
+	room = await continue_slot()
+	await check_door(room, true, "approved without RPC")
+	await snapshot("02-approved-offline-finale")
+	create_slot("review", "PAID", {"order": {"txid": TXID}})
+	room = await continue_slot()
+	room._show_phone()
+	room.phone.show_section("zcash", false)
+	check(room.phone.find_child("CheckArtist_mountains", true, false) != null
+		and room.phone.find_child("ExportArtist_mountains", true, false) == null,
+		"phone shows payment review without a repeat export")
+	await snapshot("03-payment-review")
+	quit(0 if failures == 0 else 1)

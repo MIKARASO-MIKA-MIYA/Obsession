@@ -215,7 +215,7 @@ func _run() -> void:
 	check(state.apartment_room == "hallway", "kitchen door returns to hallway")
 	var saved_x := await go_to_item(room, "rent")
 	await key("interact")
-	check(state.has_flag("rent_notice_read") and state.has_flag("apartment_exit_unlocked"), "rent and exit unlock")
+	check(state.has_flag("rent_notice_read") and not state.has_flag("apartment_exit_unlocked"), "rent read, work still required")
 	await key("interact")
 	check(room.dialogue.actions.get_child_count() == 2, "dialogue choices")
 	room.dialogue.actions.get_child(0).pressed.emit()
@@ -274,8 +274,18 @@ func _run() -> void:
 	check(state.apartment_room == "hallway" and is_equal_approx(room.player.position.x, saved_x), "continue restores room and position")
 	await go_to_item(room, "door")
 	await key("interact")
+	check(room.dialogue.current.get("show_chapter_goal", false) and not room.episode.visible,
+		"door points to the first commission before approval")
+	await key("interact")
+	check(state.artist_transition("mountains", "ACCEPTED"), "accepted commission fixture")
+	# The graphical Artist Flow covers every brush anchor. Seed its outcome here.
+	state.artist_orders.mountains.status = "COMPLETED"
+	check(state.artist_transition("mountains", "SUBMITTED") and state.artist_transition("mountains", "APPROVED"),
+		"commission submitted and approved offline")
+	await key("interact")
 	check(room.dialogue.actions.get_child_count() == 2, "unlocked door choices")
-	room.dialogue.actions.get_child(0).pressed.emit()
+	if room.dialogue.actions.get_child_count() == 2:
+		room.dialogue.actions.get_child(0).pressed.emit()
 	check(state.has_flag("episode_completed") and room.episode.visible, "episode completion")
 	check(state.load_game() and state.has_flag("episode_completed"), "completed state persisted")
 	room._return_to_menu()

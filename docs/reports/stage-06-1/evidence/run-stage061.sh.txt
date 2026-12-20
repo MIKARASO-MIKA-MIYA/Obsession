@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -u
+task_root=$(cat /tmp/obsession-stage061-path)
+project=/home/adil/Projects/Obsession-RC2
+e="$project/docs/reports/stage-06-1/evidence"
+
+run() {
+    local name=$1 type=$2 resolution=$3
+    shift 3
+    local p="${STAGE061_SHARED_PROFILE:-${STAGE061_PROFILE_ROOT:-$task_root/profiles}/$name}"
+    mkdir -p "$p"/{home,save,data,config,cache}
+    local -a envvars=(env -i "PATH=$PATH" "HOME=$p/home" "XDG_DATA_HOME=$p/data"
+        "XDG_CONFIG_HOME=$p/config" "XDG_CACHE_HOME=$p/cache" "ZBW_TEST_DATA_DIR=$p/save"
+        "DISPLAY=${STAGE061_DISPLAY:-}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1)
+    (
+        set -o pipefail
+        printf 'BASE_SHA=%s\n' "$(git rev-parse HEAD)"
+        printf 'TRACKED_DIFF_SHA256=%s\n' "$(git diff --binary | sha256sum | cut -d' ' -f1)"
+        if [[ -e tests/stage_06_1_test.gd ]]; then sha256sum tests/stage_06_1_test.gd; fi
+        printf 'TYPE=%s\nRESOLUTION=%s\nPROFILE=%s\nCOMMAND=' "$type" "$resolution" "$p/save"
+        printf '%q ' "${envvars[@]}" timeout "${STAGE061_TIMEOUT:-100}" "$@"
+        printf '\n'
+        local start=$SECONDS rc=0
+        "${envvars[@]}" timeout "${STAGE061_TIMEOUT:-100}" "$@" || rc=$?
+        printf '\nEXIT=%s\nDURATION_SECONDS=%s\n' "$rc" "$((SECONDS-start))"
+        exit "$rc"
+    ) > "$e/$name.log" 2>&1
+}
+case "${1:-}" in
+source) return 0 ;;
+core)
+    cd "$project" || exit 2
+    export STAGE061_PROFILE_ROOT="$(mktemp -d "$task_root/core-profiles.XXXXXX")"
+    for test in smoke intro artist_state wallet_offline wallet_guard wallet_receipt final_recovery; do
+        type="AUTOMATED TEST"
+        [[ "$test" == wallet_guard || "$test" == wallet_receipt ]] && type="MOCK RPC"
+        run "$test" "$type" headless godot --headless --audio-driver Dummy -s "tests/${test}_test.gd" &
+    done
+    run wallet_transport "MOCK RPC / loopback" headless python3 tests/wallet_transport_test.py &
+    run python "MOCK RPC / Python unittest" headless python3 -m unittest discover -s tests -p '*test*.py' -v &
+    (
+        export STAGE061_SHARED_PROFILE="$STAGE061_PROFILE_ROOT/critical"
+        run critical "AUTOMATED TEST / local receipt fixtures" headless godot --headless --audio-driver Dummy -s tests/stage_06_1_test.gd
+        run critical-fresh-process "AUTOMATED TEST / local receipt fixtures" headless env STAGE061_MODE=restart godot --headless --audio-driver Dummy -s tests/stage_06_1_test.gd
+    ) &
+    wait
+    ;;
+esac
