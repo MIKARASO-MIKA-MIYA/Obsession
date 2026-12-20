@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765168
+BEFORE PAID
+PASS PAID and transaction persisted after process restart
+PASS rechecking same receipt does not credit again
+PASS already paid order cannot be accepted again
+PASS receipt journal entry is unchanged
+PASS no second write or credit to saved game

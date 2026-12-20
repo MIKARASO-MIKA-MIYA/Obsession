@@ -1,0 +1,70 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765156
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=-1 reason=unknown_txid
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765157
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=0 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765158
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=0 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765158
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=0 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET syncing height=4765160
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765162
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=4 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765163
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=5 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765163
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=5 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765166
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=8 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765167
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=9 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765167
+BEFORE PAYMENT_PENDING
+RPC pending confirmations=9 reason=
+AFTER PAYMENT_PENDING TXID=
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WALLET ready height=4765168
+BEFORE PAYMENT_PENDING
+RPC confirmed confirmations=10 reason=
+AFTER PAID TXID=94f8a59c160e7b9636f9ea903c35b1f2a0c306829d46577d329a8b60e3d8fd57
+PASS real wallet receipt confirmed and order is PAID

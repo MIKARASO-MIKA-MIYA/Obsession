@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4050 Laptop GPU
+
+PASS paid order survives fresh process
+ORDER=PAID RECEIPT=confirmed TXID=94f8a59c160e7b9636f9ea903c35b1f2a0c306829d46577d329a8b60e3d8fd57 UI=
+PASS Continue recovers payment and cannot accept same order again
+PASS reject reaccept
+PASS real wallet history contains payout
+PASS capture 12-paid-wallet
+PASS phone shows paid notification count
+PASS capture 13-phone-notification
+PASS capture 14-privacy
+PHASE=live_replay FAILURES=0
